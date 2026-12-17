@@ -4,9 +4,21 @@ TwinOps AI is a planned local-first digital twin for energy management in educat
 
 ## Current status
 
-**R0.0 · Repository organization.** The repository contains the frozen requirements, feasibility history and project structure. Application code and CI are pending. There is no application to install or run yet.
+**R0.1A · Frontend foundation.** Explore a synthetic energy dashboard and selectable campus illustration. All data is local. No meter, backend or model is connected.
 
-[Environment inventory](docs/feasibility/F01-environment/TwinOps_F01_Environment_v1.0.md) and [bounded dataset feasibility](docs/feasibility/F02-dataset/TwinOps_F02_Dataset_Validation_v1.0.md) passed within their documented limits. **F03 remains blocked** on Windows interpreter containment. [ADR-001](docs/decisions/ADR-001-prototype-first-development.md) allows independent prototype work to proceed. The next milestone is R0.1 Application Foundation.
+### Run locally
+
+Use Node.js 22.20 or a compatible release with npm. From the repository root run
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open the loopback URL printed by Vite. Run `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build` and `npm.cmd test` in `frontend`. The browser tests use installed Chrome and port 5187. See the [development note](docs/development-log/R0.1A.md) for coverage and limitations.
+
+[Environment inventory](docs/feasibility/F01-environment/TwinOps_F01_Environment_v1.0.md) and [bounded dataset feasibility](docs/feasibility/F02-dataset/TwinOps_F02_Dataset_Validation_v1.0.md) passed within their documented limits. **F03 remains blocked** on Windows interpreter containment. [ADR-001](docs/decisions/ADR-001-prototype-first-development.md) allows independent prototype work to proceed.
 
 ## Five planned capabilities
 
