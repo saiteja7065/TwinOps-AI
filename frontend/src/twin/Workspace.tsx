@@ -1,6 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Minus, Plus, RotateCcw, RotateCw, Scan } from 'lucide-react'
+import {
+  Minus,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Scan,
+  Layers,
+  Box,
+  Grid2X2,
+  ArrowRight,
+} from 'lucide-react'
 import type { Campus as Site, Scope, Snapshot } from '../api/contracts'
 import { Timeline } from '../charts/Timeline'
 import { Alerts } from '../dashboard/Alerts'
@@ -9,7 +19,7 @@ import { sitePlan } from '../demo/sitePlans'
 import { number, priorRanges, share, signed } from '../shared/format'
 import { NotLoaded, Plate, Priority, Switch } from '../shared/ui'
 import { Campus, type Overlay } from './Campus'
-import { centreOf, type Camera } from './projection'
+import { frameBuilding, type Camera } from './projection'
 import { useCamera } from './useCamera'
 
 interface Props {
@@ -61,8 +71,16 @@ function Explorer({
 }: Pick<Props, 'sites' | 'site' | 'scope' | 'plates' | 'health' | 'select'>) {
   const total = [...health.values()].reduce((sum, b) => sum + b.kWh, 0)
   return (
-    <section className="explorer">
-      <h2>Sites and buildings</h2>
+    <section
+      className="explorer"
+      aria-label="Sites and buildings"
+      tabIndex={-1}
+      data-refresh="comparison"
+    >
+      <h2>
+        <Layers size={16} aria-hidden />
+        Sites and buildings
+      </h2>
       <ul>
         {sites.map((s) => {
           const here = s.id === site.id
@@ -126,26 +144,31 @@ function Viewport({
   active: string
   pick: (building: string) => void
 }) {
-  const { width, depth, buildings } = sitePlan(site)
+  const drawing = sitePlan(site)
+  const { width, depth } = drawing
   const centre = { x: width / 2, y: depth / 2 }
   const [overlay, setOverlay] = useState<Overlay>('status')
   const [view, setView] = useState<'angled' | 'plan'>('angled')
   const [turns, setTurns] = useState(0)
   const [zoom, setZoom] = useState(0)
-  const [focus, setFocus] = useState(centre)
   const pose = view === 'plan' ? plan : angled
+  const yaw = pose.yaw + turns * 90
+  const { x, y, limit } = frameBuilding(drawing, active, yaw, pose.elevation)
+  const [focus, setFocus] = useState({ active, x, y })
+  // Explorer, header and drawing share one selection. Reset the pan only
+  // when that identity changes, keeping the closest zoom that still fits.
+  if (focus.active !== active) {
+    setFocus({ active, x, y })
+    if (ZOOM[zoom] > limit) setZoom(Math.max(0, ZOOM.filter((value) => value <= limit).length - 1))
+  }
   const target: Camera = {
-    yaw: pose.yaw + turns * 90,
+    yaw,
     elevation: pose.elevation,
     zoom: ZOOM[zoom],
-    ...focus,
+    x: focus.x,
+    y: focus.y,
   }
   const camera = useCamera(target, { ...plan, zoom: 1, ...centre })
-  const centreOn = (id: string) => {
-    if (!buildings[id]) return setFocus(centre)
-    const [x, y] = centreOf(buildings[id])
-    setFocus({ x, y })
-  }
   const shares = [...health.values()].map((b) => b.kWh)
   const total = shares.reduce((sum, kWh) => sum + kWh, 0)
   return (
@@ -154,10 +177,7 @@ function Viewport({
         site={site}
         plates={plates}
         active={active}
-        select={(id) => {
-          centreOn(id)
-          pick(id)
-        }}
+        select={pick}
         health={health}
         camera={camera}
         overlay={overlay}
@@ -166,6 +186,7 @@ function Viewport({
           zoom
             ? (dx, dy) =>
                 setFocus(({ x, y }) => ({
+                  active,
                   x: Math.min(width, Math.max(0, x + dx)),
                   y: Math.min(depth, Math.max(0, y + dy)),
                 }))
@@ -209,8 +230,8 @@ function Viewport({
             showLabel
             value={view}
             options={[
-              { id: 'angled', name: 'Angled' },
-              { id: 'plan', name: 'Plan' },
+              { id: 'angled', name: 'Angled', icon: Box },
+              { id: 'plan', name: 'Plan', icon: Grid2X2 },
             ]}
             onChange={setView}
           />
@@ -236,7 +257,7 @@ function Viewport({
             title="Zoom in"
             aria-disabled={zoom === ZOOM.length - 1}
             onClick={() => {
-              if (!zoom) centreOn(active)
+              if (!zoom) setFocus({ active, x, y })
               setZoom(Math.min(zoom + 1, ZOOM.length - 1))
             }}
           >
@@ -256,7 +277,7 @@ function Viewport({
             onClick={() => {
               setZoom(0)
               setTurns(0)
-              setFocus(centre)
+              setFocus({ active, ...centre })
             }}
           >
             <Scan size={15} aria-hidden />
@@ -287,7 +308,13 @@ function Inspector({
     ['Estimated cost', data.current.cost, data.previous.cost, 0, '₹', ''] as const,
   ]
   return (
-    <section className="inspector" aria-busy={!data}>
+    <section
+      className="inspector"
+      aria-label="Inspector"
+      tabIndex={-1}
+      data-refresh="selection"
+      aria-busy={!data}
+    >
       <header>
         {building && <Plate>{plates[building.id]}</Plate>}
         <h2>{building?.name ?? site.name}</h2>
@@ -325,7 +352,7 @@ function Inspector({
         </>
       )}
       <Link className="btn" to="/">
-        Open in Energy overview
+        Open in Energy overview <ArrowRight size={15} aria-hidden />
       </Link>
     </section>
   )

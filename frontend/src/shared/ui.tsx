@@ -1,21 +1,29 @@
 import { type ReactNode } from 'react'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Check, ChevronDown, X } from 'lucide-react'
+import { Check, ChevronDown, X, type LucideIcon } from 'lucide-react'
 import type { Alert } from '../api/contracts'
 
 interface SelectProps<T extends string> {
   label: string
+  icon: LucideIcon
   value: T
   options: { id: T; name: string }[]
   onSelect: (id: T) => void
 }
 /** A title-block field: its label stays visible above the current value. */
-export function Select<T extends string>({ label, value, options, onSelect }: SelectProps<T>) {
+export function Select<T extends string>({
+  label,
+  icon: Icon,
+  value,
+  options,
+  onSelect,
+}: SelectProps<T>) {
   const selected = options.find((i) => i.id === value)?.name
   return (
     <Menu.Root>
       <Menu.Trigger className="field" aria-label={label + ', ' + selected}>
+        <Icon size={17} className="field-icon" aria-hidden />
         <span className="field-label">{label}</span>
         <span className="field-value">
           <span>{selected}</span>
@@ -40,6 +48,7 @@ export function Select<T extends string>({ label, value, options, onSelect }: Se
 interface SwitchOption<T extends string> {
   id: T
   name: string
+  icon?: LucideIcon
   /** Full accessible name when the visible text is abbreviated. */
   label?: string
 }
@@ -66,6 +75,7 @@ export function Switch<T extends string>({
           aria-pressed={item.id === value}
           onClick={() => onChange(item.id)}
         >
+          {item.icon && <item.icon size={14} aria-hidden />}
           {item.name}
         </button>
       ))}

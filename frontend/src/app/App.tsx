@@ -1,7 +1,18 @@
-import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import * as Dropdown from '@radix-ui/react-dropdown-menu'
-import { Bell, CircleHelp, Menu, Moon, Settings, Sun } from 'lucide-react'
+import {
+  Bell,
+  CircleHelp,
+  Menu,
+  Moon,
+  Settings,
+  Sun,
+  FlaskConical,
+  GraduationCap,
+  Building2,
+  CalendarDays,
+} from 'lucide-react'
 import type { EnergyService, Period, Scope } from '../api/contracts'
 import { Alerts } from '../dashboard/Alerts'
 import { health } from '../dashboard/analysis'
@@ -52,18 +63,54 @@ export function App({ service }: { service: EnergyService }) {
         ? (failed ? 'Not refreshed since ' : '') + readings.asOf.replace(' · ', ', ')
         : 'No readings'
 
+  // A successful retry removes its button. Restore keyboard position after
+  // the refreshed region mounts, unless the user moved elsewhere meanwhile.
+  const retryTarget = useRef<{
+    scope: Scope
+    path: string
+    region: 'selection' | 'comparison'
+    trigger: Element | null
+  } | null>(null)
+  const { comparing, uncompared } = readingsFor
+  const retry = () => {
+    retryTarget.current = {
+      scope,
+      path,
+      region: uncompared ? 'comparison' : 'selection',
+      trigger: document.activeElement,
+    }
+    readingsFor.retry()
+  }
+  useLayoutEffect(() => {
+    const job = retryTarget.current
+    if (!job) return
+    const moved = document.activeElement !== job.trigger && document.activeElement !== document.body
+    if (moved || job.scope !== scope || job.path !== path) {
+      retryTarget.current = null
+      return
+    }
+    const comparison = job.region === 'comparison'
+    if (comparison ? comparing : pending || updating) return
+    retryTarget.current = null
+    if (comparison ? uncompared : failed) {
+      document.querySelector<HTMLButtonElement>('main [role="alert"] button')?.focus()
+    } else {
+      document.querySelector<HTMLElement>('[data-refresh="' + job.region + '"]')?.focus()
+    }
+  }, [scope, path, comparing, pending, updating, failed, uncompared])
+
   const notice = (failed || readingsFor.uncompared) && (
     <Failure
       of={failed ? 'selection' : 'comparison'}
       cached={!!(failed ? readings : campus)}
       busy={failed ? updating : readingsFor.comparing}
-      retry={readingsFor.retry}
+      retry={retry}
     />
   )
   /** Pages that show readings share the same gate, so they load and fail alike. */
   const withSite = (render: (found: NonNullable<typeof site>, building: string) => ReactNode) =>
     sites.isError && !sites.data ? (
-      <Feedback retry={() => void sites.refetch()}>Unable to load campuses.</Feedback>
+      <Feedback retry={retry}>Unable to load campuses.</Feedback>
     ) : sites.isPending ? (
       <Feedback>Loading synthetic dashboard…</Feedback>
     ) : !site || !selected || empty ? (
@@ -89,23 +136,27 @@ export function App({ service }: { service: EnergyService }) {
           >
             <Menu size={18} aria-hidden />
           </button>
+          <img className="compact-logo" src="/mark.svg" alt="TwinOps AI" width="26" height="26" />
           <h1>{path === '/' ? 'Energy overview' : (page?.name ?? 'Page not found')}</h1>
           {site && (
             <div className="scope">
               <Select
                 label="Campus"
+                icon={GraduationCap}
                 options={sites.data!}
                 value={site.id}
                 onSelect={(id) => setScope({ ...scope, campus: id, building: 'all' })}
               />
               <Select
                 label="Building"
+                icon={Building2}
                 value={scope.building}
                 options={choices}
                 onSelect={selectBuilding}
               />
               <Select
                 label="Time range"
+                icon={CalendarDays}
                 value={scope.period}
                 options={periods}
                 onSelect={(period) => setScope({ ...scope, period })}
@@ -113,7 +164,10 @@ export function App({ service }: { service: EnergyService }) {
             </div>
           )}
           <div className={'field provenance' + (pending || updating ? ' busy' : '')}>
-            <span className="field-label">Synthetic data, snapshot</span>
+            <span className="field-label">
+              <FlaskConical size={13} aria-hidden />
+              Synthetic data, snapshot
+            </span>
             <span className="field-value" role="status">
               {status}
             </span>
@@ -125,7 +179,7 @@ export function App({ service }: { service: EnergyService }) {
               aria-label={themeLabel}
               onClick={() => setDark(!dark)}
             >
-              {dark ? <Sun size={17} aria-hidden /> : <Moon size={17} aria-hidden />}
+              {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
             </button>
             <button
               className="icon-btn"

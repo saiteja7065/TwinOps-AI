@@ -30,10 +30,10 @@ const symbols = { High: 'diamond', Medium: 'triangle', Low: 'circle' }
 type Pen = 'energy' | 'difference' | 'alerts'
 /** Energy, difference and alerts share one time axis, like pens on a strip recorder. */
 function layout(height: number, rows: number, pens: Pen[]) {
-  const [title, row] = pens.includes('difference') ? [31, 19] : [27, 16]
+  const [title, row] = pens.includes('difference') ? [32, 19] : [31, 16]
   const alerts = Math.max(1, rows) * row
   const free = height - AXIS - title * pens.length - alerts
-  const difference = pens.includes('difference') ? Math.max(34, Math.round(free * 0.23)) : 0
+  const difference = pens.includes('difference') ? Math.max(60, Math.round(free * 0.25)) : 0
   const heights = { energy: Math.max(48, free - difference), difference, alerts }
   let top = 0
   return pens.map((pen) => {
@@ -145,10 +145,10 @@ export function draw(el: HTMLElement, rows: Interval[], lanes: Lane[], brief = f
     }
   }
 
-  const label = { color: soft, fontSize: 11.5 }
+  const label = { color: soft, fontSize: 11.5, hideOverlap: true }
   const name = (text: string) => ({
     name: text,
-    nameGap: brief ? 10 : 13,
+    nameGap: text === 'Energy, kWh' ? 13 : 10,
     nameTextStyle: { ...label, align: 'left' as const, padding: [0, 0, 0, -44] },
   })
   const series: (BarSeriesOption | CustomSeriesOption | ScatterSeriesOption)[] = [
@@ -306,6 +306,7 @@ export function draw(el: HTMLElement, rows: Interval[], lanes: Lane[], brief = f
   })
 
   const observer = new ResizeObserver(() => {
+    if (chart.getWidth() === el.clientWidth && chart.getHeight() === el.clientHeight) return
     chart.resize()
     chart.setOption({ grid: layout(el.clientHeight, lanes.length, pens) })
   })

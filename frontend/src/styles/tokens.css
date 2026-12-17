@@ -1,99 +1,106 @@
-/*
- * TwinOps AI · Design B tokens.
- *
- * The palette comes from a campus switchroom: an enclosure (frame), instrument
- * faceplates (plate), recessed fittings (recess) and engraved labels (tag).
- * Blue is measured energy; the only other blue is the keyboard focus ring.
- * Amber and red are exceptions. Normal stays grey, so any warm color on screen
- * is something to look at.
- */
+/* Stable semantic colors shared by the shell, ECharts and SVG drawing. */
 :root {
   color-scheme: light;
-
-  --frame: #dce0de;
-  --plate: #fbfcfb;
-  --recess: #eef1ef;
-  --ground: #e3e7e5;
-  --hover: #12181a0f;
-  --line: #c7cdca;
-  --line-strong: #76827f;
-
-  --ink: #12181a;
-  --ink-2: #3a4547;
-  --ink-3: #536062;
-  --tag: #12181a;
+  --frame: #f2f5f9;
+  --plate: #ffffff;
+  --recess: #f6f9fc;
+  --ground: #d8e8e5;
+  --hover: #425b7b0d;
+  --line: #dce4ec;
+  --line-strong: #8798aa;
+  --ink: #14243a;
+  --ink-2: #364b63;
+  --ink-3: #566a81;
+  --tag: #233953;
   --tag-ink: #ffffff;
+  --energy: #007c71;
+  --energy-wash: #09ab961c;
+  --selected: #e0f5f1;
+  --accent-text: #006e66;
+  --previous: #8193ab;
+  --demand: #3265b0;
+  --cost: #7250ad;
+  --ramp-1: #b3e4df;
+  --ramp-2: #69c7bb;
+  --ramp-3: #21ac99;
+  --ramp-4: #048577;
+  --ramp-5: #005b57;
+  --high-fill: #ce383b;
+  --medium-fill: #c47100;
+  --high-text: #b32631;
+  --medium-text: #8b4a00;
+  --focus: #1967ce;
 
-  --energy: #1d4fc4;
-  --energy-wash: #1d4fc41c;
-  --previous: #748082;
-  --ramp-1: #7d9de6;
-  --ramp-2: #587fd9;
-  --ramp-3: #3a66ce;
-  --ramp-4: #1d4fc4;
-  --ramp-5: #143a93;
+  --roof: #fcfeff;
+  --wall-lit: #f1f7fd;
+  --wall-shade: #b9cfdf;
+  --glass-lit: #709eb8;
+  --glass-shade: #396580;
+  --edge: #708ea6;
+  --path: #f8fafb;
+  --shadow-float: 0 10px 30px #1a314721, 0 1px 3px #12335212;
+  --shadow: 0 2px 4px #10294805;
 
-  --high-fill: #cf2a1d;
-  --medium-fill: #d98300;
-
-  /* Campus drawing. Light always falls from the upper left of the sheet. */
-  --roof: #ffffff;
-  --wall-lit: #f1f4f2;
-  --wall-shade: #cbd2cf;
-  --glass-lit: #bcc7c4;
-  --glass-shade: #96a3a0;
-  --edge: #5f6c6b;
-  --path: #f3f5f4;
-
-  --shadow-float: 0 8px 28px #12181a2e, 0 1px 3px #12181a24;
-
-  /* Width, rather than extra families or colors, separates type roles. */
-  --narrow: 94%;
-  --wide: 114%;
-
-  --bar: 54px;
-  --nav: 204px;
-  --rail: clamp(320px, 28vw, 430px);
-  --gutter: 18px;
-  --radius: 3px;
+  --bar: 66px;
+  --nav: 210px;
+  --rail: clamp(322px, 28vw, 430px);
+  --gutter: 17px;
+  --gap: 12px;
+  --radius: 7px;
+  --panel-radius: 11px;
 }
-
 :root[data-theme='dark'] {
   color-scheme: dark;
-
-  --frame: #14191b;
-  --plate: #1f2528;
-  --recess: #191e21;
-  --ground: #161b1d;
-  --hover: #edf1ef12;
-  --line: #343d41;
-  --line-strong: #6f7c80;
-
-  --ink: #edf1ef;
-  --ink-2: #c5cdcb;
-  --ink-3: #98a4a5;
-  --tag: #edf1ef;
-  --tag-ink: #12181a;
-
-  --energy: #6d9ff7;
-  --energy-wash: #6d9ff729;
-  --previous: #8b979b;
-  --ramp-1: #2f4f86;
-  --ramp-2: #3f66ac;
-  --ramp-3: #5384d2;
-  --ramp-4: #6d9ff7;
-  --ramp-5: #a9c6ff;
-
-  --high-fill: #f4604f;
-  --medium-fill: #f0b429;
-
-  --roof: #465257;
-  --wall-lit: #364045;
-  --wall-shade: #262e32;
-  --glass-lit: #566469;
-  --glass-shade: #3b464b;
-  --edge: #8d9a9e;
-  --path: #20272a;
-
-  --shadow-float: 0 10px 32px #0000008c, 0 0 0 1px #edf1ef14;
+  --frame: #0a1321;
+  --plate: #132134;
+  --recess: #101d2e;
+  --ground: #233e48;
+  --hover: #b9d8ff12;
+  --line: #2a3b50;
+  --line-strong: #74869e;
+  --ink: #f1f6fc;
+  --ink-2: #d1dcec;
+  --ink-3: #a6bad1;
+  --tag: #d8e6f7;
+  --tag-ink: #0d1c30;
+  --energy: #39d5bf;
+  --energy-wash: #21c7b521;
+  --selected: #123c42;
+  --accent-text: #5ee7d2;
+  --previous: #8ba3c1;
+  --demand: #80b7ff;
+  --cost: #c4adff;
+  --ramp-1: #1c605f;
+  --ramp-2: #21817b;
+  --ramp-3: #29a99a;
+  --ramp-4: #43cfbb;
+  --ramp-5: #8df3da;
+  --high-fill: #ff7979;
+  --medium-fill: #ffb440;
+  --high-text: #ff9a99;
+  --medium-text: #ffc571;
+  --focus: #85c1ff;
+  --roof: #7f9fb9;
+  --wall-lit: #52708c;
+  --wall-shade: #334e69;
+  --glass-lit: #23405b;
+  --glass-shade: #152f49;
+  --edge: #98b5cc;
+  --path: #3d5869;
+  --shadow-float: 0 10px 32px #00000075, 0 0 0 1px #edf1ef14;
+  --shadow: 0 2px 5px #040b171a;
+}
+@media (max-width: 1290px) {
+  :root {
+    --nav: 194px;
+    --bar: 60px;
+    --gap: 10px;
+    --gutter: 14px;
+  }
+}
+@media (max-width: 420px) {
+  :root {
+    --gap: 9px;
+    --gutter: 12px;
+  }
 }

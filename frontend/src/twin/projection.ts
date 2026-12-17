@@ -37,16 +37,26 @@ export type Point = [number, number]
 interface Wall {
   face: string
   glass: string
+  lintels: string
   lit: boolean
+}
+interface Roof {
+  roof: string
+  parapet: string
+  skylights: string
+  seams: string
 }
 export interface DrawnBuilding {
   id: string
-  volumes: { walls: Wall[]; roof: string; parapet: string }[]
+  volumes: (Roof & { walls: Wall[] })[]
   anchor: Point
   reticle: string
 }
 export interface Scene {
   ground: string
+  plinth: string
+  trees: { point: Point; radius: number }[]
+  paving: string
   paths: string[]
   survey: string
   shadows: string[]
@@ -174,24 +184,66 @@ export function draw(
     const base = v.base ?? 0
     const length = Math.hypot(b[0] - a[0], b[1] - a[1])
     const bays = Math.max(1, Math.round(length / 6.5))
-    const pier = 0.9 / length
+    const pier = 0.65 / length
     let glass = ''
-    for (let floor = base; floor < top(v); floor++)
+    let lintels = ''
+    for (let floor = base; floor + 1 <= top(v); floor++) {
+      lintels += path([along(0, floor + 0.88), along(1, floor + 0.88)], false)
       for (let bay = 0; bay < bays; bay++) {
         const from = bay / bays + pier
         const to = (bay + 1) / bays - pier
         glass += path([
-          along(from, floor + 0.28),
-          along(to, floor + 0.28),
+          along(from, floor + 0.2),
+          along(to, floor + 0.2),
           along(to, floor + 0.8),
           along(from, floor + 0.8),
         ])
       }
+    }
     return {
       face: path([along(0, base), along(1, base), along(1, top(v)), along(0, top(v))]),
       glass,
+      lintels,
       lit,
     }
+  }
+
+  // Details live on the same roof plane as the shell in every view. A higher
+  // storey may cover part of a roof, so only use exposed space for skylights.
+  function roof(v: Volume, volumes: Volume[]): Roof {
+    const project = (rect: Rect, inset = 0) =>
+      path(corners(rect, inset).map(([x, y]) => at(x, y, top(v))))
+    let skylights = ''
+    let seams = ''
+    if (v.floors >= 1) {
+      const wide = v.w >= v.d
+      const extent = wide ? v.w : v.d
+      const panes = Math.min(6, Math.floor((extent - 9) / 6))
+      for (let i = 0; i < panes; i++) {
+        const along = (extent - panes * 6) / 2 + 6 * i
+        const pane = {
+          x: v.x + (wide ? along : 4),
+          y: v.y + (wide ? 4 : along),
+          w: wide ? 5.5 : 7,
+          d: wide ? 7 : 5.5,
+        }
+        if (
+          volumes.some(
+            (other) =>
+              (other.base ?? 0) >= top(v) &&
+              pane.x < other.x + other.w + 1 &&
+              pane.x + pane.w > other.x - 1 &&
+              pane.y < other.y + other.d + 1 &&
+              pane.y + pane.d > other.y - 1,
+          )
+        )
+          continue
+        skylights += project(pane)
+        const { x, y, w, d } = pane
+        seams += path([at(x, y + d / 2, top(v)), at(x + w, y + d / 2, top(v))], false)
+      }
+    }
+    return { roof: project(v), parapet: project(v, 1.6), skylights, seams }
   }
 
   function building(id: string, volumes: Volume[]): DrawnBuilding {
@@ -210,8 +262,7 @@ export function draw(
       volumes: paintOrder(volumes, (v) => v, camera.yaw).map((v) => ({
         // The sheet is lit from the upper left, whichever way the site is turned.
         walls: facing.map((side) => wall(v, side.ends(v), side.nx * c - side.ny * s < 0)),
-        roof: path(corners(v).map(([x, y]) => at(x, y, top(v)))),
-        parapet: path(corners(v, 1.6).map(([x, y]) => at(x, y, top(v)))),
+        ...roof(v, volumes),
       })),
       anchor: at(tallest.x + tallest.w / 2, tallest.y + tallest.d / 2, top(tallest)),
       reticle,
@@ -226,8 +277,29 @@ export function draw(
         path([at(x, y - 1.3), at(x, y + 1.3)], false)
 
   const onGround = (rect: Rect) => path(corners(rect).map(([x, y]) => at(x, y)))
+  const footprints = Object.values(plan.buildings)
+    .flat()
+    .filter((v) => !v.base)
+  const trees: Scene['trees'] = []
+  // Keep the illustrative planting off the walkways and building footprints.
+  const obstacles = [...footprints, ...plan.paths]
+  for (let x = 6; x < plan.width - 3; x += 13) {
+    for (let y = 6; y < plan.depth - 3; y += 13) {
+      if (
+        (x + y) % 5 === 0 ||
+        obstacles.some((r) => x > r.x - 5 && x < r.x + r.w + 5 && y > r.y - 5 && y < r.y + r.d + 5)
+      )
+        continue
+      trees.push({ point: at(x, y), radius: scale * (2.3 + ((x + y) % 4) * 0.35) })
+    }
+  }
   return {
     ground: onGround(site),
+    plinth: path(corners(site).map(([x, y]) => at(x, y, -0.54))),
+    trees,
+    paving: footprints
+      .map(({ x, y, w, d }) => onGround({ x: x - 3, y: y - 3, w: w + 6, d: d + 6 }))
+      .join(''),
     paths: plan.paths.map(onGround),
     survey,
     shadows: Object.values(plan.buildings)
@@ -252,7 +324,27 @@ export function draw(
   }
 }
 
-export const centreOf = (volumes: Volume[]): Point => {
+/** Frame the full projected footprint plus the height of the tallest roof.
+ * The site already fits at 1x, so comparing spans on both axes gives a safe
+ * zoom limit regardless of the viewport aspect ratio. */
+export function frameBuilding(plan: SitePlan, id: string, yaw: number, elevation: number) {
+  const volumes = plan.buildings[id]
+  if (!volumes) return { x: plan.width / 2, y: plan.depth / 2, limit: 1 }
   const { x, y, w, d } = bounds(volumes)
-  return [x + w / 2, y + d / 2]
+  const sin = Math.sin(yaw * radians)
+  const cos = Math.cos(yaw * radians)
+  const across = (a: number, b: number) => Math.abs(a * cos) + Math.abs(b * sin)
+  const length = across(d, w)
+  const height = (STOREY * Math.max(...volumes.map(top))) / Math.tan(elevation * radians)
+  return {
+    // Move the plan target towards the roofs by half their projected height.
+    x: x + (w - height * sin) / 2,
+    y: y + (d - height * cos) / 2,
+    limit:
+      0.96 *
+      Math.min(
+        across(plan.width, plan.depth) / across(w, d),
+        across(plan.depth, plan.width) / (length + height),
+      ),
+  }
 }

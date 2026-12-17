@@ -1,11 +1,12 @@
 import type { Period, Snapshot } from '../api/contracts'
 import { number, priorRanges, signed } from '../shared/format'
 import { Priority } from '../shared/ui'
+import { Zap, Activity, IndianRupee, TriangleAlert } from 'lucide-react'
 
 const measures = [
-  { key: 'kWh', title: 'Total consumption', unit: 'kWh', digits: 0 },
-  { key: 'kW', title: 'Current demand', unit: 'kW', digits: 1 },
-  { key: 'cost', title: 'Estimated cost', unit: '', digits: 0 },
+  { key: 'kWh', title: 'Total consumption', unit: 'kWh', digits: 0, icon: Zap },
+  { key: 'kW', title: 'Current demand', unit: 'kW', digits: 1, icon: Activity },
+  { key: 'cost', title: 'Estimated cost', unit: '', digits: 0, icon: IndianRupee },
 ] as const
 const amount = (key: string, value: number, digits: number) =>
   (key === 'cost' ? '₹' : '') + number(value, digits)
@@ -27,10 +28,19 @@ export function Readouts({ data, period }: { data?: Snapshot; period: Period }) 
     .map((level) => ({ level, count: open.filter((a) => a.severity === level).length }))
     .filter(({ count }) => count)
   return (
-    <div className="readouts">
-      {measures.map(({ key, title, unit, digits }) => (
+    <div
+      className="readouts"
+      tabIndex={-1}
+      role="region"
+      aria-label="Energy summary"
+      data-refresh="selection"
+    >
+      {measures.map(({ key, title, unit, digits, icon: Icon }) => (
         <article className={'metric ' + key} key={key}>
-          <h2>{title}</h2>
+          <h2>
+            <Icon size={16} aria-hidden />
+            {title}
+          </h2>
           <strong>
             {data ? amount(key, data.current[key], digits) : '—'}
             {data && unit && (
@@ -56,7 +66,10 @@ export function Readouts({ data, period }: { data?: Snapshot; period: Period }) 
         </article>
       ))}
       <article className="metric anomalies">
-        <h2>Active anomalies</h2>
+        <h2>
+          <TriangleAlert size={16} aria-hidden />
+          Active anomalies
+        </h2>
         <strong>{data ? number(data.current.anomalies) : '—'}</strong>
         <p>
           {levels.map(({ level, count }) => (

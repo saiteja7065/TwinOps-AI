@@ -25,7 +25,12 @@ export function LoadBus({ buildings, plates, active, select, health }: Props) {
   // A feeder narrower than its own label cannot be read, so list those campuses instead.
   const long = buildings.length > 6 || ranked.some((b) => total && load(b.id) / total < 0.08)
   return (
-    <section className={'bus' + (long ? ' long' : '') + (total ? '' : ' idle')}>
+    <section
+      tabIndex={-1}
+      data-refresh="comparison"
+      aria-label="Consumption by building"
+      className={'bus' + (long ? ' long' : '') + (total ? '' : ' idle')}
+    >
       <header>
         <h2>Consumption by building</h2>
         {active !== 'all' && (

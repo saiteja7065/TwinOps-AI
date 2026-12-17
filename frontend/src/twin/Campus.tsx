@@ -17,7 +17,7 @@ import { draw, type Camera } from './projection'
 
 export type Overlay = 'status' | 'energy'
 /** The overview keeps one calm, fixed view of the site. */
-export const overviewCamera: Camera = { yaw: 30, elevation: 36, zoom: 1, x: 0, y: 0 }
+export const overviewCamera: Camera = { yaw: 23, elevation: 30, zoom: 1, x: 0, y: 0 }
 
 function useSize() {
   const ref = useRef<HTMLDivElement>(null)
@@ -133,7 +133,9 @@ export function Campus({
           role="group"
           aria-label="Synthetic campus. Select a building to filter."
         >
+          <path className="plinth" d={scene.plinth} />
           <path className="ground" d={scene.ground} />
+          <path className="paving" d={scene.paving} />
           {scene.paths.map((d, i) => (
             <path key={i} className="footpath" d={d} />
           ))}
@@ -141,6 +143,15 @@ export function Campus({
           <g className="cast">
             {scene.shadows.map((d, i) => (
               <path key={i} d={d} />
+            ))}
+          </g>
+          <g className="trees" aria-hidden>
+            {scene.trees.map(({ point: [x, y], radius }, index) => (
+              <g key={index} transform={`translate(${x},${y}) scale(${radius})`}>
+                <ellipse cx=".46" cy="-.1" rx="1.2" ry=".69" className="tree-shadow" />
+                <circle cy={-scene.rise} r="1" />
+                <circle cx="-.25" cy={-scene.rise - 0.18} r=".73" className="crown" />
+              </g>
             ))}
           </g>
           {scene.buildings.map(({ id, volumes, reticle }) => {
@@ -179,16 +190,23 @@ export function Campus({
                     : 'Readings not loaded.'}
                 </desc>
                 {on && <path className="reticle" d={reticle} />}
-                {volumes.map(({ walls, roof, parapet }, i) => (
+                {volumes.map(({ walls, roof, parapet, skylights, seams }, i) => (
                   <g key={i}>
-                    {walls.map(({ face, glass, lit }, j) => (
+                    {walls.map(({ face, glass, lit, lintels }, j) => (
                       <g key={j} className={lit ? 'lit' : 'shade'}>
                         <path className="wall" d={face} />
                         <path className="glass" d={glass} />
+                        <path className="lintels" d={lintels} />
                       </g>
                     ))}
                     <path className="roof" d={roof} />
                     <path className="parapet" d={parapet} />
+                    {skylights && (
+                      <>
+                        <path className="skylights" d={skylights} />
+                        <path className="seams" d={seams} />
+                      </>
+                    )}
                   </g>
                 ))}
               </g>

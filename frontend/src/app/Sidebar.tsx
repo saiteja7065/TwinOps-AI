@@ -16,8 +16,10 @@ export function Sidebar({ count, close, compact = false, setCompact }: Props) {
   return (
     <div className="sidebar">
       <Link to="/" className="brand" aria-label="TwinOps AI overview" onClick={close}>
-        <img src="/mark.svg" width="28" height="28" alt="" />
-        <span>TwinOps AI</span>
+        <img src="/mark.svg" width="33" height="33" alt="" />
+        <span>
+          TwinOps <b>AI</b>
+        </span>
       </Link>
       <nav aria-label="Main navigation">
         {routes.map(({ name, path, icon: Icon, group, plan }) => (
@@ -31,7 +33,7 @@ export function Sidebar({ count, close, compact = false, setCompact }: Props) {
               aria-label={name}
               onClick={close}
             >
-              <Icon size={16} aria-hidden />
+              <Icon size={18} aria-hidden />
               <span>{name}</span>
               {path === '/anomalies' && count > 0 && <b>{count}</b>}
             </NavLink>
@@ -39,7 +41,9 @@ export function Sidebar({ count, close, compact = false, setCompact }: Props) {
         ))}
       </nav>
       <div className="side-foot">
-        <p>Demo workspace. No meters or equipment connected.</p>
+        <p>
+          <strong>Demo workspace</strong>No meters or equipment connected.
+        </p>
         {setCompact && (
           <button
             className="icon-btn"

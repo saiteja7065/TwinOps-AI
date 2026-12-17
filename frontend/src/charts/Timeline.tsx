@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ChartLine, Table2 } from 'lucide-react'
 import type { Building, Period, Snapshot } from '../api/contracts'
 import { finding, intervals, type Interval } from '../dashboard/analysis'
 import { number, signed } from '../shared/format'
@@ -79,8 +80,8 @@ interface Props {
   children?: ReactNode
 }
 const views = [
-  { id: 'chart', name: 'Chart', label: 'Chart view' },
-  { id: 'table', name: 'Table', label: 'Table view' },
+  { id: 'chart', name: 'Chart', label: 'Chart view', icon: ChartLine },
+  { id: 'table', name: 'Table', label: 'Table view', icon: Table2 },
 ] as const
 
 export function Timeline({
