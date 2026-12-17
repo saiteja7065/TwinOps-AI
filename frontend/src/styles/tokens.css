@@ -1,0 +1,99 @@
+/*
+ * TwinOps AI · Design B tokens.
+ *
+ * The palette comes from a campus switchroom: an enclosure (frame), instrument
+ * faceplates (plate), recessed fittings (recess) and engraved labels (tag).
+ * Blue is measured energy; the only other blue is the keyboard focus ring.
+ * Amber and red are exceptions. Normal stays grey, so any warm color on screen
+ * is something to look at.
+ */
+:root {
+  color-scheme: light;
+
+  --frame: #dce0de;
+  --plate: #fbfcfb;
+  --recess: #eef1ef;
+  --ground: #e3e7e5;
+  --hover: #12181a0f;
+  --line: #c7cdca;
+  --line-strong: #76827f;
+
+  --ink: #12181a;
+  --ink-2: #3a4547;
+  --ink-3: #536062;
+  --tag: #12181a;
+  --tag-ink: #ffffff;
+
+  --energy: #1d4fc4;
+  --energy-wash: #1d4fc41c;
+  --previous: #748082;
+  --ramp-1: #7d9de6;
+  --ramp-2: #587fd9;
+  --ramp-3: #3a66ce;
+  --ramp-4: #1d4fc4;
+  --ramp-5: #143a93;
+
+  --high-fill: #cf2a1d;
+  --medium-fill: #d98300;
+
+  /* Campus drawing. Light always falls from the upper left of the sheet. */
+  --roof: #ffffff;
+  --wall-lit: #f1f4f2;
+  --wall-shade: #cbd2cf;
+  --glass-lit: #bcc7c4;
+  --glass-shade: #96a3a0;
+  --edge: #5f6c6b;
+  --path: #f3f5f4;
+
+  --shadow-float: 0 8px 28px #12181a2e, 0 1px 3px #12181a24;
+
+  /* Width, rather than extra families or colors, separates type roles. */
+  --narrow: 94%;
+  --wide: 114%;
+
+  --bar: 54px;
+  --nav: 204px;
+  --rail: clamp(320px, 28vw, 430px);
+  --gutter: 18px;
+  --radius: 3px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --frame: #14191b;
+  --plate: #1f2528;
+  --recess: #191e21;
+  --ground: #161b1d;
+  --hover: #edf1ef12;
+  --line: #343d41;
+  --line-strong: #6f7c80;
+
+  --ink: #edf1ef;
+  --ink-2: #c5cdcb;
+  --ink-3: #98a4a5;
+  --tag: #edf1ef;
+  --tag-ink: #12181a;
+
+  --energy: #6d9ff7;
+  --energy-wash: #6d9ff729;
+  --previous: #8b979b;
+  --ramp-1: #2f4f86;
+  --ramp-2: #3f66ac;
+  --ramp-3: #5384d2;
+  --ramp-4: #6d9ff7;
+  --ramp-5: #a9c6ff;
+
+  --high-fill: #f4604f;
+  --medium-fill: #f0b429;
+
+  --roof: #465257;
+  --wall-lit: #364045;
+  --wall-shade: #262e32;
+  --glass-lit: #566469;
+  --glass-shade: #3b464b;
+  --edge: #8d9a9e;
+  --path: #20272a;
+
+  --shadow-float: 0 10px 32px #0000008c, 0 0 0 1px #edf1ef14;
+}

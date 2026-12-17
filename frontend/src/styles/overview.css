@@ -1,0 +1,466 @@
+/*
+ * The overview is one board rather than a set of cards. Measured data sits on the
+ * faceplate; the context rail is recessed. On desktop it fills the window exactly.
+ */
+.board {
+  display: grid;
+  grid-template:
+    'failure failure' auto
+    'readouts readouts' auto
+    'bus bus' auto
+    'timeline queue' auto
+    'timeline site' minmax(236px, 1fr)
+    / minmax(0, 1fr) var(--rail);
+  min-height: calc(100dvh - var(--bar));
+}
+.board > .failure {
+  grid-area: failure;
+}
+.readouts {
+  grid-area: readouts;
+}
+.bus {
+  grid-area: bus;
+}
+.timeline {
+  grid-area: timeline;
+}
+.queue {
+  grid-area: queue;
+}
+.site {
+  grid-area: site;
+}
+[data-updating='true'] :is(.readouts, .plot, .values, .alert-list, dl) {
+  opacity: 0.6;
+  transition: opacity 0.15s 0.12s;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.25fr var(--rail);
+}
+.metric {
+  min-width: 0;
+  padding: 13px var(--gutter) 12px;
+}
+.metric + .metric {
+  border-left: 1px solid var(--line);
+}
+.metric h2 {
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+  font-weight: 440;
+  font-stretch: var(--narrow);
+}
+.metric strong {
+  display: block;
+  margin: 1px 0 2px;
+  font-size: 1.75rem;
+  font-weight: 590;
+  font-stretch: 117%;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+}
+.metric strong span {
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  font-weight: 440;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+.metric p {
+  min-height: 1.5em;
+  color: var(--ink-3);
+  font-stretch: var(--narrow);
+}
+.anomalies p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+.metric p b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-weight: 560;
+}
+.level svg {
+  width: 12px;
+}
+
+.bus {
+  padding: 11px var(--gutter) 14px;
+  border-top: 1px solid var(--line);
+}
+.bus header,
+.queue header,
+.site header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bus header {
+  min-height: 20px;
+  margin-bottom: 8px;
+}
+.feeders {
+  display: flex;
+  gap: 2px;
+}
+.feeder {
+  flex: var(--load) 1 0;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+}
+.conductor {
+  position: relative;
+  height: 14px;
+  margin-bottom: 11px;
+  background: var(--energy);
+}
+/* The tap that drops from the bar to this building's plate. */
+.conductor::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 11px;
+  width: 2px;
+  height: 11px;
+  background: inherit;
+}
+.feeder:not(:last-child) > span:not(.conductor) {
+  padding-right: 10px;
+}
+.feeder-name,
+.feeder-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.feeder-name {
+  font-weight: 580;
+}
+.feeder-name span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.feeder-load,
+.feeder-state {
+  color: var(--ink-3);
+  font-stretch: var(--narrow);
+}
+/* Heights are held, so nothing moves when readings arrive. */
+.feeder-load {
+  min-height: 21px;
+}
+.feeder-state {
+  min-height: 18px;
+}
+.feeder-load b {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-stretch: 108%;
+}
+.feeder-load span {
+  margin-left: 6px;
+}
+.feeder-state {
+  gap: 5px;
+}
+.feeder-state svg {
+  width: 12px;
+}
+.feeder:hover .feeder-name span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.feeder.quiet .conductor {
+  background: var(--previous);
+  opacity: 0.55;
+}
+.idle .conductor {
+  border: 1px solid var(--line-strong);
+  background: none;
+}
+.idle .conductor::after {
+  background: var(--line-strong);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px var(--gutter) 10px;
+  border-top: 1px solid var(--line);
+}
+/* The finding runs full width below the controls, so it rarely needs a second line. */
+.timeline header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 12px;
+}
+.timeline header > div:first-child {
+  display: contents;
+}
+.timeline header p {
+  order: 1;
+  width: 100%;
+  min-height: 1.5em;
+  color: var(--ink-2);
+  font-stretch: var(--narrow);
+  text-wrap: pretty;
+}
+.timeline-tools {
+  display: flex;
+  gap: 8px;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 18px;
+  margin: 8px 0 -18px;
+  padding-right: 12px;
+  color: var(--ink-2);
+  font-stretch: var(--narrow);
+}
+.legend i,
+.readout i {
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  background: var(--energy);
+}
+.legend i.before,
+.readout i.before {
+  background: var(--previous);
+}
+.legend i + i,
+.legend i.before {
+  margin-left: 10px;
+}
+.plot {
+  --hold: color-mix(in srgb, var(--ink) 13%, transparent);
+  flex: 1;
+  min-height: 330px;
+  margin-top: 6px;
+  contain: size;
+  /* A drawing that has not caught up with a resize must not widen the page. */
+  overflow: clip;
+}
+.plot > .empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.plot-failed {
+  margin: auto;
+  padding: 60px 20px;
+}
+.readout {
+  min-width: 190px;
+  max-width: 280px;
+  padding: 9px 11px;
+  color: var(--tag-ink);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.readout strong {
+  display: block;
+  font-size: 0.8125rem;
+}
+.readout div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: normal;
+}
+.readout b {
+  margin-left: auto;
+  padding-left: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.readout i {
+  width: 12px;
+}
+.values {
+  flex: 1;
+  height: 0;
+  min-height: 336px;
+  margin-top: 12px;
+  overflow: auto;
+  contain: size;
+  border-top: 1px solid var(--line-strong);
+}
+table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 5px 14px 5px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: var(--plate);
+  box-shadow: inset 0 -1px var(--line-strong);
+  color: var(--ink-3);
+  font-weight: 500;
+  font-stretch: var(--narrow);
+}
+:is(th, td):is(:first-child, :last-child) {
+  text-align: left;
+}
+:is(th, td):last-child {
+  width: 34%;
+  padding: 5px 0 5px 12px;
+  white-space: normal;
+}
+
+.queue,
+.site {
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  background: var(--recess);
+}
+.queue {
+  max-height: clamp(272px, 34vh, 400px);
+  overflow: auto;
+  padding: 0 var(--gutter) 4px;
+}
+.queue header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 12px 0 6px;
+  background: inherit;
+}
+.site {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.site header {
+  position: relative;
+  z-index: 1;
+  height: 0;
+  padding: 24px var(--gutter) 0;
+}
+
+@media (max-width: 900px) {
+  .board {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    reading-flow: flex-visual;
+  }
+  /* On a phone the question is what needs attention, so alerts come first. */
+  .board .queue {
+    order: 1;
+    max-height: none;
+    border-left: 0;
+  }
+  .board :is(.bus, .timeline, .site) {
+    order: 2;
+    border-left: 0;
+  }
+  .readouts {
+    grid-template-columns: 1.2fr 1fr 1.15fr 1.15fr;
+  }
+  .site .map {
+    min-height: clamp(220px, 56vw, 380px);
+  }
+  .timeline {
+    flex: none;
+  }
+  .plot {
+    flex: none;
+    height: 400px;
+  }
+  .values {
+    flex: none;
+    height: 400px;
+  }
+}
+@media (max-width: 760px) {
+  .readouts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metric:nth-child(3) {
+    border-left: 0;
+  }
+  .metric:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .metric strong {
+    font-size: 1.5rem;
+  }
+}
+/* The smallest feeder runs out of room first, so condense names before cutting them. */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .feeder-name {
+    gap: 5px;
+    font-stretch: 80%;
+  }
+}
+/* Narrow screens and long building lists stack feeders as ranked rows. */
+@media (max-width: 900px) {
+  .feeders {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .feeder {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 12px;
+  }
+  .conductor {
+    grid-column: 1 / -1;
+    width: calc(var(--of-largest) * 100%);
+    height: 8px;
+    margin-bottom: 4px;
+  }
+  .conductor::after {
+    content: none;
+  }
+  .feeder-load {
+    text-align: right;
+  }
+  .feeder:not(:last-child) > span:not(.conductor) {
+    padding-right: 0;
+  }
+}
+.long .feeders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px 18px;
+}
+.long .conductor {
+  width: calc(var(--of-largest) * 100%);
+  height: 8px;
+  margin-bottom: 4px;
+}
+.long .conductor::after {
+  content: none;
+}

@@ -1,0 +1,548 @@
+/* Campus drawing, shared by the overview and the workspace. */
+.map {
+  position: relative;
+  flex: 1;
+  min-height: 170px;
+  overflow: hidden;
+  contain: size;
+}
+.map.pannable {
+  cursor: grab;
+  touch-action: none;
+}
+.map.pannable:active {
+  cursor: grabbing;
+}
+.map > svg {
+  position: absolute;
+  inset: 0;
+}
+.ground {
+  fill: var(--ground);
+  stroke: var(--line);
+}
+.footpath {
+  fill: var(--path);
+}
+.survey {
+  stroke: var(--line-strong);
+  opacity: 0.4;
+}
+.cast {
+  fill: var(--ink);
+  opacity: 0.09;
+}
+[data-theme='dark'] .cast {
+  fill: #000;
+  opacity: 0.36;
+}
+.block {
+  --tone-roof: var(--roof);
+  --tone-lit: var(--wall-lit);
+  --tone-shade: var(--wall-shade);
+  --tone-glass-lit: var(--glass-lit);
+  --tone-glass-shade: var(--glass-shade);
+  stroke-linejoin: round;
+  outline: none;
+}
+.block .wall,
+.block .roof {
+  stroke: var(--edge);
+  stroke-width: 0.9;
+}
+.block .roof {
+  fill: var(--tone-roof);
+}
+.block .parapet {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 0.6;
+  opacity: 0.55;
+}
+.block .lit .wall {
+  fill: var(--tone-lit);
+}
+.block .lit .glass {
+  fill: var(--tone-glass-lit);
+}
+.block .shade .wall {
+  fill: var(--tone-shade);
+}
+.block .shade .glass {
+  fill: var(--tone-glass-shade);
+}
+.block.tinted {
+  --tone-roof: color-mix(in oklab, var(--tint) 82%, var(--roof));
+  --tone-lit: var(--tint);
+  --tone-shade: color-mix(in oklab, var(--tint) 74%, #000);
+  --tone-glass-lit: color-mix(in oklab, var(--tint) 62%, var(--plate));
+  --tone-glass-shade: color-mix(in oklab, var(--tint) 58%, #000);
+}
+.block.flagged .roof {
+  stroke: var(--flag);
+  stroke-width: 1.8;
+}
+.block.flagged.High {
+  --flag: var(--high-fill);
+}
+.block.flagged.Medium {
+  --flag: var(--medium-fill);
+}
+.block:hover :is(.roof, .wall) {
+  stroke: var(--ink);
+  stroke-width: 1.3;
+}
+/* With one building selected, the others drop back to outlines. */
+.block.quiet {
+  --tone-roof: var(--ground);
+  --tone-lit: var(--ground);
+  --tone-shade: var(--ground);
+}
+.block.quiet .glass,
+.block.quiet .parapet {
+  display: none;
+}
+.block.quiet :is(.roof, .wall) {
+  stroke: var(--line-strong);
+}
+.block.selected :is(.roof, .wall) {
+  stroke: var(--ink);
+}
+.reticle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.block:focus-visible :is(.roof, .wall) {
+  stroke: var(--energy);
+  stroke-width: 2;
+}
+.leaders {
+  stroke: var(--ink);
+  pointer-events: none;
+}
+.leaders .quiet {
+  opacity: 0.3;
+}
+.markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.marker {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 21px;
+  border: 1px solid var(--tag);
+  border-radius: var(--radius);
+  background: var(--plate);
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.marker .plate-tag {
+  height: 100%;
+  border-radius: 1px;
+}
+.marker-name {
+  padding: 0 0 0 8px;
+  font-weight: 560;
+}
+.marker-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  font-weight: 620;
+}
+.marker-value svg {
+  width: 11px;
+}
+.marker-name:last-child {
+  padding-right: 8px;
+}
+.marker.quiet:not(:hover) {
+  border-color: var(--line-strong);
+  color: var(--ink-3);
+}
+.marker.quiet:not(:hover) .plate-tag {
+  background: var(--ink-3);
+  color: var(--plate);
+}
+.marker.quiet:not(:hover) .priority {
+  opacity: 0.6;
+}
+.map-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  padding: 0 var(--gutter) 6px;
+  color: var(--ink-2);
+}
+.map-status b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Workspace: explorer, drawing, inspector. */
+.workbench {
+  display: grid;
+  grid-template:
+    'failure failure failure' auto
+    'explorer viewport inspector' minmax(0, 1fr)
+    'explorer timeline inspector' clamp(268px, 31vh, 330px)
+    / 270px minmax(0, 1fr) 320px;
+  height: calc(100dvh - var(--bar));
+  min-height: 600px;
+}
+.workbench > .failure {
+  grid-area: failure;
+}
+.explorer,
+.inspector {
+  overflow: auto;
+}
+.explorer {
+  grid-area: explorer;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 8px;
+  border-right: 1px solid var(--line);
+  background: var(--recess);
+}
+.explorer h2 {
+  padding: 0 8px 8px;
+}
+.explorer > ul > li + li {
+  margin-top: 10px;
+}
+.explorer button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  text-align: left;
+}
+.explorer button:hover {
+  background: var(--hover);
+}
+.explorer button[aria-pressed='true'] {
+  background: var(--tag);
+  color: var(--tag-ink);
+}
+.explorer button[aria-pressed='true'] .plate-tag {
+  background: var(--tag-ink);
+  color: var(--tag);
+}
+.branch {
+  font-weight: 620;
+}
+.explorer li li {
+  position: relative;
+  padding-left: 18px;
+}
+.explorer .leaf {
+  gap: 6px;
+  font-stretch: var(--narrow);
+}
+/* Hierarchy lines, as on a distribution schedule. */
+.explorer li li::before,
+.explorer li li::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  background: var(--line-strong);
+}
+.explorer li li::before {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.explorer li li:last-child::before {
+  bottom: 50%;
+}
+.explorer li li::after {
+  top: 50%;
+  width: 8px;
+  height: 1px;
+}
+.leaf > i {
+  width: 0;
+}
+.leaf > span:not([class]) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.leaf-alerts {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+}
+.leaf-alerts svg {
+  width: 11px;
+}
+.amount {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 440;
+  white-space: nowrap;
+}
+.explorer .note {
+  margin-top: auto;
+  padding: 18px 8px 2px;
+  font-size: 0.75rem;
+  font-stretch: var(--narrow);
+}
+
+.viewport {
+  grid-area: viewport;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--recess);
+}
+.viewport .map-status {
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  min-height: 36px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--plate);
+}
+/* Controls come first in the tab order and stay above the drawing. */
+.viewport-top,
+.viewport-note,
+.viewport-nav {
+  position: absolute;
+  z-index: 1;
+}
+.viewport-top {
+  inset: 14px 14px auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.viewport-top > * {
+  pointer-events: auto;
+}
+.viewport-note {
+  left: 10px;
+  bottom: 9px;
+  max-width: calc(100% - 66px);
+  padding: 1px 6px;
+  background: var(--recess);
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  font-stretch: var(--narrow);
+  pointer-events: none;
+}
+.key,
+.key > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.key {
+  gap: 14px;
+  margin-left: auto;
+  font-stretch: var(--narrow);
+}
+.key svg {
+  width: 12px;
+}
+.ramp {
+  width: 110px;
+  height: 8px;
+  background: linear-gradient(
+    to right,
+    var(--ramp-1) 20%,
+    var(--ramp-2) 20% 40%,
+    var(--ramp-3) 40% 60%,
+    var(--ramp-4) 60% 80%,
+    var(--ramp-5) 80%
+  );
+}
+.viewport-nav {
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  justify-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--plate);
+}
+.viewport-nav button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 29px;
+  border-top: 1px solid var(--line);
+}
+.viewport-nav button:hover:not([aria-disabled='true']) {
+  background: var(--tag);
+  color: var(--tag-ink);
+}
+.viewport-nav button[aria-disabled='true'] {
+  opacity: 0.4;
+}
+.north {
+  margin: 3px 0;
+  fill: var(--ink);
+}
+.north path {
+  transform-origin: 12px 7px;
+}
+.north text {
+  font-size: 8px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.workbench .timeline {
+  grid-area: timeline;
+  padding: 11px 16px 6px;
+  background: var(--plate);
+}
+.workbench :is(.plot, .values) {
+  flex: 1;
+  height: 0;
+  min-height: 160px;
+}
+.workbench .legend {
+  margin-top: 2px;
+}
+.workbench .plot {
+  margin-top: 2px;
+}
+
+.inspector {
+  grid-area: inspector;
+  padding: 14px 16px 20px;
+  border-left: 1px solid var(--line);
+  background: var(--plate);
+}
+.inspector header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 3px 9px;
+  padding-bottom: 12px;
+}
+.inspector header h2 {
+  font-size: 1.0625rem;
+  font-stretch: var(--wide);
+  letter-spacing: -0.012em;
+}
+.inspector header h2:first-child,
+.inspector header p {
+  grid-column: 1 / -1;
+}
+.inspector header p {
+  color: var(--ink-3);
+}
+.inspector dl > div {
+  display: grid;
+  grid-template-columns: 1fr auto 58px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.inspector dt {
+  color: var(--ink-2);
+  font-stretch: var(--narrow);
+}
+.inspector dd {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.inspector dd span {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  font-weight: 440;
+}
+.inspector dd.change {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 440;
+  text-align: right;
+}
+.inspector .note {
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-stretch: var(--narrow);
+}
+.inspector h3 {
+  margin: 18px 0 2px;
+  font-size: 0.875rem;
+}
+.inspector > .btn {
+  width: 100%;
+  margin-top: 14px;
+}
+@media (max-width: 1290px) and (min-width: 1131px) {
+  .workbench {
+    grid-template-columns: 250px minmax(0, 1fr) 296px;
+  }
+}
+@media (max-width: 1000px) {
+  .workbench {
+    grid-template:
+      'failure failure' auto
+      'viewport viewport' clamp(400px, 62vw, 560px)
+      'timeline timeline' auto
+      'explorer inspector' auto
+      / minmax(0, 1fr) minmax(0, 1.2fr);
+    height: auto;
+    min-height: 0;
+    /* Tab order follows what is seen, not the desktop source order. */
+    reading-flow: grid-rows;
+  }
+  .workbench :is(.plot, .values) {
+    flex: none;
+    height: 226px;
+  }
+  .explorer {
+    border-top: 1px solid var(--line);
+  }
+  .inspector {
+    border-top: 1px solid var(--line);
+  }
+  .explorer .note {
+    margin-top: 0;
+  }
+}
+@media (max-width: 680px) {
+  .workbench {
+    grid-template:
+      'failure' auto
+      'viewport' 440px
+      'inspector' auto
+      'timeline' auto
+      'explorer' auto
+      / minmax(0, 1fr);
+  }
+  .explorer {
+    border-right: 0;
+  }
+  .inspector {
+    border-left: 0;
+  }
+  .viewport-top {
+    inset: 10px 10px auto;
+  }
+  .viewport-top .switch > span {
+    display: none;
+  }
+}

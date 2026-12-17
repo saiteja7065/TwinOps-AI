@@ -1,59 +1,21 @@
-import { useEffect, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import * as Dropdown from '@radix-ui/react-dropdown-menu'
-import {
-  Bell,
-  Building2,
-  ChevronRight,
-  ChevronDown,
-  FlaskConical,
-  GraduationCap,
-  Menu,
-  Moon,
-  PanelLeft,
-  Settings,
-  Sun,
-  ArrowLeft,
-  CircleHelp,
-  House,
-  Check,
-} from 'lucide-react'
-import type { EnergyService, Scope } from '../api/contracts'
-import { usePreference } from '../hooks/usePreference'
-import { Dashboard } from '../dashboard/Dashboard'
+import { Bell, CircleHelp, Menu, Moon, Settings, Sun } from 'lucide-react'
+import type { EnergyService, Period, Scope } from '../api/contracts'
 import { Alerts } from '../dashboard/Alerts'
-import { Campus } from '../dashboard/Campus'
-import { Panel, Select, Feedback } from '../shared/ui'
+import { health } from '../dashboard/analysis'
+import { Dashboard } from '../dashboard/Dashboard'
+import { usePreference } from '../hooks/usePreference'
+import { plateCodes, ranges } from '../shared/format'
+import { Failure, Feedback, NotLoaded, Panel, Select, Switch } from '../shared/ui'
+import { Workspace } from '../twin/Workspace'
+import { Planned } from './Planned'
 import { routes } from './routes'
+import { Sidebar } from './Sidebar'
+import { useReadings } from './useReadings'
 
-function Sidebar({ close, count }: { close?: () => void; count: number }) {
-  return (
-    <div className="sidebar">
-      <Link to="/" className="brand" aria-label="TwinOps AI overview" onClick={close}>
-        <img src="/mark.svg" width="36" height="36" alt="" />
-        <span>
-          TwinOps <b>AI</b>
-        </span>
-      </Link>
-      <nav aria-label="Main navigation">
-        {routes.map(({ name, path, icon: Icon, group }) => (
-          <div key={path} className={path === '/settings' ? 'settings-link' : ''}>
-            {group && <div className="group-name">{group}</div>}
-            <NavLink to={path} end title={name} aria-label={name} onClick={close}>
-              <Icon size={19} />
-              <span>{name}</span>
-              {path === '/anomalies' && count > 0 && <b>{count}</b>}
-            </NavLink>
-          </div>
-        ))}
-      </nav>
-      <div className="side-foot">
-        <span className="dot" /> <span>Demo workspace</span>
-      </div>
-    </div>
-  )
-}
+const periods = (Object.keys(ranges) as Period[]).map((id) => ({ id, name: ranges[id] }))
 
 export function App({ service }: { service: EnergyService }) {
   const [dark, setDark] = usePreference('twinops.dark')
@@ -63,127 +25,134 @@ export function App({ service }: { service: EnergyService }) {
   const [scope, setScope] = useState<Scope>({ campus: 'main', building: 'all', period: '24h' })
   const path = useLocation().pathname
   const page = routes.find((item) => item.path === path)
-  const sites = useQuery({ queryKey: ['campuses'], queryFn: () => service.campuses() })
-  const site = sites.data?.find((item) => item.id === scope.campus)
-  const choices = [{ id: 'all', name: 'All buildings' }, ...(site?.buildings ?? [])]
-  const selected = choices.find((item) => item.id === scope.building)
-  const query = useQuery({
-    queryKey: ['overview', scope] as const,
-    queryFn: ({ queryKey }) => service.overview(queryKey[1]),
-    enabled: !!site && !!selected,
-    // Never substitute another filter's snapshot, even within one campus.
-    placeholderData: () => undefined,
-  })
-  const data = site && selected && !query.isPlaceholderData ? query.data : undefined
-  const updating = sites.isFetching || query.isFetching
-  const failed = sites.isError || query.isError
+  const readingsFor = useReadings(service, scope)
+  const { sites, site, choices, selected, data, campus, pending, updating, failed } = readingsFor
+  const plates = useMemo(() => plateCodes(site?.buildings ?? []), [site])
+  const byBuilding = useMemo(() => health(campus), [campus])
+  const empty = data?.usage.length === 0
+  const readings = empty ? undefined : data
   const unread = data?.alerts.filter((item) => !read.includes(item.id)) ?? []
   const selectBuilding = (building: string) => setScope({ ...scope, building })
-  const count = data?.current.anomalies ?? 0
-  const themeLabel = dark ? 'Switch to light theme' : 'Switch to dark theme'
-  const themeButton = (
-    <button
-      className="icon-btn"
-      title={themeLabel}
-      aria-label={themeLabel}
-      onClick={() => setDark(!dark)}
-    >
-      {dark ? <Sun /> : <Moon />}
-    </button>
-  )
-  const synthetic = (
-    <span className="badge">
-      <FlaskConical size={13} />
-      Synthetic data
-    </span>
-  )
   const close = () => setPanel(null)
-  useEffect(() => {
+  const themeLabel = dark ? 'Switch to light theme' : 'Switch to dark theme'
+
+  // Set before paint and before charts read their colors from the theme.
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   }, [dark])
   useEffect(() => {
     document.title = (page?.name ?? 'Page not found') + ' · TwinOps AI'
   }, [page])
 
+  const status = pending
+    ? 'Loading selected readings…'
+    : updating
+      ? 'Updating readings…'
+      : readings
+        ? (failed ? 'Not refreshed since ' : '') + readings.asOf.replace(' · ', ', ')
+        : 'No readings'
+
+  const notice = (failed || readingsFor.uncompared) && (
+    <Failure
+      of={failed ? 'selection' : 'comparison'}
+      cached={!!(failed ? readings : campus)}
+      busy={failed ? updating : readingsFor.comparing}
+      retry={readingsFor.retry}
+    />
+  )
+  /** Pages that show readings share the same gate, so they load and fail alike. */
+  const withSite = (render: (found: NonNullable<typeof site>, building: string) => ReactNode) =>
+    sites.isError && !sites.data ? (
+      <Feedback retry={() => void sites.refetch()}>Unable to load campuses.</Feedback>
+    ) : sites.isPending ? (
+      <Feedback>Loading synthetic dashboard…</Feedback>
+    ) : !site || !selected || empty ? (
+      <Feedback>No buildings available for this selection.</Feedback>
+    ) : (
+      render(site, selected.name)
+    )
+
   return (
-    <div className={'shell ' + (compact ? 'compact' : '')}>
+    <div className={'shell' + (compact ? ' compact' : '')}>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <aside>
-        <Sidebar count={count} />
-      </aside>
-      <div className="workspace">
-        <header className="topbar">
-          <button
-            aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="icon-btn desktop-toggle"
-            onClick={() => setCompact(!compact)}
-          >
-            <PanelLeft />
-          </button>
+      <div className="side">
+        <Sidebar count={data?.current.anomalies ?? 0} compact={compact} setCompact={setCompact} />
+      </div>
+      <div className="desk">
+        <header className="title-block">
           <button
             aria-label="Open navigation"
             className="icon-btn mobile-toggle"
             onClick={() => setPanel('nav')}
           >
-            <Menu />
+            <Menu size={18} aria-hidden />
           </button>
-          <nav className="crumbs" aria-label="Breadcrumb">
-            <Link aria-label="Home" to="/">
-              <House size={16} />
-            </Link>
-            <ChevronRight size={14} />
-            <span aria-current="page">{page?.name ?? 'Unknown'}</span>
-          </nav>
-          <div className="selectors">
-            {site && (
-              <>
-                <Select
-                  label="Campus"
-                  options={sites.data!}
-                  value={site.id}
-                  icon={GraduationCap}
-                  onSelect={(campus) => setScope({ ...scope, campus, building: 'all' })}
-                />
-                <Select
-                  label="Building"
-                  value={scope.building}
-                  options={choices}
-                  icon={Building2}
-                  onSelect={selectBuilding}
-                />
-              </>
-            )}
+          <h1>{path === '/' ? 'Energy overview' : (page?.name ?? 'Page not found')}</h1>
+          {site && (
+            <div className="scope">
+              <Select
+                label="Campus"
+                options={sites.data!}
+                value={site.id}
+                onSelect={(id) => setScope({ ...scope, campus: id, building: 'all' })}
+              />
+              <Select
+                label="Building"
+                value={scope.building}
+                options={choices}
+                onSelect={selectBuilding}
+              />
+              <Select
+                label="Time range"
+                value={scope.period}
+                options={periods}
+                onSelect={(period) => setScope({ ...scope, period })}
+              />
+            </div>
+          )}
+          <div className={'field provenance' + (pending || updating ? ' busy' : '')}>
+            <span className="field-label">Synthetic data, snapshot</span>
+            <span className="field-value" role="status">
+              {status}
+            </span>
           </div>
           <div className="tools">
-            {themeButton}
             <button
-              className="icon-btn relative"
+              className="icon-btn"
+              title={themeLabel}
+              aria-label={themeLabel}
+              onClick={() => setDark(!dark)}
+            >
+              {dark ? <Sun size={17} aria-hidden /> : <Moon size={17} aria-hidden />}
+            </button>
+            <button
+              className="icon-btn"
               aria-label={'Notifications, ' + unread.length + ' unread'}
               onClick={() => setPanel('alerts')}
             >
-              <Bell />
-              {unread.length > 0 && <i />}
+              <Bell size={17} aria-hidden />
+              {unread.length > 0 && <b>{unread.length}</b>}
             </button>
             <Dropdown.Root>
               <Dropdown.Trigger className="profile" aria-label="User profile">
-                <span>AM</span>
-                <ChevronDown size={14} />
+                AM
               </Dropdown.Trigger>
               <Dropdown.Portal>
-                <Dropdown.Content className="popup" align="end" sideOffset={10}>
+                <Dropdown.Content className="popup" align="end" sideOffset={6}>
                   <div className="profile-name">
-                    Alex Morgan<small>Facility manager · Demo profile</small>
+                    Alex Morgan
+                    <small>Facility manager, demo profile</small>
                   </div>
                   <Dropdown.Item asChild>
                     <Link to="/settings">
-                      <Settings size={16} />
+                      <Settings size={15} aria-hidden />
                       Settings
                     </Link>
                   </Dropdown.Item>
                   <Dropdown.Item onSelect={() => setPanel('about')}>
-                    <CircleHelp size={16} />
+                    <CircleHelp size={15} aria-hidden />
                     About the demo
                   </Dropdown.Item>
                 </Dropdown.Content>
@@ -195,84 +164,73 @@ export function App({ service }: { service: EnergyService }) {
           <Routes>
             <Route
               path="/"
+              element={withSite((found, building) => (
+                <Dashboard
+                  {...{ scope, plates, dark, pending, updating, failed, notice, selectBuilding }}
+                  data={readings}
+                  health={byBuilding}
+                  site={found}
+                  building={building}
+                  showAlerts={() => setPanel('alerts')}
+                />
+              ))}
+            />
+            <Route
+              path="/digital-twin"
+              element={withSite((found) => (
+                <Workspace
+                  {...{ scope, plates, dark, updating, notice }}
+                  sites={sites.data!}
+                  site={found}
+                  data={readings}
+                  health={byBuilding}
+                  select={(id, building) => setScope({ ...scope, campus: id, building })}
+                />
+              ))}
+            />
+            {routes
+              .filter((route) => route.plan)
+              .map((route) => (
+                <Route key={route.path} path={route.path} element={<Planned route={route} />} />
+              ))}
+            <Route
+              path="/settings"
               element={
-                sites.isError && !sites.data ? (
-                  <Feedback retry={() => void sites.refetch()}>Unable to load campuses.</Feedback>
-                ) : sites.isPending ? (
-                  <Feedback loading>Loading synthetic dashboard…</Feedback>
-                ) : !site || !selected ? (
-                  <Feedback>No buildings available for this selection.</Feedback>
-                ) : (
-                  <Dashboard
-                    {...{ scope, dark, synthetic, selectBuilding, updating, failed }}
-                    data={data?.usage.length ? data : undefined}
-                    pending={query.isPending || query.isPlaceholderData}
-                    retry={() => void (sites.isError ? sites : query).refetch()}
-                    campus={site.name}
-                    building={selected.name}
-                    buildings={site.buildings}
-                    changePeriod={(period) => setScope({ ...scope, period })}
-                    showAlerts={() => setPanel('alerts')}
-                  />
-                )
+                <section className="settings">
+                  <h2>Appearance</h2>
+                  <p>These preferences are saved on this device.</p>
+                  <div>
+                    <span>Theme</span>
+                    <Switch
+                      label="Theme"
+                      value={dark ? 'dark' : 'light'}
+                      options={[
+                        { id: 'light', name: 'Light' },
+                        { id: 'dark', name: 'Dark' },
+                      ]}
+                      onChange={(theme) => setDark(theme === 'dark')}
+                    />
+                  </div>
+                  <div className="sidebar-setting">
+                    <span>Sidebar</span>
+                    <Switch
+                      label="Sidebar"
+                      value={compact ? 'compact' : 'full'}
+                      options={[
+                        { id: 'full', name: 'Names and icons' },
+                        { id: 'compact', name: 'Icons only' },
+                      ]}
+                      onChange={(size) => setCompact(size === 'compact')}
+                    />
+                  </div>
+                </section>
               }
             />
-            {routes.slice(1).map(({ path: to, name, info, icon: Icon }) => (
-              <Route
-                key={to}
-                path={to}
-                element={
-                  <>
-                    <div className="page-title">
-                      <h1>{name}</h1>
-                      {synthetic}
-                    </div>
-                    {to === '/settings' ? (
-                      <section className="card preferences">
-                        <h2>Appearance</h2>
-                        <p>{info}</p>
-                        <div>
-                          Theme · {dark ? 'Dark' : 'Light'}
-                          {themeButton}
-                        </div>
-                        <div>
-                          Sidebar
-                          <button className="select-btn" onClick={() => setCompact(!compact)}>
-                            {compact ? 'Expand' : 'Collapse'}
-                          </button>
-                        </div>
-                      </section>
-                    ) : to === '/digital-twin' && site && data ? (
-                      <section className="twin-page">
-                        <p>Interactive campus preview · Full 3D workspace planned for R0.4</p>
-                        <Campus
-                          buildings={site.buildings}
-                          active={scope.building}
-                          select={selectBuilding}
-                          data={data}
-                          expanded
-                        />
-                      </section>
-                    ) : (
-                      <section className="card planned">
-                        <Icon size={34} />
-                        <h2>{name} is planned</h2>
-                        <p>{info}</p>
-                        <Link to="/" className="text-btn">
-                          <ArrowLeft size={16} />
-                          Back to overview
-                        </Link>
-                      </section>
-                    )}
-                  </>
-                }
-              />
-            ))}
             <Route
               path="*"
               element={
                 <Feedback>
-                  Page not found. <Link to="/">Return to overview</Link>
+                  There is no page at this address. <Link to="/">Return to overview</Link>
                 </Feedback>
               }
             />
@@ -281,7 +239,7 @@ export function App({ service }: { service: EnergyService }) {
       </div>
       {panel === 'nav' && (
         <Panel title="Navigation" side close={close}>
-          <Sidebar count={count} close={close} />
+          <Sidebar count={data?.current.anomalies ?? 0} close={close} />
         </Panel>
       )}
       {panel === 'about' && (
@@ -295,18 +253,30 @@ export function App({ service }: { service: EnergyService }) {
       )}
       {panel === 'alerts' && (
         <Panel title="Notifications" close={close}>
-          <div className="flex items-center justify-between">
-            {synthetic}
+          <div className="sheet-bar">
+            <span>
+              Synthetic alerts for {selected?.id === 'all' ? site?.name : selected?.name},{' '}
+              {ranges[scope.period].toLowerCase()}
+            </span>
             <button
               className="text-btn"
               disabled={!unread.length}
               onClick={() => setRead([...read, ...unread.map((a) => a.id)])}
             >
-              <Check size={16} />
               Mark all read
             </button>
           </div>
-          {data && <Alerts data={data} read={read} onRead={(id) => setRead([...read, id])} />}
+          {data ? (
+            <Alerts
+              data={data}
+              buildings={site?.buildings ?? []}
+              plates={plates}
+              read={read}
+              onRead={(id) => setRead([...read, id])}
+            />
+          ) : (
+            <NotLoaded what="Alerts" />
+          )}
         </Panel>
       )}
     </div>
