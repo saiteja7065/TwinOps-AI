@@ -33,6 +33,7 @@ export function age(hours: number) {
  * contract carries the snapshot time as text; any other wording falls back to age.
  */
 export function raisedAt(asOf: string, hours: number) {
+  if (!Number.isFinite(hours)) return 'time unknown'
   const [, day, time] = /^(\d{1,2} \w{3} \d{4}) · (\d{2}:\d{2}) \w+$/.exec(asOf) ?? []
   const end = Date.parse(`${day} ${time} UTC`)
   if (Number.isNaN(end)) return age(hours)

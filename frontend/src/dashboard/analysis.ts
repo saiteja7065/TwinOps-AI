@@ -17,7 +17,11 @@ export interface Interval extends Sample {
   alerts: Alert[]
 }
 
-/** Join alerts to the interval they were raised in, counting back from the snapshot. */
+/**
+ * Join alerts to the interval they were raised in, counting back from the snapshot.
+ * Samples carry no timestamp, so if one is missing the count can land on a neighbour.
+ * An alert that cannot be placed stays in the alert list and off the time axis.
+ */
 export function intervals(data: Snapshot, period: Period): Interval[] {
   const hours = period === '24h' ? 1 : 24
   const rows: Interval[] = data.series.map((s) => ({
@@ -25,9 +29,31 @@ export function intervals(data: Snapshot, period: Period): Interval[] {
     difference: s.current - s.previous,
     alerts: [],
   }))
+  // Every period is named after its number of intervals: 24 hours, 7 days or 30 days.
+  if (rows.length !== parseInt(period)) return rows
   for (const alert of [...data.alerts].sort(byPriority))
-    rows[rows.length - 1 - Math.floor(alert.ageHours / hours)]?.alerts.push(alert)
+    if (Number.isFinite(alert.ageHours))
+      rows[rows.length - 1 - Math.floor(alert.ageHours / hours)]?.alerts.push(alert)
   return rows
+}
+
+/** What a chart reports about a mark under the pointer. */
+export interface Mark {
+  value?: unknown
+}
+
+/**
+ * The interval shared by the marks under the pointer. Every series stores an interval's
+ * place on the time axis as its first value, and that place is what resolves it. A mark's
+ * index within its own series is not a time: the alert series skips quiet intervals.
+ * Marks that name no interval, or disagree, resolve to nothing instead of to a neighbour.
+ */
+export function intervalOf(marks: Mark[], rows: Interval[]): Interval | undefined {
+  const places: unknown[] = marks.map(({ value }) => (Array.isArray(value) ? value[0] : undefined))
+  const [place] = places
+  return typeof place === 'number' && places.every((other) => other === place)
+    ? rows[place]
+    : undefined
 }
 
 export function peakIndex(rows: Sample[]) {

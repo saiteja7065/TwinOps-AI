@@ -10,7 +10,7 @@ import {
 import { GridComponent, TooltipComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
 import type { Building } from '../api/contracts'
-import { peakIndex, type Interval } from '../dashboard/analysis'
+import { intervalOf, peakIndex, type Interval, type Mark } from '../dashboard/analysis'
 import { number, signed } from '../shared/format'
 registerCharts([BarChart, CustomChart, ScatterChart, GridComponent, TooltipComponent, SVGRenderer])
 
@@ -187,8 +187,8 @@ export function draw(el: HTMLElement, rows: Interval[], lanes: Lane[], brief = f
             ...on('difference'),
             barMaxWidth: 22,
             barCategoryGap: '28%',
-            data: rows.map((row) => ({
-              value: row.difference,
+            data: rows.map((row, i) => ({
+              value: [i, row.difference],
               itemStyle: { color: row.difference > 0 ? energy : previous },
             })),
             silent: true,
@@ -272,8 +272,11 @@ export function draw(el: HTMLElement, rows: Interval[], lanes: Lane[], brief = f
       borderWidth: 0,
       padding: 0,
       extraCssText: 'border-radius:3px;box-shadow:none',
-      formatter: (params: unknown) =>
-        readout(rows[(params as { dataIndex: number }[])[0].dataIndex], lanes),
+      // An empty string shows no tooltip.
+      formatter: (marks: Mark[]) => {
+        const row = intervalOf(marks, rows)
+        return row ? readout(row, lanes) : ''
+      },
     },
     xAxis: pens.map((pen, lane) => ({
       type: 'category',
