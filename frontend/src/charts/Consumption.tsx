@@ -33,7 +33,15 @@ function Plot({ series, dark }: { series: Sample[]; dark: boolean }) {
   )
 }
 
-export function Consumption({ data, dark }: { data: Snapshot; dark: boolean }) {
+export function Consumption({
+  data,
+  dark,
+  selection,
+}: {
+  data?: Snapshot
+  dark: boolean
+  selection: string
+}) {
   const [table, setTable] = useState(false)
   return (
     <section className="card consumption">
@@ -48,7 +56,9 @@ export function Consumption({ data, dark }: { data: Snapshot; dark: boolean }) {
           </button>
         </div>
       </div>
-      {table ? (
+      {!data ? (
+        <div className="plot" />
+      ) : table ? (
         <div className="values" tabIndex={0}>
           <table>
             <thead>
@@ -77,7 +87,7 @@ export function Consumption({ data, dark }: { data: Snapshot; dark: boolean }) {
             <span />
             Previous period<b>kWh</b>
           </div>
-          <Plot series={data.series} dark={dark} />
+          <Plot key={selection} series={data.series} dark={dark} />
         </>
       )}
     </section>

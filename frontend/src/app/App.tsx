@@ -66,13 +66,17 @@ export function App({ service }: { service: EnergyService }) {
   const sites = useQuery({ queryKey: ['campuses'], queryFn: () => service.campuses() })
   const site = sites.data?.find((item) => item.id === scope.campus)
   const choices = [{ id: 'all', name: 'All buildings' }, ...(site?.buildings ?? [])]
-  const selected = choices.find((item) => item.id === scope.building)!
+  const selected = choices.find((item) => item.id === scope.building)
   const query = useQuery({
-    queryKey: ['overview', scope],
-    queryFn: () => service.overview(scope),
-    enabled: !!site,
+    queryKey: ['overview', scope] as const,
+    queryFn: ({ queryKey }) => service.overview(queryKey[1]),
+    enabled: !!site && !!selected,
+    // Never substitute another filter's snapshot, even within one campus.
+    placeholderData: () => undefined,
   })
-  const data = query.data
+  const data = site && selected && !query.isPlaceholderData ? query.data : undefined
+  const updating = sites.isFetching || query.isFetching
+  const failed = sites.isError || query.isError
   const unread = data?.alerts.filter((item) => !read.includes(item.id)) ?? []
   const selectBuilding = (building: string) => setScope({ ...scope, building })
   const count = data?.current.anomalies ?? 0
@@ -192,17 +196,18 @@ export function App({ service }: { service: EnergyService }) {
             <Route
               path="/"
               element={
-                sites.isError || query.isError ? (
-                  <Feedback retry={() => void (sites.isError ? sites : query).refetch()}>
-                    Unable to load synthetic data.
-                  </Feedback>
-                ) : sites.isPending || query.isFetching ? (
+                sites.isError && !sites.data ? (
+                  <Feedback retry={() => void sites.refetch()}>Unable to load campuses.</Feedback>
+                ) : sites.isPending ? (
                   <Feedback loading>Loading synthetic dashboard…</Feedback>
-                ) : !site || !data?.usage.length ? (
+                ) : !site || !selected ? (
                   <Feedback>No buildings available for this selection.</Feedback>
                 ) : (
                   <Dashboard
-                    {...{ data, scope, dark, synthetic, selectBuilding }}
+                    {...{ scope, dark, synthetic, selectBuilding, updating, failed }}
+                    data={data?.usage.length ? data : undefined}
+                    pending={query.isPending || query.isPlaceholderData}
+                    retry={() => void (sites.isError ? sites : query).refetch()}
                     campus={site.name}
                     building={selected.name}
                     buildings={site.buildings}

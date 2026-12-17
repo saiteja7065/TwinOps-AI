@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Expand } from 'lucide-react'
 import type { Building, Snapshot } from '../api/contracts'
@@ -7,7 +8,7 @@ interface Props {
   buildings: Building[]
   active: string
   select: (id: string) => void
-  data: Snapshot
+  data?: Snapshot
   expanded?: boolean
 }
 // Project a local roof plane and two vertical facades onto the same isometric grid.
@@ -126,7 +127,8 @@ function Block({ w, d, floors }: { w: number; d: number; floors: number }) {
   )
 }
 export function Campus({ buildings, active, select, data, expanded }: Props) {
-  const count = data.usage.filter((b) => b.attention).length
+  const selectedBlock = useRef<SVGGElement>(null)
+  const count = data?.usage.filter((b) => b.attention).length ?? 0
   return (
     <section className="card campus">
       <div className="card-head">
@@ -186,10 +188,11 @@ export function Campus({ buildings, active, select, data, expanded }: Props) {
             if (!b) return null
             const selected = b.id === active
             const choose = () => select(selected ? 'all' : b.id)
-            const alert = data.usage.find((item) => item.id === b.id)?.attention
+            const alert = data?.usage.find((item) => item.id === b.id)?.attention
             return (
               <g
                 key={b.id}
+                ref={selected ? selectedBlock : undefined}
                 className="block-model"
                 role="button"
                 tabIndex={0}
@@ -207,7 +210,7 @@ export function Campus({ buildings, active, select, data, expanded }: Props) {
               >
                 <title>{b.name}</title>
                 <Block w={w} d={d} floors={floors} />
-                {(selected || active === 'all') && (
+                {alert !== undefined && (selected || active === 'all') && (
                   <g transform={'translate(' + (w - d) / 2 + ' 7)'}>
                     <circle r="12" fill={alert ? '#fbab24' : '#009e89'} opacity=".22" />
                     <circle
@@ -251,7 +254,7 @@ export function Campus({ buildings, active, select, data, expanded }: Props) {
         </svg>
       </div>
       <div className="status">
-        {active === 'all' ? (
+        {!data ? null : active === 'all' ? (
           <>
             <b>{data.usage.length} buildings</b>
             <span>
@@ -270,14 +273,20 @@ export function Campus({ buildings, active, select, data, expanded }: Props) {
               <i className={'dot ' + (count ? 'attention' : '')} />
               {count ? 'Needs attention' : 'Operational'}
             </span>
-            <button className="text-btn" onClick={() => select('all')}>
+            <button
+              className="text-btn"
+              onClick={() => {
+                selectedBlock.current?.focus()
+                select('all')
+              }}
+            >
               Reset
             </button>
           </>
         )}
       </div>
       {expanded &&
-        data.usage.map((b) => (
+        data?.usage.map((b) => (
           <button
             key={b.id}
             className="rank"

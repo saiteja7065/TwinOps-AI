@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import {
   Activity,
   ArrowDownRight,
@@ -18,7 +18,11 @@ import { Alerts } from './Alerts'
 import { Consumption } from '../charts/Consumption'
 
 interface Props {
-  data: Snapshot
+  data?: Snapshot
+  pending: boolean
+  updating: boolean
+  failed: boolean
+  retry: () => void
   scope: Scope
   campus: string
   building: string
@@ -37,10 +41,22 @@ const cards = [
   { key: 'anomalies', title: 'Active anomalies', icon: TriangleAlert },
 ] as const
 
-function Metrics({ data, period }: { data: Snapshot; period: Period }) {
+function Metrics({ data, period }: { data?: Snapshot; period: Period }) {
   return (
     <div className="metrics">
       {cards.map(({ key, title, icon: Icon }) => {
+        if (!data)
+          return (
+            <article className="card metric min-h-36" key={key}>
+              <h2>
+                <span className="tile">
+                  <Icon size={18} />
+                </span>
+                {title}
+              </h2>
+              <strong>—</strong>
+            </article>
+          )
         const value = data.current[key],
           prior = data.previous[key],
           delta = value - prior
@@ -83,6 +99,10 @@ function Metrics({ data, period }: { data: Snapshot; period: Period }) {
 
 export function Dashboard({
   data,
+  pending,
+  updating,
+  failed,
+  retry,
   scope,
   campus,
   building,
@@ -93,14 +113,27 @@ export function Dashboard({
   changePeriod,
   showAlerts,
 }: Props) {
-  const ranked = [...data.usage].sort((a, b) => b.kWh - a.kWh)
   const all = scope.building === 'all'
+  const selectedRow = useRef<HTMLButtonElement>(null)
+  // Keep the selected row and map controls focusable while its measurements load.
+  const readings = data && [...data.usage].sort((a, b) => b.kWh - a.kWh)
+  const ranked = readings ?? buildings.filter((b) => all || b.id === scope.building)
+  const canExport = !!data && !pending && !updating && !failed
   return (
     <>
       <div className="heading">
         <div className="page-title">
           <h1>Energy overview</h1>
           {synthetic}
+          <span role="status" className="text-sm text-[var(--muted)] empty:sr-only">
+            {pending
+              ? 'Loading selected readings…'
+              : updating
+                ? 'Updating readings…'
+                : !data && !failed
+                  ? 'No buildings available for this selection.'
+                  : ''}
+          </span>
         </div>
         <div className="actions">
           <Select
@@ -111,17 +144,30 @@ export function Dashboard({
             onSelect={changePeriod}
           />
           <button
-            className="primary"
-            onClick={() => exportCsv(data, campus, building, scope.period)}
+            className="primary aria-disabled:opacity-50"
+            aria-disabled={!canExport}
+            onClick={() => {
+              if (canExport) exportCsv(data, campus, building, scope.period)
+            }}
           >
             <Download size={16} />
             Export CSV
           </button>
         </div>
       </div>
+      {failed && (
+        <div role="alert" className="mb-3 flex items-center gap-3">
+          {data
+            ? 'Refresh failed. Showing the last successful readings for this selection.'
+            : 'Unable to load the selected readings.'}
+          <button className="text-btn" disabled={updating} onClick={retry}>
+            Try again
+          </button>
+        </div>
+      )}
       <Metrics data={data} period={scope.period} />
       <div className="panels">
-        <Consumption data={data} dark={dark} />
+        <Consumption data={data} dark={dark} selection={JSON.stringify(scope)} />
         <Campus buildings={buildings} active={scope.building} select={selectBuilding} data={data} />
         <section className="card breakdown">
           <div className="card-head">
@@ -129,29 +175,50 @@ export function Dashboard({
             {all ? (
               <span>kWh</span>
             ) : (
-              <button className="text-btn" onClick={() => selectBuilding('all')}>
+              <button
+                className="text-btn"
+                onClick={() => {
+                  selectedRow.current?.focus()
+                  selectBuilding('all')
+                }}
+              >
                 Show all
               </button>
             )}
           </div>
-          {ranked.map((b) => (
-            <button key={b.id} className="rank" onClick={() => selectBuilding(all ? b.id : 'all')}>
-              <span>
-                <i
-                  className={'dot ' + (b.attention ? 'attention' : '')}
-                  aria-label={b.attention ? 'Needs attention' : 'Operational'}
-                />
-                {b.name}
-              </span>
-              <span className="track">
-                <i style={{ width: (b.kWh / (ranked[0].kWh || 1)) * 100 + '%' }} />
-              </span>
-              <b>
-                {number(b.kWh)}
-                {!all && ' kWh'}
-              </b>
-            </button>
-          ))}
+          {ranked.map((b, index) => {
+            const usage = readings?.[index]
+            return (
+              <button
+                key={b.id}
+                ref={all ? undefined : selectedRow}
+                className="rank"
+                onClick={() => selectBuilding(all ? b.id : 'all')}
+              >
+                <span>
+                    <span className="sr-only">{all ? 'Filter by ' : 'Clear filter for '}</span>
+                  {usage && (
+                    <i
+                      className={'dot ' + (usage.attention ? 'attention' : '')}
+                      aria-label={usage.attention ? 'Needs attention' : 'Operational'}
+                    />
+                  )}
+                  {b.name}
+                </span>
+                {usage && (
+                  <>
+                    <span className="track">
+                      <i style={{ width: (usage.kWh / (readings?.[0].kWh || 1)) * 100 + '%' }} />
+                    </span>
+                    <b>
+                      {number(usage.kWh)}
+                      {!all && ' kWh'}
+                    </b>
+                  </>
+                )}
+              </button>
+            )
+          })}
         </section>
         <section className="card recent">
           <div className="card-head">
@@ -160,10 +227,10 @@ export function Dashboard({
               View all <ArrowRight size={15} />
             </button>
           </div>
-          <Alerts data={data} />
+          {data && <Alerts data={data} />}
         </section>
       </div>
-      <footer>Synthetic snapshot · {data.asOf} · ₹8.50/kWh</footer>
+      {data && <footer>Synthetic snapshot · {data.asOf} · ₹8.50/kWh</footer>}
     </>
   )
 }
