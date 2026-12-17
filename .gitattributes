@@ -1,0 +1,9 @@
+# Keep active documentation portable across Windows and Unix.
+*.md text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+.env.example text eol=lf
+
+# Approved records retain their original bytes, including mixed line endings.
+docs/requirements/TWINOPS_SRS.md -text !eol
+docs/feasibility/**/TwinOps_*.md -text !eol
