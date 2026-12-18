@@ -1,6 +1,6 @@
 # TwinOps AI backend
 
-A local FastAPI service backed by PostgreSQL 17 in Docker. So far it provides configuration, database connections, logging, error handling and two health endpoints. Building and energy data arrive in later stages.
+A local FastAPI service backed by PostgreSQL 17 in Docker. So far it has two health endpoints and an empty, tenant-isolated database. Sample data and building endpoints arrive in later stages. The [schema](../docs/architecture/database-schema.md) and [security](../docs/architecture/database-security.md) guides explain the database.
 
 Run every command in PowerShell from the repository root unless a step says otherwise. You need Docker Desktop running, about 2 GB of free disk and ports 5432 and 8000 free.
 
@@ -29,10 +29,27 @@ tar.exe -xzf $archive -C $runtime --strip-components=1
 backend\.venv\Scripts\python.exe -m pip install --require-hashes --only-binary :all: -r backend\requirements-dev.lock
 ```
 
-**3. Create local passwords.** This writes `backend/.env` and `infrastructure/.env`, which Git ignores. It never overwrites them.
+**3. Create local passwords.** This writes `infrastructure/.env`, `backend/.env` and `backend/.env.migration`, which Git ignores. Running it again adds missing passwords and never changes existing ones.
 
 ```powershell
 backend\.venv\Scripts\python.exe scripts\create_backend_env.py
+```
+
+**4. Create the tables.** The API never does this by itself.
+
+```powershell
+docker compose -f infrastructure/compose.backend.yml up -d --wait
+Set-Location backend
+.venv\Scripts\python.exe -m alembic upgrade head
+Set-Location ..
+```
+
+### Upgrade a database created before R0.1B.3
+
+Existing volumes lack the migration and seed roles. Run step 3 and start the container, then add the roles before step 4. This keeps all data.
+
+```powershell
+docker compose -f infrastructure/compose.backend.yml exec postgres psql -U twinops_bootstrap -d twinops -f /docker-entrypoint-initdb.d/bootstrap.sql
 ```
 
 ## Start and stop
@@ -55,7 +72,7 @@ Press Ctrl+C to stop the API. From the repository root, `docker compose -f infra
 | Endpoint | 200 means | 503 means |
 | --- | --- | --- |
 | `/health/live` | The process can answer requests | Not used |
-| `/health/ready` | PostgreSQL 17 answered through an unprivileged role | The database is down, frozen, the wrong version or the role has too much power |
+| `/health/ready` | PostgreSQL 17 answered through an unprivileged role, with the expected schema | The database is down, frozen, the wrong version or not migrated, or the role has too much power |
 
 ## Test
 
@@ -72,7 +89,30 @@ The suite starts its own temporary PostgreSQL on port 55432 and removes it after
 
 ## Settings
 
-`backend/.env` holds the API's settings, each prefixed with `TWINOPS_`. [app/config.py](app/config.py) lists them all with their limits. The API refuses to start if a required value is missing, the environment is not `development` or `test`, an address is not loopback or the database user is an administrator.
+`backend/.env` holds the API's settings, each prefixed with `TWINOPS_`. [app/config.py](app/config.py) lists them all with their limits. The API refuses to start if a required value is missing, the environment is not `development` or `test`, an address is not loopback or the database user is one of the other roles.
+
+`TWINOPS_LOCAL_PRINCIPAL` and `TWINOPS_LOCAL_ORGANIZATION_ID` choose the one organization this server may read. Set both or neither. Without them, tenant data is refused.
+
+## Change the database schema
+
+Run these from `backend`. Alembic connects as `twinops_migrator`.
+
+```powershell
+.venv\Scripts\python.exe -m alembic current
+.venv\Scripts\python.exe -m alembic upgrade head
+.venv\Scripts\python.exe -m alembic check
+```
+
+`check` reports tables and columns that differ between the models and the database.
+
+To add a migration:
+
+1. Change the models, then run `.venv\Scripts\python.exe -m alembic revision --autogenerate --rev-id 0002 -m "what changes"`.
+2. Read the file. Alembic does not notice changed `CHECK` or overlap rules, and never writes triggers, policies or grants. Add those by hand. A new tenant table needs forced row-level security, a policy and explicit grants.
+3. Set `REQUIRED_REVISION` in [app/modules/system/service.py](app/modules/system/service.py) to the new revision.
+4. Run the tests. They compare models with migrations and check every table's protection.
+
+`alembic downgrade base` removes the whole schema. It refuses to run once any organization exists.
 
 ## Change a dependency
 
@@ -88,5 +128,7 @@ $options = "--generate-hashes", "--strip-extras", "--allow-unsafe", "--no-emit-i
 ## If something fails
 
 - **Port 5432 or 8000 is in use.** Find the owner with `Get-NetTCPConnection -LocalPort 5432`. Do not stop a program you do not recognize.
-- **Readiness returns 503.** Check `docker compose -f infrastructure/compose.backend.yml ps`. The API log line with the same `request_id` names the error type.
-- **Password authentication failed after recreating `.env`.** The database volume keeps the password it was first created with. Restore the old `.env` files.
+- **Readiness returns `DATABASE_SCHEMA_MISMATCH`.** Run `alembic upgrade head` from `backend`.
+- **Readiness returns another 503.** Check `docker compose -f infrastructure/compose.backend.yml ps`. The API log line with the same `request_id` names the error type.
+- **Password authentication failed for `twinops_bootstrap`.** The volume keeps the administrator password it was created with. Restore the old `infrastructure/.env`.
+- **Password authentication failed for another role.** Run the role command under [Upgrade a database](#upgrade-a-database-created-before-r01b3). It sets the passwords from `infrastructure/.env`.

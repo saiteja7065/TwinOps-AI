@@ -4,9 +4,10 @@ import time
 from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from typing import Any
+from uuid import UUID
 
 import psycopg
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import Settings
@@ -77,6 +78,18 @@ class Database:
     def transaction(self) -> Iterator[Session]:
         """Commit on success, roll back on any exception, always return the connection."""
         with self._sessions.begin() as session:
+            yield session
+
+    @contextmanager
+    def tenant_transaction(self, organization_id: UUID) -> Iterator[Session]:
+        """A transaction in which row-level security shows one organization only.
+
+        The final True makes the setting local to this transaction. PostgreSQL forgets it on
+        commit and on rollback, so the next user of this pooled connection starts with none.
+        """
+        with self.transaction() as session:
+            context = func.set_config("app.organization_id", str(organization_id), True)
+            session.execute(select(context))
             yield session
 
     def dispose(self) -> None:

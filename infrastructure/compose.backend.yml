@@ -8,6 +8,8 @@ services:
       POSTGRES_DB: twinops
       POSTGRES_USER: twinops_bootstrap # administrator: never given to the API
       POSTGRES_PASSWORD: ${TWINOPS_BOOTSTRAP_DB_PASSWORD:?run scripts/create_backend_env.py}
+      TWINOPS_MIGRATOR_DB_PASSWORD: ${TWINOPS_MIGRATOR_DB_PASSWORD:?run scripts/create_backend_env.py}
+      TWINOPS_SEED_DB_PASSWORD: ${TWINOPS_SEED_DB_PASSWORD:?run scripts/create_backend_env.py}
       TWINOPS_RUNTIME_DB_PASSWORD: ${TWINOPS_RUNTIME_DB_PASSWORD:?run scripts/create_backend_env.py}
       POSTGRES_INITDB_ARGS: --data-checksums
     command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=30"]

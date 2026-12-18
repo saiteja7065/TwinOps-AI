@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.migration.example
 .envrc
 *.local.env
 .npmrc

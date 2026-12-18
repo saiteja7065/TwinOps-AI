@@ -25,6 +25,7 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(
         title="TwinOps AI", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
     )
+    app.state.settings = settings
     app.state.database = database
 
     # The last one added runs first: context -> CORS -> guard -> routes.

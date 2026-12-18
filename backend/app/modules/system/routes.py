@@ -19,8 +19,7 @@ class Liveness(BaseModel):
 class Readiness(BaseModel):
     status: Literal["ready"] = "ready"
     database: Literal["ok"] = "ok"
-    # Says plainly that no domain schema was checked. R0.1B.3 replaces it.
-    baseline: Literal["bootstrap"] = "bootstrap"
+    migrations: Literal["current"] = "current"
 
 
 @router.get(LIVE_PATH)

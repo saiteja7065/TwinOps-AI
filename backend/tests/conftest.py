@@ -1,6 +1,7 @@
 import os
 import secrets
 import subprocess
+import sys
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -8,13 +9,16 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from app.config import Settings
 from app.main import create_app
 
-COMPOSE = Path(__file__).resolve().parents[2] / "infrastructure" / "compose.backend-test.yml"
+BACKEND = Path(__file__).resolve().parents[1]
+COMPOSE = BACKEND.parent / "infrastructure" / "compose.backend-test.yml"
 TEST_PORT = 55432
 UNUSED_PORT = 55439
+ROLES = ("bootstrap", "migrator", "seed", "runtime")
 
 MakeSettings = Callable[..., Settings]
 
@@ -63,19 +67,58 @@ class TestDatabase:
     """Controls the disposable PostgreSQL project. It can never reach the development one."""
 
     __test__ = False
-    bootstrap_password: str = field(default_factory=lambda: secrets.token_urlsafe(24), repr=False)
-    runtime_password: str = field(default_factory=lambda: secrets.token_urlsafe(24), repr=False)
+    passwords: dict[str, str] = field(
+        default_factory=lambda: {role: secrets.token_urlsafe(24) for role in ROLES}, repr=False
+    )
 
-    def compose(self, *args: str) -> None:
+    @property
+    def runtime_password(self) -> str:
+        return self.passwords["runtime"]
+
+    def secret(self, role: str) -> SecretStr:
+        return SecretStr(self.passwords[role])
+
+    def compose(self, *args: str) -> str:
         env = os.environ | {
-            "TWINOPS_BOOTSTRAP_DB_PASSWORD": self.bootstrap_password,
-            "TWINOPS_RUNTIME_DB_PASSWORD": self.runtime_password,
+            f"TWINOPS_{role.upper()}_DB_PASSWORD": password
+            for role, password in self.passwords.items()
         }
         command = ["docker", "compose", "-f", str(COMPOSE), *args]
-        subprocess.run(command, env=env, check=True, capture_output=True, timeout=180)
+        done = subprocess.run(
+            command, env=env, check=True, capture_output=True, text=True, timeout=180
+        )
+        return done.stdout.strip()
+
+    def psql(self, sql: str, database: str = "twinops_test") -> str:
+        """Run SQL as the administrator, inside the container."""
+        login = ["-U", "twinops_bootstrap", "-d", database]
+        options = ["-v", "ON_ERROR_STOP=1", "-Atq", "-c", sql]
+        return self.compose("exec", "-T", "postgres", "psql", *login, *options)
+
+    def bootstrap(self, database: str) -> None:
+        login = ["-U", "twinops_bootstrap", "-d", database]
+        script = "/docker-entrypoint-initdb.d/bootstrap.sql"
+        self.compose("exec", "-T", "postgres", "psql", *login, "-f", script)
+
+    def create(self, database: str) -> None:
+        self.psql(f'CREATE DATABASE "{database}"')
+        self.bootstrap(database)
+
+    def migrate(self, *args: str, database: str = "twinops_test") -> None:
+        """Run Alembic exactly as a developer does, in its own process."""
+        env = os.environ | {
+            "TWINOPS_MIGRATION_DB_PORT": str(TEST_PORT),
+            "TWINOPS_MIGRATION_DB_NAME": database,
+            "TWINOPS_MIGRATION_DB_PASSWORD": self.passwords["migrator"],
+        }
+        command = [sys.executable, "-m", "alembic", *args]
+        subprocess.run(
+            command, cwd=BACKEND, env=env, check=True, capture_output=True, text=True, timeout=60
+        )
 
     def start(self) -> None:
         self.compose("up", "-d", "--wait")
+        self.migrate("upgrade", "head")
 
 
 @pytest.fixture(scope="session")

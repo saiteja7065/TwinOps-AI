@@ -2,12 +2,14 @@
 
 import re
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
+from uuid import UUID
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+OTHER_ROLES = {"postgres", "twinops_bootstrap", "twinops_migrator", "twinops_seed"}
 LOCAL_ORIGIN = re.compile(r"http://(127\.0\.0\.1|localhost):\d{1,5}")
 
 
@@ -22,6 +24,10 @@ class Settings(BaseSettings):
 
     # Required on purpose. There is no production value: real authentication does not exist yet.
     environment: Literal["development", "test"]
+
+    # The one identity this server acts for. Unset means no tenant data can be read.
+    local_principal: str | None = Field(default=None, min_length=1, max_length=100)
+    local_organization_id: UUID | None = None
 
     # Literal types make any non-loopback address a startup error.
     api_host: Literal["127.0.0.1"] = "127.0.0.1"
@@ -53,7 +59,13 @@ class Settings(BaseSettings):
 
     @field_validator("db_user")
     @classmethod
-    def no_admin_user(cls, user: str) -> str:
-        if user in {"postgres", "twinops_bootstrap"}:
-            raise ValueError("the API must not use an administrative database role")
+    def no_other_role(cls, user: str) -> str:
+        if user in OTHER_ROLES:
+            raise ValueError("the API must use the read-only runtime role")
         return user
+
+    @model_validator(mode="after")
+    def whole_identity(self) -> Self:
+        if (self.local_principal is None) != (self.local_organization_id is None):
+            raise ValueError("local_principal and local_organization_id must be set together")
+        return self

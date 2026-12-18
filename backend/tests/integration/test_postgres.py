@@ -32,7 +32,7 @@ def test_ready_with_real_database(online):
     assert response.json()["data"] == {
         "status": "ready",
         "database": "ok",
-        "baseline": "bootstrap",
+        "migrations": "current",
     }
 
 

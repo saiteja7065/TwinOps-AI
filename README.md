@@ -8,7 +8,7 @@ TwinOps AI is a planned local-first digital twin for energy management in educat
 
 The browser uses fixed synthetic readings and illustrative geometry. There are no live meters or connected models. Connected 3D is planned for R0.4. See the [acceptance record and deferred work](docs/development-log/R0.1D-acceptance.md).
 
-**R0.1B.2 · Backend foundation, on its feature branch.** A local FastAPI service starts with checked settings, connects to PostgreSQL 17 and reports its health. It holds no building data yet, and the frontend does not call it. See the [backend guide](backend/README.md) and [results](docs/development-log/R0.1B.2.md).
+**R0.1B.3 · Backend database, on its feature branch and awaiting review.** A local FastAPI service reports its health and connects to PostgreSQL 17, which keeps each organization's data separate. The tables are empty, and the frontend does not use them yet. See the [backend guide](backend/README.md), [database schema](docs/architecture/database-schema.md), [database security](docs/architecture/database-security.md) and [results](docs/development-log/R0.1B.3.md).
 
 ### Run the frontend locally
 
