@@ -4,19 +4,21 @@ TwinOps AI is a planned local-first digital twin for energy management in educat
 
 ## Current status
 
-**R0.1A · Frontend foundation.** Explore a synthetic energy dashboard and selectable campus illustration. All data is local. No meter, backend or model is connected.
+**R0.1D · Accepted hybrid frontend.** In Overview, switch campuses, buildings and time ranges, compare energy use, inspect alerts, switch between chart and table, or export CSV. Digital Twin offers a selectable SVG campus with angled and plan views, energy share and a building inspector. Both screens support light and dark themes.
+
+The browser uses fixed synthetic readings and illustrative geometry. There are no live meters, connected models or backend implementation. **R0.1B backend planning is next.** Connected 3D is planned for R0.4. See the [acceptance record and deferred work](docs/development-log/R0.1D-acceptance.md).
 
 ### Run locally
 
 Use Node.js 22.20 or a compatible release with npm. From the repository root run
 
 ```powershell
-cd frontend
-npm.cmd ci
-npm.cmd run dev
+Set-Location frontend
+npm.cmd ci --no-audit
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open the loopback URL printed by Vite. Run `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build` and `npm.cmd test` in `frontend`. The browser tests use installed Chrome and port 5187. See the [development note](docs/development-log/R0.1A.md) for coverage and limitations.
+Open [the local dashboard](http://127.0.0.1:5173/). Run `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build` and `npm.cmd test` in `frontend`. The browser tests use installed Chrome and port 5187. See the [hybrid development note](docs/development-log/R0.1D-hybrid.md) for coverage and screenshots.
 
 [Environment inventory](docs/feasibility/F01-environment/TwinOps_F01_Environment_v1.0.md) and [bounded dataset feasibility](docs/feasibility/F02-dataset/TwinOps_F02_Dataset_Validation_v1.0.md) passed within their documented limits. **F03 remains blocked** on Windows interpreter containment. [ADR-001](docs/decisions/ADR-001-prototype-first-development.md) allows independent prototype work to proceed.
 
@@ -41,10 +43,9 @@ Open the loopback URL printed by Vite. Run `npm.cmd run typecheck`, `npm.cmd run
 
 | Location | Purpose |
 | --- | --- |
-| `frontend/`, `backend/` | Web client, 3D experience, API and database |
-| `ml/`, `simulation/` | Forecasting, diagnostics and simulated scenarios |
-| `infrastructure/`, `scripts/` | Local infrastructure and development tooling |
-| `tests/`, `.github/workflows/` | Shared tests and automation |
+| `frontend/`, `frontend/tests/` | Web client and Playwright tests |
+| `backend/`, `ml/`, `simulation/` | Reserved for API, database, models and simulation |
+| `infrastructure/`, `scripts/`, `tests/`, `.github/workflows/` | Reserved for local tooling, shared tests and automation |
 | [docs](docs/) | [Frozen SRS](docs/requirements/TWINOPS_SRS.md), architecture, [decisions](docs/decisions/), design, API, datasets, benchmarks, development log and interview preparation |
 
 ## Development workflow
