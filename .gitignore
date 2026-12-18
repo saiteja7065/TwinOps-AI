@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 !.env.migration.example
+!.env.seed.example
 .envrc
 *.local.env
 .npmrc

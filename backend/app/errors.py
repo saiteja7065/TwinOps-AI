@@ -27,6 +27,11 @@ class ApiError(Exception):
         self.status, self.code, self.detail = status, code, detail
 
 
+def unsafe_database() -> ApiError:
+    detail = "The database does not match the expected baseline"
+    return ApiError(503, "DATABASE_BASELINE_INVALID", detail)
+
+
 def route_template(scope: Scope) -> str | None:
     """The declared route, such as /buildings/{id}, never the raw path a client sent."""
     return getattr(scope.get("route"), "path", None)

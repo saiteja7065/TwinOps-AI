@@ -55,13 +55,50 @@ def fresh(test_database):
     name = f"twinops_{uuid.uuid4().hex[:12]}"
     test_database.create(name)
     yield name
-    test_database.psql(f'DROP DATABASE "{name}" WITH (FORCE)')
+    test_database.drop(name)
+
+
+@pytest.fixture(scope="session")
+def empty_template(test_database: TestDatabase) -> str:
+    """A migrated database without rows. Tests copy it and never open it."""
+    test_database.create("twinops_empty")
+    test_database.migrate("upgrade", "head", database="twinops_empty")
+    return "twinops_empty"
+
+
+@pytest.fixture
+def empty(test_database: TestDatabase, empty_template: str) -> Iterator[str]:
+    name = f"twinops_{uuid.uuid4().hex[:12]}"
+    test_database.copy(empty_template, name)
+    yield name
+    test_database.drop(name)
+
+
+@pytest.fixture(scope="session")
+def reference(test_database: TestDatabase, empty_template: str) -> str:
+    """The real dataset, loaded by the real command. Tests only read it."""
+    test_database.copy(empty_template, "twinops_reference")
+    done = test_database.seeding(database="twinops_reference")
+    assert done.returncode == 0, done.stderr
+    return "twinops_reference"
+
+
+@pytest.fixture
+def seeded(test_database: TestDatabase, reference: str) -> Iterator[str]:
+    """A private copy of the loaded dataset, free to be damaged."""
+    name = f"twinops_{uuid.uuid4().hex[:12]}"
+    test_database.copy(reference, name)
+    yield name
+    test_database.drop(name)
 
 
 @contextmanager
 def writing(database: Database, organization_id: uuid.UUID | None) -> Iterator[Session]:
-    """Like tenant_transaction, with the read-only default switched off first."""
-    with database.transaction() as session:
+    """Like tenant_transaction, with the read-only default switched off first.
+
+    That has to be the first statement, so this opens its own session.
+    """
+    with Session(database.engine, expire_on_commit=False) as session, session.begin():
         session.execute(text("SET TRANSACTION READ WRITE"))
         if organization_id:
             session.execute(

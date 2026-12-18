@@ -4,6 +4,7 @@
 .gitignore text eol=lf
 .env.example text eol=lf
 .env.migration.example text eol=lf
+.env.seed.example text eol=lf
 
 # Approved records retain their original bytes, including mixed line endings.
 docs/requirements/TWINOPS_SRS.md -text !eol

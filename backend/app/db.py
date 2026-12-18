@@ -7,10 +7,17 @@ from typing import Any
 from uuid import UUID
 
 import psycopg
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.config import Settings
+from app.config import ConnectionSettings
+from app.errors import unsafe_database
+
+# Reads the organization this connection arrived with, then sets it for this transaction only.
+ENTER_CONTEXT = text("""
+    WITH arrived AS MATERIALIZED (SELECT current_setting('app.organization_id', true) AS value)
+    SELECT value, set_config('app.organization_id', :organization_id, true) FROM arrived
+""")
 
 
 class BoundedConnection(psycopg.Connection[Any]):
@@ -41,7 +48,9 @@ class BoundedConnection(psycopg.Connection[Any]):
 
 
 class Database:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(
+        self, settings: ConnectionSettings, program: str = "twinops-api", read_only: bool = True
+    ) -> None:
         def connect() -> BoundedConnection:
             connection = BoundedConnection.connect(
                 host=settings.db_host,
@@ -50,12 +59,12 @@ class Database:
                 user=settings.db_user,
                 password=settings.db_password.get_secret_value(),
                 connect_timeout=settings.db_connect_timeout_s,
-                application_name="twinops-api",
+                application_name=program,
                 options=(
                     f"-c statement_timeout={settings.db_statement_timeout_ms}"
                     f" -c lock_timeout={settings.db_lock_timeout_ms}"
                     " -c idle_in_transaction_session_timeout=10000"
-                    " -c default_transaction_read_only=on"
+                    f" -c default_transaction_read_only={'on' if read_only else 'off'}"
                     " -c timezone=UTC"
                 ),
             )
@@ -75,9 +84,17 @@ class Database:
         self._sessions = sessionmaker(self.engine, expire_on_commit=False)
 
     @contextmanager
-    def transaction(self) -> Iterator[Session]:
-        """Commit on success, roll back on any exception, always return the connection."""
+    def transaction(self, organization_id: UUID | None = None) -> Iterator[Session]:
+        """Commit on success, roll back on any exception, always return the connection.
+
+        A connection that already names an organization is unsafe: a stored default or an
+        earlier session-wide setting chose it, not this server. It is discarded, never used.
+        """
         with self._sessions.begin() as session:
+            context = {"organization_id": str(organization_id or "")}
+            if session.scalar(ENTER_CONTEXT, context):
+                session.connection().invalidate()
+                raise unsafe_database()
             yield session
 
     @contextmanager
@@ -87,9 +104,7 @@ class Database:
         The final True makes the setting local to this transaction. PostgreSQL forgets it on
         commit and on rollback, so the next user of this pooled connection starts with none.
         """
-        with self.transaction() as session:
-            context = func.set_config("app.organization_id", str(organization_id), True)
-            session.execute(select(context))
+        with self.transaction(organization_id) as session:
             yield session
 
     def dispose(self) -> None:

@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 
 from app.db import Database
-from app.errors import ApiError
+from app.errors import ApiError, unsafe_database
 
 REQUIRED_POSTGRES_MAJOR = 17
 # The schema this code was written for. A test keeps it equal to the newest migration.
@@ -19,7 +19,12 @@ ROLE_HAS_DRIFTED = text("""
         OR has_database_privilege(current_database(), 'CREATE, TEMPORARY')
         OR has_schema_privilege('public', 'CREATE')
         OR EXISTS (SELECT FROM pg_auth_members WHERE member = r.oid)
-        OR EXISTS (SELECT FROM pg_db_role_setting WHERE setrole = r.oid)
+        OR EXISTS (
+            SELECT FROM pg_db_role_setting  -- 0 means every role, or every database
+            WHERE setrole IN (0, r.oid) AND setdatabase IN (
+                0, (SELECT oid FROM pg_database WHERE datname = current_database())
+            )
+        )
         OR EXISTS (
             SELECT FROM pg_shdepend
             WHERE refclassid = 'pg_authid'::regclass AND refobjid = r.oid AND deptype = 'o'
@@ -27,8 +32,13 @@ ROLE_HAS_DRIFTED = text("""
         OR EXISTS (
             SELECT FROM pg_proc
             WHERE pronamespace = 'pg_catalog'::regnamespace
-                AND proname ~ '^(lo_|loread|lowrite)'
+                AND proname ~ '^(lo_|loread|lowrite|pg_logical_emit_message)'
                 AND has_function_privilege(oid, 'EXECUTE')
+        )
+        OR EXISTS (
+            SELECT FROM pg_class
+            WHERE relnamespace = 'public'::regnamespace AND CASE relkind  -- CASE fixes the order
+                WHEN 'S' THEN has_sequence_privilege(oid, 'SELECT, USAGE, UPDATE') ELSE false END
         )
         OR EXISTS (
             SELECT FROM pg_class
@@ -57,11 +67,7 @@ def check_readiness(database: Database) -> None:
         if session.scalar(MAJOR_VERSION) != REQUIRED_POSTGRES_MAJOR or session.scalar(
             ROLE_HAS_DRIFTED
         ):
-            raise ApiError(
-                503,
-                "DATABASE_BASELINE_INVALID",
-                "The database does not match the expected baseline",
-            )
+            raise unsafe_database()
         try:
             current = list(session.scalars(REVISION)) == [REQUIRED_REVISION]
         except ProgrammingError:  # the table does not exist until the first migration

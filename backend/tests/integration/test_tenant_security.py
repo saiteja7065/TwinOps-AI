@@ -58,7 +58,7 @@ def test_join_and_known_id_do_not_reveal_another_tenant(runtime, tenant_a, tenan
 @pytest.mark.parametrize("context", [None, "", str(uuid.UUID(int=0))], ids=["none", "empty", "nil"])
 def test_without_a_real_context_nothing_is_visible(connect_as, tenant_a, role, context):
     """Includes the owner of the tables, because row-level security is forced."""
-    with connect_as(role).transaction() as session:
+    with connect_as(role).engine.begin() as session:  # exactly what PostgreSQL hands over
         if context is not None:
             session.execute(
                 text("SELECT set_config('app.organization_id', :value, true)"), {"value": context}
@@ -204,6 +204,8 @@ def test_catalog_matches_the_security_design(connect_as):
 ORGANIZATION = "app.organization_id = '00000000-0000-0000-0000-000000000001'"
 BOOTSTRAP = "bootstrap"
 DRIFT = [
+    (f"ALTER DATABASE twinops_test SET {ORGANIZATION}", BOOTSTRAP),
+    (f"ALTER ROLE ALL SET {ORGANIZATION}", BOOTSTRAP),
     ("GRANT INSERT ON alerts TO twinops_runtime", BOOTSTRAP),
     ("GRANT UPDATE (title) ON alerts TO twinops_runtime", BOOTSTRAP),
     ("GRANT DELETE ON alerts TO PUBLIC", BOOTSTRAP),

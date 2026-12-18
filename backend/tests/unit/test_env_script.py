@@ -12,6 +12,7 @@ TEMPLATES = [
     "infrastructure/.env.example",
     "backend/.env.example",
     "backend/.env.migration.example",
+    "backend/.env.seed.example",
 ]
 
 
@@ -45,6 +46,9 @@ def test_first_run_creates_distinct_matching_passwords(script, root, capsys):
     assert api["TWINOPS_DB_PASSWORD"] == server["TWINOPS_RUNTIME_DB_PASSWORD"]
     migration = values(root / "backend/.env.migration")
     assert migration == {"TWINOPS_MIGRATION_DB_PASSWORD": server["TWINOPS_MIGRATOR_DB_PASSWORD"]}
+    loader = values(root / "backend/.env.seed")
+    assert loader == {"TWINOPS_SEED_DB_PASSWORD": server["TWINOPS_SEED_DB_PASSWORD"]}
+    assert loader["TWINOPS_SEED_DB_PASSWORD"] not in (root / "backend/.env").read_text()
     output = capsys.readouterr().out
     assert not any(value in output for value in server.values())
 

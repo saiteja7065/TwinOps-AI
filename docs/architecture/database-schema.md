@@ -150,7 +150,7 @@ The rule: convert `interval_start` to the campus's local time. The minutes and s
 
 ## Precision and time
 
-Energy and demand follow the approved `NUMERIC(18,6)` and rates follow `NUMERIC(12,6)`. **The columns themselves are declared as plain `NUMERIC`, and a check enforces the limits.** PostgreSQL rounds to a declared scale before any check runs, which turned -0.0000004 into a valid zero.
+Energy and demand follow the approved `NUMERIC(18,6)` and rates follow `NUMERIC(12,6)`. **The columns themselves are declared as plain `NUMERIC`, and a check enforces the limits.** The owner approved this in [ADR-002](../decisions/ADR-002-backend-data-decisions.md). PostgreSQL rounds to a declared scale before any check runs, which turned -0.0000004 into a valid zero.
 
 | | Declared scale | Plain `NUMERIC` with a check |
 | --- | --- | --- |
@@ -176,6 +176,8 @@ Every time is `TIMESTAMPTZ`, from 2 January of year 1 up to but not including 31
 | Alerts for a meter, checked before it is deleted | `ix_alerts_meter` |
 | Alerts from one load, checked before it is deleted | `ix_alerts_batch` |
 
+**A large load leaves PostgreSQL without statistics until its background analysis runs.** Until then it expects almost no rows and can choose a slow plan. On the sample data, joining every energy reading to its demand reading took 1.6 s before `ANALYZE` and 0.03 s after. Summing 30 days of energy took 0.01 s either way. The loader may not run `ANALYZE`, because it does not own the tables. The [backend guide](../../backend/README.md#load-the-sample-data) shows how the administrator can.
+
 A test checks all of them except `ix_energy_readings_batch` with `EXPLAIN` against 23,040 filler readings. Another confirms that every foreign key has an index. PostgreSQL picks the reading and alert indexes by itself. It rightly scans the small building, meter and tariff tables, so the test discourages scans to see which index comes next.
 
 ## Choices beyond the specification
@@ -190,7 +192,7 @@ None changes the approved scope. Gate A reviewed all seven. It found six accepta
 6. **Corrected in `0002`.** `alerts.meter_id` and `alerts.ingestion_batch_id` had no index. The architecture asks for one on every foreign key, so both now have one.
 7. **`btree_gist` is installed.** This standard PostgreSQL extension lets an overlap rule combine IDs with time ranges.
 
-**Known gap:** a timezone whose daylight saving shift is half an hour, such as Lord Howe Island, leaves half an hour at each clock change that no hourly reading can cover. Keep campuses out of such zones until a rule for them is approved.
+**Known gap:** a timezone whose daylight saving shift is half an hour, such as Lord Howe Island, leaves half an hour at each clock change that no hourly reading can cover. The owner [deferred](../decisions/ADR-002-backend-data-decisions.md) a rule for this. Keep campuses out of such zones until one is approved.
 
 ## When an upgrade is refused
 

@@ -104,6 +104,26 @@ class TestDatabase:
         self.psql(f'CREATE DATABASE "{database}"')
         self.bootstrap(database)
 
+    def copy(self, source: str, database: str) -> None:
+        """A quick copy with data. Connection limits are not copied, so bootstrap adds them."""
+        self.psql(f'CREATE DATABASE "{database}" TEMPLATE "{source}"')
+        self.bootstrap(database)
+
+    def drop(self, database: str) -> None:
+        self.psql(f'DROP DATABASE "{database}" WITH (FORCE)')
+
+    def seeding(self, *args: str, database: str) -> subprocess.CompletedProcess[str]:
+        """Run the loader exactly as a developer does, in its own process."""
+        env = os.environ | {
+            "TWINOPS_SEED_DB_PORT": str(TEST_PORT),
+            "TWINOPS_SEED_DB_NAME": database,
+            "TWINOPS_SEED_DB_PASSWORD": self.passwords["seed"],
+        }
+        command = [sys.executable, "-m", "seeding", *args]
+        return subprocess.run(
+            command, cwd=BACKEND, env=env, capture_output=True, text=True, timeout=120
+        )
+
     def migrate(self, *args: str, database: str = "twinops_test") -> None:
         """Run Alembic exactly as a developer does, in its own process."""
         env = os.environ | {

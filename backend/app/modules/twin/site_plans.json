@@ -1,0 +1,104 @@
+{
+ "geometry_version": "synthetic-1",
+ "illustrative": true,
+ "unit": "metre",
+ "coordinates": "x runs east and y runs south from the north-west corner of the site; heights count storeys",
+ "campuses": [
+  {
+   "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+   "width": 216,
+   "depth": 160,
+   "paths": [
+    { "x": 0, "y": 84, "width": 216, "depth": 9 },
+    { "x": 112, "y": 0, "width": 9, "depth": 160 }
+   ],
+   "components": [
+    {
+     "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+     "volumes": [
+      { "x": 18, "y": 16, "width": 78, "depth": 25, "base_storeys": 0, "storeys": 5 },
+      { "x": 18, "y": 41, "width": 25, "depth": 31, "base_storeys": 0, "storeys": 3 },
+      { "x": 58, "y": 23, "width": 20, "depth": 11, "base_storeys": 5, "storeys": 0.6 }
+     ]
+    },
+    {
+     "building_id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+     "volumes": [
+      { "x": 136, "y": 14, "width": 62, "depth": 54, "base_storeys": 0, "storeys": 2 },
+      { "x": 146, "y": 22, "width": 42, "depth": 37, "base_storeys": 2, "storeys": 2 }
+     ]
+    },
+    {
+     "building_id": "be2fd04b-d2e0-5ae2-8b72-a78801df63fd",
+     "volumes": [
+      { "x": 14, "y": 106, "width": 86, "depth": 22, "base_storeys": 0, "storeys": 3 },
+      { "x": 46, "y": 128, "width": 24, "depth": 20, "base_storeys": 0, "storeys": 2 },
+      { "x": 76, "y": 111, "width": 14, "depth": 11, "base_storeys": 3, "storeys": 0.6 }
+     ]
+    },
+    {
+     "building_id": "e32b0e55-8a2d-5788-b0a5-4cb5af1724cb",
+     "volumes": [
+      { "x": 138, "y": 106, "width": 34, "depth": 32, "base_storeys": 0, "storeys": 4 },
+      { "x": 172, "y": 114, "width": 26, "depth": 24, "base_storeys": 0, "storeys": 2 }
+     ]
+    }
+   ]
+  },
+  {
+   "campus_id": "0794c30c-5b5b-5d23-955d-b25d4167400f",
+   "width": 216,
+   "depth": 160,
+   "paths": [
+    { "x": 0, "y": 82, "width": 216, "depth": 9 },
+    { "x": 118, "y": 0, "width": 9, "depth": 82 },
+    { "x": 98, "y": 91, "width": 9, "depth": 69 }
+   ],
+   "components": [
+    {
+     "building_id": "10aa4dc1-82d2-5bd3-9ca0-ea01768ad2ad",
+     "volumes": [
+      { "x": 16, "y": 14, "width": 22, "depth": 56, "base_storeys": 0, "storeys": 4 },
+      { "x": 38, "y": 14, "width": 44, "depth": 22, "base_storeys": 0, "storeys": 4 },
+      { "x": 82, "y": 14, "width": 22, "depth": 56, "base_storeys": 0, "storeys": 3 }
+     ]
+    },
+    {
+     "building_id": "ffa85639-2010-5722-9f0b-deb4bc0b87f3",
+     "volumes": [
+      { "x": 140, "y": 16, "width": 60, "depth": 26, "base_storeys": 0, "storeys": 2 },
+      { "x": 140, "y": 42, "width": 30, "depth": 24, "base_storeys": 0, "storeys": 3 }
+     ]
+    },
+    {
+     "building_id": "87c1ca4a-c68f-53b5-bafb-1b01b065bc2f",
+     "volumes": [
+      { "x": 16, "y": 102, "width": 64, "depth": 44, "base_storeys": 0, "storeys": 2 },
+      { "x": 26, "y": 110, "width": 30, "depth": 26, "base_storeys": 2, "storeys": 1 }
+     ]
+    },
+    {
+     "building_id": "d0365d99-5fc3-51c9-8b3c-eefa33c9ba3c",
+     "volumes": [
+      { "x": 126, "y": 104, "width": 44, "depth": 42, "base_storeys": 0, "storeys": 2 },
+      { "x": 170, "y": 113, "width": 24, "depth": 24, "base_storeys": 0, "storeys": 1 }
+     ]
+    }
+   ]
+  },
+  {
+   "campus_id": "65baa611-a401-591c-834b-ab9a319cbf8e",
+   "width": 80,
+   "depth": 72,
+   "paths": [],
+   "components": [
+    {
+     "building_id": "ac92787d-3e97-589f-807c-e8b77e9643a4",
+     "volumes": [
+      { "x": 18, "y": 18, "width": 44, "depth": 36, "base_storeys": 0, "storeys": 1 }
+     ]
+    }
+   ]
+  }
+ ]
+}

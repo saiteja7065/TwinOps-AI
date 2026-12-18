@@ -15,6 +15,7 @@ INFRASTRUCTURE = "infrastructure/.env"
 COPIES = {
     "backend/.env": ("TWINOPS_DB_PASSWORD", "TWINOPS_RUNTIME_DB_PASSWORD"),
     "backend/.env.migration": ("TWINOPS_MIGRATION_DB_PASSWORD", "TWINOPS_MIGRATOR_DB_PASSWORD"),
+    "backend/.env.seed": ("TWINOPS_SEED_DB_PASSWORD", "TWINOPS_SEED_DB_PASSWORD"),
 }
 
 

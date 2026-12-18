@@ -15,7 +15,25 @@ LOCAL_ORIGIN = re.compile(r"http://(127\.0\.0\.1|localhost):(\d{1,5})")
 Principal = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
-class Settings(BaseSettings):
+class ConnectionSettings(BaseSettings):
+    """How to reach the local database. Each program adds its own role and settings file."""
+
+    db_host: Literal["127.0.0.1"] = "127.0.0.1"
+    db_port: int = Field(default=5432, ge=1024, le=65535)
+    db_name: str = Field(min_length=1, max_length=63)
+    db_user: str
+    db_password: SecretStr = Field(min_length=16)
+
+    # Approved ceilings (architecture section 10). They can be lowered, not raised.
+    db_pool_size: int = Field(default=5, ge=1, le=5)
+    db_max_overflow: int = Field(default=2, ge=0, le=2)
+    db_pool_timeout_s: int = Field(default=5, ge=1, le=5)
+    db_connect_timeout_s: int = Field(default=5, ge=2, le=5)
+    db_statement_timeout_ms: int = Field(default=5000, ge=100, le=5000)
+    db_lock_timeout_ms: int = Field(default=2000, ge=100, le=2000)
+
+
+class Settings(ConnectionSettings):
     model_config = SettingsConfigDict(
         env_prefix="TWINOPS_",
         env_file=ENV_FILE,
@@ -38,19 +56,7 @@ class Settings(BaseSettings):
     max_concurrent_requests: int = Field(default=16, ge=1, le=16)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
-    db_host: Literal["127.0.0.1"] = "127.0.0.1"
-    db_port: int = Field(default=5432, ge=1024, le=65535)
-    db_name: str = Field(min_length=1, max_length=63)
     db_user: Literal["twinops_runtime"]  # the only role whose privileges readiness accepts
-    db_password: SecretStr = Field(min_length=16)
-
-    # Approved ceilings (architecture section 10). They can be lowered, not raised.
-    db_pool_size: int = Field(default=5, ge=1, le=5)
-    db_max_overflow: int = Field(default=2, ge=0, le=2)
-    db_pool_timeout_s: int = Field(default=5, ge=1, le=5)
-    db_connect_timeout_s: int = Field(default=5, ge=2, le=5)
-    db_statement_timeout_ms: int = Field(default=5000, ge=100, le=5000)
-    db_lock_timeout_ms: int = Field(default=2000, ge=100, le=2000)
 
     @field_validator("cors_origins")
     @classmethod

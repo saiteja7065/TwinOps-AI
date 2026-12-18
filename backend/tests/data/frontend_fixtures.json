@@ -1,0 +1,4361 @@
+{
+ "sources": {
+  "fixtures.ts": "77e59297bc2ca4b18b20860898ba7d57750c6f1d80e0136b46edc23ddc121508",
+  "service.ts": "cb6d65265cd784a127bc693783d97c72229a7c4769b4db42cb00a0c335591853",
+  "sitePlans.ts": "d1b0e31430d29dcc19ee79930db8d1a3b8f50f669f1332d8dc3eb70f9188859b"
+ },
+ "campuses": [
+  {
+   "id": "main",
+   "name": "Main Campus",
+   "buildings": [
+    {
+     "id": "a",
+     "name": "Engineering Block"
+    },
+    {
+     "id": "b",
+     "name": "Central Library"
+    },
+    {
+     "id": "c",
+     "name": "Science Centre"
+    },
+    {
+     "id": "d",
+     "name": "Administration"
+    }
+   ]
+  },
+  {
+   "id": "north",
+   "name": "North Campus",
+   "buildings": [
+    {
+     "id": "e",
+     "name": "Research Centre"
+    },
+    {
+     "id": "f",
+     "name": "Design Studio"
+    },
+    {
+     "id": "g",
+     "name": "Student Centre"
+    },
+    {
+     "id": "h",
+     "name": "Lecture Hall"
+    }
+   ]
+  }
+ ],
+ "alerts": [
+  {
+   "id": "01",
+   "building": "a",
+   "title": "Unusual power spike",
+   "severity": "High",
+   "ageHours": 0.2,
+   "active": true,
+   "detail": "The lab circuit exceeded its synthetic demand threshold of 85 kW. Check the equipment schedule before investigating further."
+  },
+  {
+   "id": "02",
+   "building": "b",
+   "title": "HVAC running after hours",
+   "severity": "Medium",
+   "ageHours": 0.7,
+   "active": true,
+   "detail": "Cooling continued past the scheduled closing time in the east reading room."
+  },
+  {
+   "id": "03",
+   "building": "c",
+   "title": "Meter connection restored",
+   "severity": "Low",
+   "ageHours": 2,
+   "active": false,
+   "detail": "The ground floor meter resumed reporting after a 15-minute gap. Missing readings have not been estimated."
+  },
+  {
+   "id": "04",
+   "building": "a",
+   "title": "High standby load",
+   "severity": "Medium",
+   "ageHours": 5,
+   "active": true,
+   "detail": "The workshop circuit drew 12 kW while the lab was unoccupied."
+  },
+  {
+   "id": "05",
+   "building": "d",
+   "title": "Load returned to normal",
+   "severity": "Low",
+   "ageHours": 33,
+   "active": false,
+   "detail": "Demand fell below the demonstration threshold during the afternoon."
+  },
+  {
+   "id": "06",
+   "building": "e",
+   "title": "High cooling demand",
+   "severity": "High",
+   "ageHours": 1,
+   "active": true,
+   "detail": "Cooling demand exceeded the synthetic schedule in the materials lab."
+  },
+  {
+   "id": "07",
+   "building": "h",
+   "title": "Lighting schedule restored",
+   "severity": "Low",
+   "ageHours": 27,
+   "active": false,
+   "detail": "The lighting timer returned to the expected schedule."
+  }
+ ],
+ "plans": {
+  "main": {
+   "width": 216,
+   "depth": 160,
+   "paths": [
+    {
+     "x": 0,
+     "y": 84,
+     "w": 216,
+     "d": 9
+    },
+    {
+     "x": 112,
+     "y": 0,
+     "w": 9,
+     "d": 160
+    }
+   ],
+   "buildings": {
+    "a": [
+     {
+      "x": 18,
+      "y": 16,
+      "w": 78,
+      "d": 25,
+      "floors": 5
+     },
+     {
+      "x": 18,
+      "y": 41,
+      "w": 25,
+      "d": 31,
+      "floors": 3
+     },
+     {
+      "x": 58,
+      "y": 23,
+      "w": 20,
+      "d": 11,
+      "base": 5,
+      "floors": 0.6
+     }
+    ],
+    "b": [
+     {
+      "x": 136,
+      "y": 14,
+      "w": 62,
+      "d": 54,
+      "floors": 2
+     },
+     {
+      "x": 146,
+      "y": 22,
+      "w": 42,
+      "d": 37,
+      "base": 2,
+      "floors": 2
+     }
+    ],
+    "c": [
+     {
+      "x": 14,
+      "y": 106,
+      "w": 86,
+      "d": 22,
+      "floors": 3
+     },
+     {
+      "x": 46,
+      "y": 128,
+      "w": 24,
+      "d": 20,
+      "floors": 2
+     },
+     {
+      "x": 76,
+      "y": 111,
+      "w": 14,
+      "d": 11,
+      "base": 3,
+      "floors": 0.6
+     }
+    ],
+    "d": [
+     {
+      "x": 138,
+      "y": 106,
+      "w": 34,
+      "d": 32,
+      "floors": 4
+     },
+     {
+      "x": 172,
+      "y": 114,
+      "w": 26,
+      "d": 24,
+      "floors": 2
+     }
+    ]
+   }
+  },
+  "north": {
+   "width": 216,
+   "depth": 160,
+   "paths": [
+    {
+     "x": 0,
+     "y": 82,
+     "w": 216,
+     "d": 9
+    },
+    {
+     "x": 118,
+     "y": 0,
+     "w": 9,
+     "d": 82
+    },
+    {
+     "x": 98,
+     "y": 91,
+     "w": 9,
+     "d": 69
+    }
+   ],
+   "buildings": {
+    "e": [
+     {
+      "x": 16,
+      "y": 14,
+      "w": 22,
+      "d": 56,
+      "floors": 4
+     },
+     {
+      "x": 38,
+      "y": 14,
+      "w": 44,
+      "d": 22,
+      "floors": 4
+     },
+     {
+      "x": 82,
+      "y": 14,
+      "w": 22,
+      "d": 56,
+      "floors": 3
+     }
+    ],
+    "f": [
+     {
+      "x": 140,
+      "y": 16,
+      "w": 60,
+      "d": 26,
+      "floors": 2
+     },
+     {
+      "x": 140,
+      "y": 42,
+      "w": 30,
+      "d": 24,
+      "floors": 3
+     }
+    ],
+    "g": [
+     {
+      "x": 16,
+      "y": 102,
+      "w": 64,
+      "d": 44,
+      "floors": 2
+     },
+     {
+      "x": 26,
+      "y": 110,
+      "w": 30,
+      "d": 26,
+      "base": 2,
+      "floors": 1
+     }
+    ],
+    "h": [
+     {
+      "x": 126,
+      "y": 104,
+      "w": 44,
+      "d": 42,
+      "floors": 2
+     },
+     {
+      "x": 170,
+      "y": 113,
+      "w": 24,
+      "d": 24,
+      "floors": 1
+     }
+    ]
+   }
+  }
+ },
+ "selections": [
+  {
+   "campus": "main",
+   "building": "all",
+   "period": "24h",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 4868.001443011236,
+    "cost": 41378.012265595506,
+    "kW": 141.60370007230992,
+    "anomalies": 3
+   },
+   "previous": {
+    "kWh": 4211.835126930708,
+    "cost": 35800.59857891101,
+    "kW": 131.78681738953009,
+    "anomalies": 5
+   },
+   "series": [
+    {
+     "label": "00:00",
+     "current": 103.44290466201151,
+     "previous": 95.03386114381078
+    },
+    {
+     "label": "01:00",
+     "current": 92.48216506830902,
+     "previous": 100.93817899779017
+    },
+    {
+     "label": "02:00",
+     "current": 97.39934196881643,
+     "previous": 90.50219745349098
+    },
+    {
+     "label": "03:00",
+     "current": 82.77220472485445,
+     "previous": 96.57959199708927
+    },
+    {
+     "label": "04:00",
+     "current": 86.57179194552405,
+     "previous": 90.46394443702208
+    },
+    {
+     "label": "05:00",
+     "current": 105.90757155035396,
+     "previous": 115.6305468574762
+    },
+    {
+     "label": "06:00",
+     "current": 136.08325287967162,
+     "previous": 129.82758458949863
+    },
+    {
+     "label": "07:00",
+     "current": 187.0620124723437,
+     "previous": 166.68268320045632
+    },
+    {
+     "label": "08:00",
+     "current": 252.07655678076097,
+     "previous": 196.08439493147642
+    },
+    {
+     "label": "09:00",
+     "current": 269.72360732318066,
+     "previous": 219.01698765487137
+    },
+    {
+     "label": "10:00",
+     "current": 252.24887412547395,
+     "previous": 209.74736275611613
+    },
+    {
+     "label": "11:00",
+     "current": 283.17958097269025,
+     "previous": 255.75382144979858
+    },
+    {
+     "label": "12:00",
+     "current": 305.428630285038,
+     "previous": 235.56883817617432
+    },
+    {
+     "label": "13:00",
+     "current": 271.53712637115456,
+     "previous": 212.79535312194326
+    },
+    {
+     "label": "14:00",
+     "current": 249.48292687590146,
+     "previous": 228.3042148980553
+    },
+    {
+     "label": "15:00",
+     "current": 298.2654449587085,
+     "previous": 262.73423634181523
+    },
+    {
+     "label": "16:00",
+     "current": 337.79122039201627,
+     "previous": 274.40353737704214
+    },
+    {
+     "label": "17:00",
+     "current": 321.20535111716913,
+     "previous": 248.59046114939264
+    },
+    {
+     "label": "18:00",
+     "current": 281.849456448323,
+     "previous": 214.95671692605106
+    },
+    {
+     "label": "19:00",
+     "current": 215.00769536788914,
+     "previous": 203.76731416176085
+    },
+    {
+     "label": "20:00",
+     "current": 186.75094663423968,
+     "previous": 153.4450581900266
+    },
+    {
+     "label": "21:00",
+     "current": 161.5610037712275,
+     "previous": 140.96730746558373
+    },
+    {
+     "label": "22:00",
+     "current": 148.56807624326726,
+     "previous": 138.25411626443613
+    },
+    {
+     "label": "23:00",
+     "current": 141.60370007230992,
+     "previous": 131.78681738953009
+    }
+   ],
+   "usage": [
+    {
+     "id": "a",
+     "kWh": 1902.6525088051733,
+     "attention": true
+    },
+    {
+     "id": "b",
+     "kWh": 1358.22907644107,
+     "attention": true
+    },
+    {
+     "id": "c",
+     "kWh": 1025.5273765915051,
+     "attention": false
+    },
+    {
+     "id": "d",
+     "kWh": 581.5924811734864,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "01",
+    "02",
+    "03",
+    "04"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "all",
+   "period": "7d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 31020.240103594988,
+    "cost": 263672.0408805574,
+    "kW": 141.60370007230992,
+    "anomalies": 3
+   },
+   "previous": {
+    "kWh": 31046.94406585244,
+    "cost": 263899.02455974574,
+    "kW": 124.60604481606399,
+    "anomalies": 5
+   },
+   "series": [
+    {
+     "label": "10 Dec",
+     "current": 4363.829536714298,
+     "previous": 5143.270329607362
+    },
+    {
+     "label": "11 Dec",
+     "current": 5064.0851903898865,
+     "previous": 3981.4817790585566
+    },
+    {
+     "label": "12 Dec",
+     "current": 3904.060667406432,
+     "previous": 4718.653525039717
+    },
+    {
+     "label": "13 Dec",
+     "current": 4032.1823461621207,
+     "previous": 3918.3684746205645
+    },
+    {
+     "label": "14 Dec",
+     "current": 4576.245792980304,
+     "previous": 3937.6581920763692
+    },
+    {
+     "label": "15 Dec",
+     "current": 4211.835126930709,
+     "previous": 5114.706041409097
+    },
+    {
+     "label": "16 Dec",
+     "current": 4868.001443011235,
+     "previous": 4232.8057240407725
+    }
+   ],
+   "usage": [
+    {
+     "id": "a",
+     "kWh": 12100.694563151726,
+     "attention": true
+    },
+    {
+     "id": "b",
+     "kWh": 8682.466399533667,
+     "attention": true
+    },
+    {
+     "id": "c",
+     "kWh": 6516.255864786702,
+     "attention": false
+    },
+    {
+     "id": "d",
+     "kWh": 3720.8232761228924,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "all",
+   "period": "30d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 132767.7151339279,
+    "cost": 1128525.5786383871,
+    "kW": 141.60370007230992,
+    "anomalies": 3
+   },
+   "previous": {
+    "kWh": 130709.69799138296,
+    "cost": 1111032.4329267552,
+    "kW": 113.31207605517638,
+    "anomalies": 5
+   },
+   "series": [
+    {
+     "label": "17 Nov",
+     "current": 5086.452273970014,
+     "previous": 3030.660360878467
+    },
+    {
+     "label": "18 Nov",
+     "current": 4309.1498929846775,
+     "previous": 4878.949623991186
+    },
+    {
+     "label": "19 Nov",
+     "current": 4276.435087801653,
+     "previous": 4614.02285293033
+    },
+    {
+     "label": "20 Nov",
+     "current": 5097.786103837506,
+     "previous": 4040.1824708647478
+    },
+    {
+     "label": "21 Nov",
+     "current": 3924.9631787121007,
+     "previous": 5161.695266607685
+    },
+    {
+     "label": "22 Nov",
+     "current": 3967.402293959548,
+     "previous": 4082.892937236182
+    },
+    {
+     "label": "23 Nov",
+     "current": 4667.225807822398,
+     "previous": 4543.8843979334415
+    },
+    {
+     "label": "24 Nov",
+     "current": 4004.2132601651874,
+     "previous": 4056.608234921666
+    },
+    {
+     "label": "25 Nov",
+     "current": 5147.255206502411,
+     "previous": 3896.3797035634225
+    },
+    {
+     "label": "26 Nov",
+     "current": 4117.787321674961,
+     "previous": 5043.58998819235
+    },
+    {
+     "label": "27 Nov",
+     "current": 4496.948422840355,
+     "previous": 4397.948776699256
+    },
+    {
+     "label": "28 Nov",
+     "current": 4978.735922554231,
+     "previous": 4206.333167721635
+    },
+    {
+     "label": "29 Nov",
+     "current": 3019.6795733473678,
+     "previous": 5127.545585499837
+    },
+    {
+     "label": "30 Nov",
+     "current": 5008.149847178534,
+     "previous": 3950.3337474842383
+    },
+    {
+     "label": "1 Dec",
+     "current": 4440.476473496939,
+     "previous": 3884.941483127581
+    },
+    {
+     "label": "2 Dec",
+     "current": 4157.870297632591,
+     "previous": 4748.112017858977
+    },
+    {
+     "label": "3 Dec",
+     "current": 5143.270329607362,
+     "previous": 3965.9586209650606
+    },
+    {
+     "label": "4 Dec",
+     "current": 3981.4817790585566,
+     "previous": 5138.540982733063
+    },
+    {
+     "label": "5 Dec",
+     "current": 4718.653525039717,
+     "previous": 4188.1609315076075
+    },
+    {
+     "label": "6 Dec",
+     "current": 3918.3684746205645,
+     "previous": 4407.1132796889415
+    },
+    {
+     "label": "7 Dec",
+     "current": 3937.6581920763692,
+     "previous": 5026.060587943308
+    },
+    {
+     "label": "8 Dec",
+     "current": 5114.706041409097,
+     "previous": 3020.092795030044
+    },
+    {
+     "label": "9 Dec",
+     "current": 4232.8057240407725,
+     "previous": 4954.151358006275
+    },
+    {
+     "label": "10 Dec",
+     "current": 4363.829536714298,
+     "previous": 4533.055445856993
+    },
+    {
+     "label": "11 Dec",
+     "current": 5064.0851903898865,
+     "previous": 4095.2462925401387
+    },
+    {
+     "label": "12 Dec",
+     "current": 3904.060667406432,
+     "previous": 5151.642088483489
+    },
+    {
+     "label": "13 Dec",
+     "current": 4032.1823461621207,
+     "previous": 4022.119988915962
+    },
+    {
+     "label": "14 Dec",
+     "current": 4576.245792980304,
+     "previous": 4631.110662117677
+    },
+    {
+     "label": "15 Dec",
+     "current": 4211.835126930709,
+     "previous": 3995.164412662313
+    },
+    {
+     "label": "16 Dec",
+     "current": 4868.001443011235,
+     "previous": 3917.1999294210955
+    }
+   ],
+   "usage": [
+    {
+     "id": "a",
+     "kWh": 51768.3456135278,
+     "attention": true
+    },
+    {
+     "id": "b",
+     "kWh": 37186.71033647732,
+     "attention": true
+    },
+    {
+     "id": "c",
+     "kWh": 27876.180077622743,
+     "attention": false
+    },
+    {
+     "id": "d",
+     "kWh": 15936.479106300028,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "a",
+   "period": "24h",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 1902.6525088051733,
+    "cost": 16172.546324843974,
+    "kW": 52.644705956876244,
+    "anomalies": 2
+   },
+   "previous": {
+    "kWh": 1638.5672990640899,
+    "cost": 13927.822042044763,
+    "kW": 51.99757667315024,
+    "anomalies": 3
+   },
+   "series": [
+    {
+     "label": "00:00",
+     "current": 42.707853271218355,
+     "previous": 37.5459542077191
+    },
+    {
+     "label": "01:00",
+     "current": 37.175143044288994,
+     "previous": 38.16602262115942
+    },
+    {
+     "label": "02:00",
+     "current": 37.51733067382678,
+     "previous": 33.17287819122652
+    },
+    {
+     "label": "03:00",
+     "current": 30.65616755679454,
+     "previous": 35.35957426534459
+    },
+    {
+     "label": "04:00",
+     "current": 31.57952115872213,
+     "previous": 34.10468720301263
+    },
+    {
+     "label": "05:00",
+     "current": 39.31270862230972,
+     "previous": 45.52864946374265
+    },
+    {
+     "label": "06:00",
+     "current": 52.57541419696823,
+     "previous": 53.024043963734385
+    },
+    {
+     "label": "07:00",
+     "current": 75.36270928179829,
+     "previous": 69.07582777424635
+    },
+    {
+     "label": "08:00",
+     "current": 104.15518011786334,
+     "previous": 80.21254770279799
+    },
+    {
+     "label": "09:00",
+     "current": 111.31961831360411,
+     "previous": 86.43987702817432
+    },
+    {
+     "label": "10:00",
+     "current": 101.30548100136855,
+     "previous": 79.23008293252745
+    },
+    {
+     "label": "11:00",
+     "current": 108.96130411149946,
+     "previous": 93.70517390487741
+    },
+    {
+     "label": "12:00",
+     "current": 113.03997751963615,
+     "previous": 86.27934482463462
+    },
+    {
+     "label": "13:00",
+     "current": 99.0549159960234,
+     "previous": 80.30068485528133
+    },
+    {
+     "label": "14:00",
+     "current": 92.67892258745364,
+     "previous": 89.98633890207304
+    },
+    {
+     "label": "15:00",
+     "current": 115.35754349089629,
+     "previous": 107.37543845981098
+    },
+    {
+     "label": "16:00",
+     "current": 136.2049871137703,
+     "previous": 113.71844776911827
+    },
+    {
+     "label": "17:00",
+     "current": 132.75841176884168,
+     "previous": 101.62695761080002
+    },
+    {
+     "label": "18:00",
+     "current": 116.28103693790702,
+     "previous": 84.74942444103552
+    },
+    {
+     "label": "19:00",
+     "current": 86.2705687996588,
+     "previous": 76.89599334283832
+    },
+    {
+     "label": "20:00",
+     "current": 71.78084343861623,
+     "previous": 56.19785098808201
+    },
+    {
+     "label": "21:00",
+     "current": 59.7522471445851,
+     "previous": 51.65147157802208
+    },
+    {
+     "label": "22:00",
+     "current": 54.19991670064616,
+     "previous": 52.22245036068086
+    },
+    {
+     "label": "23:00",
+     "current": 52.644705956876244,
+     "previous": 51.99757667315024
+    }
+   ],
+   "usage": [
+    {
+     "id": "a",
+     "kWh": 1902.6525088051733,
+     "attention": true
+    }
+   ],
+   "alerts": [
+    "01",
+    "04"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "a",
+   "period": "7d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 12100.694563151725,
+    "cost": 102855.90378678965,
+    "kW": 52.644705956876244,
+    "anomalies": 2
+   },
+   "previous": {
+    "kWh": 12108.212684411912,
+    "cost": 102919.80781750125,
+    "kW": 48.29619533319147,
+    "anomalies": 3
+   },
+   "series": [
+    {
+     "label": "10 Dec",
+     "current": 1706.9036858857135,
+     "previous": 2007.2590745106122
+    },
+    {
+     "label": "11 Dec",
+     "current": 1982.002701880406,
+     "previous": 1558.176470342883
+    },
+    {
+     "label": "12 Dec",
+     "current": 1523.9429818357694,
+     "previous": 1845.9199714761232
+    },
+    {
+     "label": "13 Dec",
+     "current": 1568.4800834797068,
+     "previous": 1527.9164078027711
+    },
+    {
+     "label": "14 Dec",
+     "current": 1778.1453022008661,
+     "previous": 1530.6994597576881
+    },
+    {
+     "label": "15 Dec",
+     "current": 1638.5672990640899,
+     "previous": 1988.056936582316
+    },
+    {
+     "label": "16 Dec",
+     "current": 1902.6525088051733,
+     "previous": 1650.1843639395172
+    }
+   ],
+   "usage": [
+    {
+     "id": "a",
+     "kWh": 12100.694563151726,
+     "attention": true
+    }
+   ],
+   "alerts": [
+    "01",
+    "04"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "a",
+   "period": "30d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 51768.34561352778,
+    "cost": 440030.93771498615,
+    "kW": 52.644705956876244,
+    "anomalies": 2
+   },
+   "previous": {
+    "kWh": 50979.1608894776,
+    "cost": 433322.8675605596,
+    "kW": 41.93554228330816,
+    "anomalies": 3
+   },
+   "series": [
+    {
+     "label": "17 Nov",
+     "current": 1984.5144274154836,
+     "previous": 1177.6659574735352
+    },
+    {
+     "label": "18 Nov",
+     "current": 1675.6496156866897,
+     "previous": 1897.497426635306
+    },
+    {
+     "label": "19 Nov",
+     "current": 1661.8611614325862,
+     "previous": 1800.5923932044902
+    },
+    {
+     "label": "20 Nov",
+     "current": 1986.2960197620253,
+     "previous": 1581.109106489179
+    },
+    {
+     "label": "21 Nov",
+     "current": 1534.6572028000778,
+     "previous": 2019.3123019877187
+    },
+    {
+     "label": "22 Nov",
+     "current": 1552.9988775373454,
+     "previous": 1592.1763687385082
+    },
+    {
+     "label": "23 Nov",
+     "current": 1822.8193205208522,
+     "previous": 1766.4202074457385
+    },
+    {
+     "label": "24 Nov",
+     "current": 1558.284092664483,
+     "previous": 1576.7332840363645
+    },
+    {
+     "label": "25 Nov",
+     "current": 1999.8877747158695,
+     "previous": 1518.9261902792746
+    },
+    {
+     "label": "26 Nov",
+     "current": 1602.8746630605265,
+     "previous": 1972.708780226453
+    },
+    {
+     "label": "27 Nov",
+     "current": 1756.7799960105704,
+     "previous": 1721.3234925885808
+    },
+    {
+     "label": "28 Nov",
+     "current": 1948.9548471434987,
+     "previous": 1642.0401522484958
+    },
+    {
+     "label": "29 Nov",
+     "current": 1180.432744770267,
+     "previous": 1994.6631507914487
+    },
+    {
+     "label": "30 Nov",
+     "current": 1950.826609779891,
+     "previous": 1534.922637513363
+    },
+    {
+     "label": "1 Dec",
+     "current": 1725.4689280725931,
+     "previous": 1512.913081883392
+    },
+    {
+     "label": "2 Dec",
+     "current": 1617.1320845914017,
+     "previous": 1855.6930154005097
+    },
+    {
+     "label": "3 Dec",
+     "current": 2007.2590745106122,
+     "previous": 1552.5253042907136
+    },
+    {
+     "label": "4 Dec",
+     "current": 1558.176470342883,
+     "previous": 2007.9047988467328
+    },
+    {
+     "label": "5 Dec",
+     "current": 1845.9199714761232,
+     "previous": 1630.6636962920436
+    },
+    {
+     "label": "6 Dec",
+     "current": 1527.9164078027711,
+     "previous": 1712.3525734201094
+    },
+    {
+     "label": "7 Dec",
+     "current": 1530.6994597576881,
+     "previous": 1955.5159780172246
+    },
+    {
+     "label": "8 Dec",
+     "current": 1988.056936582316,
+     "previous": 1179.216904727021
+    },
+    {
+     "label": "9 Dec",
+     "current": 1650.1843639395172,
+     "previous": 1939.1383433486824
+    },
+    {
+     "label": "10 Dec",
+     "current": 1706.9036858857135,
+     "previous": 1772.7614483449506
+    },
+    {
+     "label": "11 Dec",
+     "current": 1982.002701880406,
+     "previous": 1596.0965966784754
+    },
+    {
+     "label": "12 Dec",
+     "current": 1523.9429818357694,
+     "previous": 2002.1691566834572
+    },
+    {
+     "label": "13 Dec",
+     "current": 1568.4800834797068,
+     "previous": 1563.7765156393223
+    },
+    {
+     "label": "14 Dec",
+     "current": 1778.1453022008661,
+     "previous": 1806.36550982738
+    },
+    {
+     "label": "15 Dec",
+     "current": 1638.5672990640899,
+     "previous": 1563.1404640774285
+    },
+    {
+     "label": "16 Dec",
+     "current": 1902.6525088051733,
+     "previous": 1532.8360523416964
+    }
+   ],
+   "usage": [
+    {
+     "id": "a",
+     "kWh": 51768.3456135278,
+     "attention": true
+    }
+   ],
+   "alerts": [
+    "01",
+    "04"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "b",
+   "period": "24h",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 1358.22907644107,
+    "cost": 11544.947149749096,
+    "kW": 42.58394794963432,
+    "anomalies": 1
+   },
+   "previous": {
+    "kWh": 1183.4503291860124,
+    "cost": 10059.327798081105,
+    "kW": 36.438691591752296,
+    "anomalies": 1
+   },
+   "series": [
+    {
+     "label": "00:00",
+     "current": 26.352631896532973,
+     "previous": 25.951424093199837
+    },
+    {
+     "label": "01:00",
+     "current": 24.579925586174138,
+     "previous": 29.42926848035848
+    },
+    {
+     "label": "02:00",
+     "current": 27.63793664427158,
+     "previous": 27.58743760038756
+    },
+    {
+     "label": "03:00",
+     "current": 24.856985469032182,
+     "previous": 29.582532096999522
+    },
+    {
+     "label": "04:00",
+     "current": 26.60481560020952,
+     "previous": 26.715723874669454
+    },
+    {
+     "label": "05:00",
+     "current": 31.91140797536141,
+     "previous": 32.07460376278751
+    },
+    {
+     "label": "06:00",
+     "current": 38.83753415679277,
+     "previous": 33.88833865786083
+    },
+    {
+     "label": "07:00",
+     "current": 50.00236304449471,
+     "previous": 42.273749055774815
+    },
+    {
+     "label": "08:00",
+     "current": 64.37237279995792,
+     "previous": 50.68007854816211
+    },
+    {
+     "label": "09:00",
+     "current": 68.75020455301488,
+     "previous": 59.90363115773625
+    },
+    {
+     "label": "10:00",
+     "current": 67.13840500759031,
+     "previous": 61.24030080405577
+    },
+    {
+     "label": "11:00",
+     "current": 80.48245340385797,
+     "previous": 78.00903075447721
+    },
+    {
+     "label": "12:00",
+     "current": 91.81556940441126,
+     "previous": 72.12481667555178
+    },
+    {
+     "label": "13:00",
+     "current": 83.44986462306518,
+     "previous": 62.761477130763026
+    },
+    {
+     "label": "14:00",
+     "current": 75.10008204534488,
+     "previous": 63.2271197565424
+    },
+    {
+     "label": "15:00",
+     "current": 84.99094562158172,
+     "previous": 68.50003255049135
+    },
+    {
+     "label": "16:00",
+     "current": 90.16165253102746,
+     "previous": 69.58548906842043
+    },
+    {
+     "label": "17:00",
+     "current": 81.97501716914032,
+     "previous": 64.31569437484819
+    },
+    {
+     "label": "18:00",
+     "current": 71.88128825640476,
+     "previous": 58.88722463233156
+    },
+    {
+     "label": "19:00",
+     "current": 57.30873028795279,
+     "previous": 59.578071479788946
+    },
+    {
+     "label": "20:00",
+     "current": 53.16051710520369,
+     "previous": 46.831254724673414
+    },
+    {
+     "label": "21:00",
+     "current": 48.61574086376442,
+     "previous": 43.14112971111581
+    },
+    {
+     "label": "22:00",
+     "current": 45.6586844462486,
+     "previous": 40.72320860326358
+    },
+    {
+     "label": "23:00",
+     "current": 42.58394794963432,
+     "previous": 36.438691591752296
+    }
+   ],
+   "usage": [
+    {
+     "id": "b",
+     "kWh": 1358.22907644107,
+     "attention": true
+    }
+   ],
+   "alerts": [
+    "02"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "b",
+   "period": "7d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 8682.466399533667,
+    "cost": 73800.96439603617,
+    "kW": 42.58394794963432,
+    "anomalies": 1
+   },
+   "previous": {
+    "kWh": 8692.861019316226,
+    "cost": 73889.31866418791,
+    "kW": 35.39533899573126,
+    "anomalies": 1
+   },
+   "series": [
+    {
+     "label": "10 Dec",
+     "current": 1216.2196451546038,
+     "previous": 1438.1829777792407
+    },
+    {
+     "label": "11 Dec",
+     "current": 1410.503762425587,
+     "previous": 1108.8463119444214
+    },
+    {
+     "label": "12 Dec",
+     "current": 1091.9936384413008,
+     "previous": 1315.3512301642877
+    },
+    {
+     "label": "13 Dec",
+     "current": 1133.6667373821367,
+     "previous": 1097.748286072254
+    },
+    {
+     "label": "14 Dec",
+     "current": 1288.403210502955,
+     "previous": 1108.109885531618
+    },
+    {
+     "label": "15 Dec",
+     "current": 1183.4503291860124,
+     "previous": 1439.1404987382741
+    },
+    {
+     "label": "16 Dec",
+     "current": 1358.22907644107,
+     "previous": 1185.4818290861301
+    }
+   ],
+   "usage": [
+    {
+     "id": "b",
+     "kWh": 8682.466399533667,
+     "attention": true
+    }
+   ],
+   "alerts": [
+    "02"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "b",
+   "period": "30d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 37186.71033647733,
+    "cost": 316087.0378600573,
+    "kW": 42.58394794963432,
+    "anomalies": 1
+   },
+   "previous": {
+    "kWh": 36595.75574213985,
+    "cost": 311063.92380818876,
+    "kW": 34.06480593441782,
+    "anomalies": 1
+   },
+   "series": [
+    {
+     "label": "17 Nov",
+     "current": 1423.7795286266644,
+     "previous": 853.2947102952709
+    },
+    {
+     "label": "18 Nov",
+     "current": 1212.1157582441047,
+     "previous": 1371.5476668770416
+    },
+    {
+     "label": "19 Nov",
+     "current": 1203.7192384116445,
+     "previous": 1290.3187272405005
+    },
+    {
+     "label": "20 Nov",
+     "current": 1428.9446109023002,
+     "previous": 1125.2323290217548
+    },
+    {
+     "label": "21 Nov",
+     "current": 1094.5005956071266,
+     "previous": 1438.7628991920067
+    },
+    {
+     "label": "22 Nov",
+     "current": 1104.7555794408947,
+     "previous": 1143.726307713118
+    },
+    {
+     "label": "23 Nov",
+     "current": 1304.3816508985146,
+     "previous": 1278.6507758382088
+    },
+    {
+     "label": "24 Nov",
+     "current": 1125.0963731438137,
+     "previous": 1141.476767002668
+    },
+    {
+     "label": "25 Nov",
+     "current": 1449.3718055274246,
+     "previous": 1091.3683351270731
+    },
+    {
+     "label": "26 Nov",
+     "current": 1155.9866106975437,
+     "previous": 1405.7546683032513
+    },
+    {
+     "label": "27 Nov",
+     "current": 1255.586832584566,
+     "previous": 1224.9189115586623
+    },
+    {
+     "label": "28 Nov",
+     "current": 1386.162365243061,
+     "previous": 1176.4255515167843
+    },
+    {
+     "label": "29 Nov",
+     "current": 842.7308124719842,
+     "previous": 1441.5332583342079
+    },
+    {
+     "label": "30 Nov",
+     "current": 1405.2350623036575,
+     "previous": 1112.2088057583376
+    },
+    {
+     "label": "1 Dec",
+     "current": 1250.2588808132086,
+     "previous": 1089.8695935572903
+    },
+    {
+     "label": "2 Dec",
+     "current": 1168.7572127109277,
+     "previous": 1324.8834677067646
+    },
+    {
+     "label": "3 Dec",
+     "current": 1438.1829777792407,
+     "previous": 1104.2034819162348
+    },
+    {
+     "label": "4 Dec",
+     "current": 1108.8463119444214,
+     "previous": 1434.981063203006
+    },
+    {
+     "label": "5 Dec",
+     "current": 1315.3512301642877,
+     "previous": 1175.9500827112456
+    },
+    {
+     "label": "6 Dec",
+     "current": 1097.748286072254,
+     "previous": 1240.980079878617
+    },
+    {
+     "label": "7 Dec",
+     "current": 1108.109885531618,
+     "previous": 1411.9874386552776
+    },
+    {
+     "label": "8 Dec",
+     "current": 1439.1404987382741,
+     "previous": 843.8850784660867
+    },
+    {
+     "label": "9 Dec",
+     "current": 1185.4818290861301,
+     "previous": 1379.4629288934407
+    },
+    {
+     "label": "10 Dec",
+     "current": 1216.2196451546038,
+     "previous": 1264.2534265483105
+    },
+    {
+     "label": "11 Dec",
+     "current": 1410.503762425587,
+     "previous": 1148.1518978687075
+    },
+    {
+     "label": "12 Dec",
+     "current": 1091.9936384413008,
+     "previous": 1450.1713533502648
+    },
+    {
+     "label": "13 Dec",
+     "current": 1133.6667373821367,
+     "previous": 1131.2423839829046
+    },
+    {
+     "label": "14 Dec",
+     "current": 1288.403210502955,
+     "previous": 1296.0603746805693
+    },
+    {
+     "label": "15 Dec",
+     "current": 1183.4503291860124,
+     "previous": 1113.0332726603176
+    },
+    {
+     "label": "16 Dec",
+     "current": 1358.22907644107,
+     "previous": 1091.4201042819277
+    }
+   ],
+   "usage": [
+    {
+     "id": "b",
+     "kWh": 37186.71033647732,
+     "attention": true
+    }
+   ],
+   "alerts": [
+    "02"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "c",
+   "period": "24h",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 1025.5273765915051,
+    "cost": 8716.982701027793,
+    "kW": 27.935116565785016,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 883.1678290147323,
+    "cost": 7506.926546625225,
+    "kW": 27.379645138601468,
+    "anomalies": 1
+   },
+   "series": [
+    {
+     "label": "00:00",
+     "current": 23.121380412691387,
+     "previous": 20.646075656117095
+    },
+    {
+     "label": "01:00",
+     "current": 20.37501250652105,
+     "previous": 20.998210832823375
+    },
+    {
+     "label": "02:00",
+     "current": 20.664426717454262,
+     "previous": 18.063956705371137
+    },
+    {
+     "label": "03:00",
+     "current": 16.787424480425187,
+     "previous": 18.938593192104804
+    },
+    {
+     "label": "04:00",
+     "current": 17.03791340087939,
+     "previous": 18.020901614227096
+    },
+    {
+     "label": "05:00",
+     "current": 20.873799554019836,
+     "previous": 23.970785366590476
+    },
+    {
+     "label": "06:00",
+     "current": 27.6852318895328,
+     "previous": 28.106786838769736
+    },
+    {
+     "label": "07:00",
+     "current": 39.7895502638361,
+     "previous": 37.099965119432866
+    },
+    {
+     "label": "08:00",
+     "current": 55.60181083041165,
+     "previous": 43.69387054833363
+    },
+    {
+     "label": "09:00",
+     "current": 60.287348811261474,
+     "previous": 47.53874262037272
+    },
+    {
+     "label": "10:00",
+     "current": 55.536128050181645,
+     "previous": 43.5854221206655
+    },
+    {
+     "label": "11:00",
+     "current": 60.015092931698206,
+     "previous": 51.00801585513362
+    },
+    {
+     "label": "12:00",
+     "current": 61.884255682300136,
+     "previous": 46.19279706580796
+    },
+    {
+     "label": "13:00",
+     "current": 53.420558017790206,
+     "previous": 42.42160813523432
+    },
+    {
+     "label": "14:00",
+     "current": 49.19399402233912,
+     "previous": 47.38014092920271
+    },
+    {
+     "label": "15:00",
+     "current": 60.741262866746354,
+     "previous": 56.93206263133533
+    },
+    {
+     "label": "16:00",
+     "current": 71.9259612854751,
+     "previous": 61.098470702260165
+    },
+    {
+     "label": "17:00",
+     "current": 70.89452764483781,
+     "previous": 55.37573453736032
+    },
+    {
+     "label": "18:00",
+     "current": 62.99575382985798,
+     "previous": 46.61515117732058
+    },
+    {
+     "label": "19:00",
+     "current": 47.304322932473845,
+     "previous": 42.29585033858351
+    },
+    {
+     "label": "20:00",
+     "current": 39.53581456722014,
+     "previous": 30.580040900269996
+    },
+    {
+     "label": "21:00",
+     "current": 32.702568234133665,
+     "previous": 27.64252643281178
+    },
+    {
+     "label": "22:00",
+     "current": 29.21812109363273,
+     "previous": 27.582474556001998
+    },
+    {
+     "label": "23:00",
+     "current": 27.935116565785016,
+     "previous": 27.379645138601468
+    }
+   ],
+   "usage": [
+    {
+     "id": "c",
+     "kWh": 1025.5273765915051,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "03"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "c",
+   "period": "7d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 6516.255864786702,
+    "cost": 55388.17485068696,
+    "kW": 27.935116565785016,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 6521.056406860944,
+    "cost": 55428.97945831802,
+    "kW": 25.42752252210318,
+    "anomalies": 1
+   },
+   "series": [
+    {
+     "label": "10 Dec",
+     "current": 919.7562624786976,
+     "previous": 1082.2118618731154
+    },
+    {
+     "label": "11 Dec",
+     "current": 1066.6365580960542,
+     "previous": 839.3285586954042
+    },
+    {
+     "label": "12 Dec",
+     "current": 819.5026858178818,
+     "previous": 993.08948749927
+    },
+    {
+     "label": "13 Dec",
+     "current": 843.8324867662036,
+     "previous": 821.6395214834325
+    },
+    {
+     "label": "14 Dec",
+     "current": 957.8326660216272,
+     "previous": 823.7688827804509
+    },
+    {
+     "label": "15 Dec",
+     "current": 883.1678290147323,
+     "previous": 1071.272362027464
+    },
+    {
+     "label": "16 Dec",
+     "current": 1025.5273765915051,
+     "previous": 889.7457325018072
+    }
+   ],
+   "usage": [
+    {
+     "id": "c",
+     "kWh": 6516.255864786702,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "03"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "c",
+   "period": "30d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 27876.180077622746,
+    "cost": 236947.53065979335,
+    "kW": 27.935116565785016,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 27451.51874873945,
+    "cost": 233337.90936428533,
+    "kW": 22.957472239289167,
+    "anomalies": 1
+   },
+   "series": [
+    {
+     "label": "17 Nov",
+     "current": 1067.161586036869,
+     "previous": 633.9936588586376
+    },
+    {
+     "label": "18 Nov",
+     "current": 901.6169716210818,
+     "previous": 1022.7481796613531
+    },
+    {
+     "label": "19 Nov",
+     "current": 895.3426724031659,
+     "previous": 970.7941185632137
+    },
+    {
+     "label": "20 Nov",
+     "current": 1070.956220373333,
+     "previous": 851.7006381606864
+    },
+    {
+     "label": "21 Nov",
+     "current": 827.0746835075546,
+     "previous": 1086.392551915263
+    },
+    {
+     "label": "22 Nov",
+     "current": 835.9195956581425,
+     "previous": 856.1927366644045
+    },
+    {
+     "label": "23 Nov",
+     "current": 980.2660063893995,
+     "previous": 950.6051152288902
+    },
+    {
+     "label": "24 Nov",
+     "current": 838.2280388561638,
+     "previous": 849.6120333236432
+    },
+    {
+     "label": "25 Nov",
+     "current": 1077.0669746270023,
+     "previous": 818.9740201423427
+    },
+    {
+     "label": "26 Nov",
+     "current": 864.135208831067,
+     "previous": 1063.0049715269977
+    },
+    {
+     "label": "27 Nov",
+     "current": 947.0167904583943,
+     "previous": 926.3690139110389
+    },
+    {
+     "label": "28 Nov",
+     "current": 1049.4364047644426,
+     "previous": 883.0127331885478
+    },
+    {
+     "label": "29 Nov",
+     "current": 634.906761452537,
+     "previous": 1073.097202256291
+    },
+    {
+     "label": "30 Nov",
+     "current": 1049.1707914469612,
+     "previous": 826.7972282666923
+    },
+    {
+     "label": "1 Dec",
+     "current": 928.9238489721256,
+     "previous": 815.6860809238016
+    },
+    {
+     "label": "2 Dec",
+     "current": 871.6452505768567,
+     "previous": 1000.231717512601
+    },
+    {
+     "label": "3 Dec",
+     "current": 1082.2118618731154,
+     "previous": 835.8277566104624
+    },
+    {
+     "label": "4 Dec",
+     "current": 839.3285586954042,
+     "previous": 1079.877685736629
+    },
+    {
+     "label": "5 Dec",
+     "current": 993.08948749927,
+     "previous": 877.0579182779245
+    },
+    {
+     "label": "6 Dec",
+     "current": 821.6395214834325,
+     "previous": 922.0258014257377
+    },
+    {
+     "label": "7 Dec",
+     "current": 823.7688827804509,
+     "previous": 1054.1483285320605
+    },
+    {
+     "label": "8 Dec",
+     "current": 1071.272362027464,
+     "previous": 635.7342818397763
+    },
+    {
+     "label": "9 Dec",
+     "current": 889.7457325018072,
+     "previous": 1044.3582275577496
+    },
+    {
+     "label": "10 Dec",
+     "current": 919.7562624786976,
+     "previous": 953.6114188510415
+    },
+    {
+     "label": "11 Dec",
+     "current": 1066.6365580960542,
+     "previous": 858.3349536063598
+    },
+    {
+     "label": "12 Dec",
+     "current": 819.5026858178818,
+     "previous": 1077.6764708505953
+    },
+    {
+     "label": "13 Dec",
+     "current": 843.8324867662036,
+     "previous": 842.7666631569078
+    },
+    {
+     "label": "14 Dec",
+     "current": 957.8326660216272,
+     "previous": 973.942344821345
+    },
+    {
+     "label": "15 Dec",
+     "current": 883.1678290147323,
+     "previous": 842.1598669092799
+    },
+    {
+     "label": "16 Dec",
+     "current": 1025.5273765915051,
+     "previous": 824.7850304591723
+    }
+   ],
+   "usage": [
+    {
+     "id": "c",
+     "kWh": 27876.180077622743,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "03"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "d",
+   "period": "24h",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 581.5924811734864,
+    "cost": 4943.536089974634,
+    "kW": 18.439929600014327,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 506.6496696658739,
+    "cost": 4306.522192159928,
+    "kW": 15.970903986026089,
+    "anomalies": 0
+   },
+   "series": [
+    {
+     "label": "00:00",
+     "current": 11.261039081568795,
+     "previous": 10.890407186774752
+    },
+    {
+     "label": "01:00",
+     "current": 10.352083931324836,
+     "previous": 12.344677063448891
+    },
+    {
+     "label": "02:00",
+     "current": 11.579647933263807,
+     "previous": 11.677924956505763
+    },
+    {
+     "label": "03:00",
+     "current": 10.471627218602542,
+     "previous": 12.698892442640352
+    },
+    {
+     "label": "04:00",
+     "current": 11.349541785713015,
+     "previous": 11.622631745112898
+    },
+    {
+     "label": "05:00",
+     "current": 13.809655398662994,
+     "previous": 14.056508264355553
+    },
+    {
+     "label": "06:00",
+     "current": 16.98507263637782,
+     "previous": 14.808415129133678
+    },
+    {
+     "label": "07:00",
+     "current": 21.907389882214602,
+     "previous": 18.233141251002277
+    },
+    {
+     "label": "08:00",
+     "current": 27.947193032528073,
+     "previous": 21.497898132182716
+    },
+    {
+     "label": "09:00",
+     "current": 29.366435645300175,
+     "previous": 25.1347368485881
+    },
+    {
+     "label": "10:00",
+     "current": 28.268860066333446,
+     "previous": 25.69155689886743
+    },
+    {
+     "label": "11:00",
+     "current": 33.72073052563457,
+     "previous": 33.03160093531032
+    },
+    {
+     "label": "12:00",
+     "current": 38.688827678690465,
+     "previous": 30.971879610179982
+    },
+    {
+     "label": "13:00",
+     "current": 35.61178773427579,
+     "previous": 27.311583000664562
+    },
+    {
+     "label": "14:00",
+     "current": 32.50992822076382,
+     "previous": 27.71061531023714
+    },
+    {
+     "label": "15:00",
+     "current": 37.1756929794841,
+     "previous": 29.926702700177586
+    },
+    {
+     "label": "16:00",
+     "current": 39.4986194617434,
+     "previous": 30.00112983724329
+    },
+    {
+     "label": "17:00",
+     "current": 35.577394534349324,
+     "previous": 27.27207462638409
+    },
+    {
+     "label": "18:00",
+     "current": 30.6913774241532,
+     "previous": 24.704916675363414
+    },
+    {
+     "label": "19:00",
+     "current": 24.1240733478037,
+     "previous": 24.997399000550082
+    },
+    {
+     "label": "20:00",
+     "current": 22.273771523199628,
+     "previous": 19.83591157700118
+    },
+    {
+     "label": "21:00",
+     "current": 20.490447528744316,
+     "previous": 18.53217974363407
+    },
+    {
+     "label": "22:00",
+     "current": 19.491354002739772,
+     "previous": 17.72598274448969
+    },
+    {
+     "label": "23:00",
+     "current": 18.439929600014327,
+     "previous": 15.970903986026089
+    }
+   ],
+   "usage": [
+    {
+     "id": "d",
+     "kWh": 581.5924811734864,
+     "attention": false
+    }
+   ],
+   "alerts": []
+  },
+  {
+   "campus": "main",
+   "building": "d",
+   "period": "7d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 3720.823276122892,
+    "cost": 31626.997847044582,
+    "kW": 18.439929600014327,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 3724.8139552633584,
+    "cost": 31660.918619738546,
+    "kW": 15.486987965038084,
+    "anomalies": 0
+   },
+   "series": [
+    {
+     "label": "10 Dec",
+     "current": 520.9499431952837,
+     "previous": 615.6164154443939
+    },
+    {
+     "label": "11 Dec",
+     "current": 604.9421679878391,
+     "previous": 475.13043807584796
+    },
+    {
+     "label": "12 Dec",
+     "current": 468.62136131147986,
+     "previous": 564.2928359000362
+    },
+    {
+     "label": "13 Dec",
+     "current": 486.20303853407336,
+     "previous": 471.0642592621072
+    },
+    {
+     "label": "14 Dec",
+     "current": 551.8646142548561,
+     "previous": 475.0799640066123
+    },
+    {
+     "label": "15 Dec",
+     "current": 506.6496696658739,
+     "previous": 616.2362440610435
+    },
+    {
+     "label": "16 Dec",
+     "current": 581.5924811734864,
+     "previous": 507.3937985133175
+    }
+   ],
+   "usage": [
+    {
+     "id": "d",
+     "kWh": 3720.8232761228924,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "05"
+   ]
+  },
+  {
+   "campus": "main",
+   "building": "d",
+   "period": "30d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 15936.479106300032,
+    "cost": 135460.07240355026,
+    "kW": 18.439929600014327,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 15683.26261102607,
+    "cost": 133307.7321937216,
+    "kW": 14.354255598161233,
+    "anomalies": 0
+   },
+   "series": [
+    {
+     "label": "17 Nov",
+     "current": 610.9967318909966,
+     "previous": 365.7060342510234
+    },
+    {
+     "label": "18 Nov",
+     "current": 519.7675474328018,
+     "previous": 587.156350817485
+    },
+    {
+     "label": "19 Nov",
+     "current": 515.512015554256,
+     "previous": 552.3176139221257
+    },
+    {
+     "label": "20 Nov",
+     "current": 611.5892527998475,
+     "previous": 482.1403971931273
+    },
+    {
+     "label": "21 Nov",
+     "current": 468.7306967973412,
+     "previous": 617.2275135126969
+    },
+    {
+     "label": "22 Nov",
+     "current": 473.7282413231649,
+     "previous": 490.79752412015097
+    },
+    {
+     "label": "23 Nov",
+     "current": 559.7588300136313,
+     "previous": 548.2082994206038
+    },
+    {
+     "label": "24 Nov",
+     "current": 482.60475550072664,
+     "previous": 488.78615055899
+    },
+    {
+     "label": "25 Nov",
+     "current": 620.9286516321141,
+     "previous": 467.1111580147317
+    },
+    {
+     "label": "26 Nov",
+     "current": 494.7908390858242,
+     "previous": 602.1215681356482
+    },
+    {
+     "label": "27 Nov",
+     "current": 537.564803786825,
+     "previous": 525.3373586409737
+    },
+    {
+     "label": "28 Nov",
+     "current": 594.1823054032286,
+     "previous": 504.854730767807
+    },
+    {
+     "label": "29 Nov",
+     "current": 361.6092546525797,
+     "previous": 618.2519741178893
+    },
+    {
+     "label": "30 Nov",
+     "current": 602.9173836480237,
+     "previous": 476.40507594584506
+    },
+    {
+     "label": "1 Dec",
+     "current": 535.8248156390116,
+     "previous": 466.4727267630967
+    },
+    {
+     "label": "2 Dec",
+     "current": 500.3357497534051,
+     "previous": 567.3038172391015
+    },
+    {
+     "label": "3 Dec",
+     "current": 615.6164154443939,
+     "previous": 473.4020781476498
+    },
+    {
+     "label": "4 Dec",
+     "current": 475.13043807584796,
+     "previous": 615.7774349466953
+    },
+    {
+     "label": "5 Dec",
+     "current": 564.2928359000362,
+     "previous": 504.48923422639336
+    },
+    {
+     "label": "6 Dec",
+     "current": 471.0642592621072,
+     "previous": 531.754824964477
+    },
+    {
+     "label": "7 Dec",
+     "current": 475.0799640066123,
+     "previous": 604.4088427387451
+    },
+    {
+     "label": "8 Dec",
+     "current": 616.2362440610435,
+     "previous": 361.2565299971597
+    },
+    {
+     "label": "9 Dec",
+     "current": 507.3937985133175,
+     "previous": 591.1918582064022
+    },
+    {
+     "label": "10 Dec",
+     "current": 520.9499431952837,
+     "previous": 542.4291521126911
+    },
+    {
+     "label": "11 Dec",
+     "current": 604.9421679878391,
+     "previous": 492.66284438659596
+    },
+    {
+     "label": "12 Dec",
+     "current": 468.62136131147986,
+     "previous": 621.625107599171
+    },
+    {
+     "label": "13 Dec",
+     "current": 486.20303853407336,
+     "previous": 484.3344261368275
+    },
+    {
+     "label": "14 Dec",
+     "current": 551.8646142548561,
+     "previous": 554.7424327883818
+    },
+    {
+     "label": "15 Dec",
+     "current": 506.6496696658739,
+     "previous": 476.83080901528666
+    },
+    {
+     "label": "16 Dec",
+     "current": 581.5924811734864,
+     "previous": 468.1587423382989
+    }
+   ],
+   "usage": [
+    {
+     "id": "d",
+     "kWh": 15936.479106300028,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "05"
+   ]
+  },
+  {
+   "campus": "north",
+   "building": "all",
+   "period": "24h",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 3847.576461424889,
+    "cost": 32704.39992211156,
+    "kW": 111.09091535189793,
+    "anomalies": 1
+   },
+   "previous": {
+    "kWh": 3328.683310042296,
+    "cost": 28293.808135359515,
+    "kW": 103.0833902947277,
+    "anomalies": 3
+   },
+   "series": [
+    {
+     "label": "00:00",
+     "current": 82.00370376372402,
+     "previous": 75.81697210314806
+    },
+    {
+     "label": "01:00",
+     "current": 73.69961781395165,
+     "previous": 80.4605030461291
+    },
+    {
+     "label": "02:00",
+     "current": 77.71354033171912,
+     "previous": 71.77237629079177
+    },
+    {
+     "label": "03:00",
+     "current": 65.8139223692841,
+     "previous": 76.0558866142031
+    },
+    {
+     "label": "04:00",
+     "current": 68.3813088958224,
+     "previous": 70.85014265495671
+    },
+    {
+     "label": "05:00",
+     "current": 83.1076822403956,
+     "previous": 90.44057874760736
+    },
+    {
+     "label": "06:00",
+     "current": 106.43442313398556,
+     "previous": 101.88557372509746
+    },
+    {
+     "label": "07:00",
+     "current": 146.51672241370332,
+     "previous": 131.64432445648956
+    },
+    {
+     "label": "08:00",
+     "current": 198.50570140945118,
+     "previous": 155.8712721961252
+    },
+    {
+     "label": "09:00",
+     "current": 213.8550984179489,
+     "previous": 174.73583170769786
+    },
+    {
+     "label": "10:00",
+     "current": 201.03548207973193,
+     "previous": 167.1820397610668
+    },
+    {
+     "label": "11:00",
+     "current": 225.93814496247654,
+     "previous": 202.7920856259128
+    },
+    {
+     "label": "12:00",
+     "current": 242.82053412219028,
+     "previous": 185.4788336878549
+    },
+    {
+     "label": "13:00",
+     "current": 214.44469317044815,
+     "previous": 166.64389709201618
+    },
+    {
+     "label": "14:00",
+     "current": 195.74895329142268,
+     "previous": 178.5735204712571
+    },
+    {
+     "label": "15:00",
+     "current": 233.276317313078,
+     "previous": 206.2138610367126
+    },
+    {
+     "label": "16:00",
+     "current": 264.599660940807,
+     "previous": 216.75737708503684
+    },
+    {
+     "label": "17:00",
+     "current": 252.98363843183594,
+     "previous": 197.63523105998186
+    },
+    {
+     "label": "18:00",
+     "current": 223.50400529135217,
+     "previous": 171.50236133698237
+    },
+    {
+     "label": "19:00",
+     "current": 171.36915766686818,
+     "previous": 162.40236403858546
+    },
+    {
+     "label": "20:00",
+     "current": 148.99653308926182,
+     "previous": 121.64995926375852
+    },
+    {
+     "label": "21:00",
+     "current": 128.42625353642902,
+     "previous": 110.97480626483741
+    },
+    {
+     "label": "22:00",
+     "current": 117.31045138710346,
+     "previous": 108.26012148131998
+    },
+    {
+     "label": "23:00",
+     "current": 111.09091535189793,
+     "previous": 103.0833902947277
+    }
+   ],
+   "usage": [
+    {
+     "id": "e",
+     "kWh": 1514.9514221683964,
+     "attention": true
+    },
+    {
+     "id": "f",
+     "kWh": 1065.6656918319932,
+     "attention": false
+    },
+    {
+     "id": "g",
+     "kWh": 831.0872230488391,
+     "attention": false
+    },
+    {
+     "id": "h",
+     "kWh": 435.87212437565984,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "06"
+   ]
+  },
+  {
+   "campus": "north",
+   "building": "all",
+   "period": "7d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 24506.916548947913,
+    "cost": 208308.79066605726,
+    "kW": 111.09091535189793,
+    "anomalies": 1
+   },
+   "previous": {
+    "kWh": 24529.195614883516,
+    "cost": 208498.16272650988,
+    "kW": 97.45207903850002,
+    "anomalies": 3
+   },
+   "series": [
+    {
+     "label": "10 Dec",
+     "current": 3448.6856255761486,
+     "previous": 4065.559450584838
+    },
+    {
+     "label": "11 Dec",
+     "current": 3999.835710663336,
+     "previous": 3146.061524660549
+    },
+    {
+     "label": "12 Dec",
+     "current": 3082.420325149019,
+     "previous": 3726.443268153759
+    },
+    {
+     "label": "13 Dec",
+     "current": 3184.0583356368315,
+     "previous": 3093.6695220222023
+    },
+    {
+     "label": "14 Dec",
+     "current": 3615.6567804553947,
+     "previous": 3109.8291713559724
+    },
+    {
+     "label": "15 Dec",
+     "current": 3328.683310042297,
+     "previous": 4041.7314874420326
+    },
+    {
+     "label": "16 Dec",
+     "current": 3847.5764614248887,
+     "previous": 3345.901190664161
+    }
+   ],
+   "usage": [
+    {
+     "id": "e",
+     "kWh": 9619.696440297763,
+     "attention": true
+    },
+    {
+     "id": "f",
+     "kWh": 6821.289278661048,
+     "attention": false
+    },
+    {
+     "id": "g",
+     "kWh": 5275.4009621154455,
+     "attention": false
+    },
+    {
+     "id": "h",
+     "kWh": 2790.529867873658,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "06",
+    "07"
+   ]
+  },
+  {
+   "campus": "north",
+   "building": "all",
+   "period": "30d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 104887.70528406673,
+    "cost": 891545.4949145672,
+    "kW": 111.09091535189793,
+    "anomalies": 1
+   },
+   "previous": {
+    "kWh": 103262.76575103229,
+    "cost": 877733.5088837745,
+    "kW": 90.08423560561164,
+    "anomalies": 3
+   },
+   "series": [
+    {
+     "label": "17 Nov",
+     "current": 4015.9157002559195,
+     "previous": 2393.8628788984447
+    },
+    {
+     "label": "18 Nov",
+     "current": 3402.968192051283,
+     "previous": 3855.929989659412
+    },
+    {
+     "label": "19 Nov",
+     "current": 3379.036639909762,
+     "previous": 3647.2165340693755
+    },
+    {
+     "label": "20 Nov",
+     "current": 4029.582138373218,
+     "previous": 3192.4764152387943
+    },
+    {
+     "label": "21 Nov",
+     "current": 3102.0602102577845,
+     "previous": 4076.3599907221464
+    },
+    {
+     "label": "22 Nov",
+     "current": 3133.8983560791644,
+     "previous": 3223.565113961192
+    },
+    {
+     "label": "23 Nov",
+     "current": 3685.071389054433,
+     "previous": 3588.573402684632
+    },
+    {
+     "label": "24 Nov",
+     "current": 3161.7913975350693,
+     "previous": 3205.573687873791
+    },
+    {
+     "label": "25 Nov",
+     "current": 4066.44517296518,
+     "previous": 3079.9637068453935
+    },
+    {
+     "label": "26 Nov",
+     "current": 3254.731176703676,
+     "previous": 3985.925637961743
+    },
+    {
+     "label": "27 Nov",
+     "current": 3554.469972854249,
+     "previous": 3473.726704970983
+    },
+    {
+     "label": "28 Nov",
+     "current": 3933.4228617869258,
+     "previous": 3321.085578706209
+    },
+    {
+     "label": "29 Nov",
+     "current": 2384.4297483268165,
+     "previous": 4048.994891462227
+    },
+    {
+     "label": "30 Nov",
+     "current": 3954.211509673707,
+     "previous": 3121.09609975689
+    },
+    {
+     "label": "1 Dec",
+     "current": 3507.48661663268,
+     "previous": 3070.7950556682913
+    },
+    {
+     "label": "2 Dec",
+     "current": 3286.0720377754246,
+     "previous": 3752.8410527630513
+    },
+    {
+     "label": "3 Dec",
+     "current": 4065.559450584838,
+     "previous": 3133.0364736051474
+    },
+    {
+     "label": "4 Dec",
+     "current": 3146.061524660549,
+     "previous": 4057.3654231826326
+    },
+    {
+     "label": "5 Dec",
+     "current": 3726.443268153759,
+     "previous": 3306.8866852969295
+    },
+    {
+     "label": "6 Dec",
+     "current": 3093.6695220222023,
+     "previous": 3481.4047818749996
+    },
+    {
+     "label": "7 Dec",
+     "current": 3109.8291713559724,
+     "previous": 3972.436984967993
+    },
+    {
+     "label": "8 Dec",
+     "current": 4041.7314874420326,
+     "previous": 2387.219907287427
+    },
+    {
+     "label": "9 Dec",
+     "current": 3345.901190664161,
+     "previous": 3914.345086325348
+    },
+    {
+     "label": "10 Dec",
+     "current": 3448.6856255761486,
+     "previous": 3579.653201113178
+    },
+    {
+     "label": "11 Dec",
+     "current": 3999.835710663336,
+     "previous": 3233.3496272558773
+    },
+    {
+     "label": "12 Dec",
+     "current": 3082.420325149019,
+     "previous": 4068.8818706272978
+    },
+    {
+     "label": "13 Dec",
+     "current": 3184.0583356368315,
+     "previous": 3178.5652371718015
+    },
+    {
+     "label": "14 Dec",
+     "current": 3615.6567804553947,
+     "previous": 3660.755497704744
+    },
+    {
+     "label": "15 Dec",
+     "current": 3328.683310042297,
+     "previous": 3157.1271566592413
+    },
+    {
+     "label": "16 Dec",
+     "current": 3847.5764614248887,
+     "previous": 3093.751076717072
+    }
+   ],
+   "usage": [
+    {
+     "id": "e",
+     "kWh": 41152.68858493525,
+     "attention": true
+    },
+    {
+     "id": "f",
+     "kWh": 29215.12668446672,
+     "attention": false
+    },
+    {
+     "id": "g",
+     "kWh": 22569.111537033652,
+     "attention": false
+    },
+    {
+     "id": "h",
+     "kWh": 11950.77847763109,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "06",
+    "07"
+   ]
+  },
+  {
+   "campus": "north",
+   "building": "e",
+   "period": "24h",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 1514.9514221683964,
+    "cost": 12877.08708843137,
+    "kW": 40.875656689997214,
+    "anomalies": 1
+   },
+   "previous": {
+    "kWh": 1305.230034529312,
+    "cost": 11094.455293499152,
+    "kW": 39.51906444333462,
+    "anomalies": 2
+   },
+   "series": [
+    {
+     "label": "00:00",
+     "current": 34.11578558425315,
+     "previous": 31.029007229706874
+    },
+    {
+     "label": "01:00",
+     "current": 30.481264608054776,
+     "previous": 31.70722203008016
+    },
+    {
+     "label": "02:00",
+     "current": 31.177863913303266,
+     "previous": 27.11119772748387
+    },
+    {
+     "label": "03:00",
+     "current": 25.29540582151088,
+     "previous": 28.000630651836897
+    },
+    {
+     "label": "04:00",
+     "current": 25.37031887815368,
+     "previous": 26.223782527781307
+    },
+    {
+     "label": "05:00",
+     "current": 30.566546123463777,
+     "previous": 34.60252510705509
+    },
+    {
+     "label": "06:00",
+     "current": 40.04950360172052,
+     "previous": 40.69036418317154
+    },
+    {
+     "label": "07:00",
+     "current": 57.45973425731364,
+     "previous": 54.314011233627994
+    },
+    {
+     "label": "08:00",
+     "current": 80.95357375370995,
+     "previous": 64.8949063947869
+    },
+    {
+     "label": "09:00",
+     "current": 88.98577252886169,
+     "previous": 71.4617375141444
+    },
+    {
+     "label": "10:00",
+     "current": 83.106605684345,
+     "previous": 65.81291117927326
+    },
+    {
+     "label": "11:00",
+     "current": 90.55773616780965,
+     "previous": 76.53388500787379
+    },
+    {
+     "label": "12:00",
+     "current": 93.2317552773733,
+     "previous": 68.26775754737461
+    },
+    {
+     "label": "13:00",
+     "current": 79.51568336107806,
+     "previous": 61.71214229018243
+    },
+    {
+     "label": "14:00",
+     "current": 72.00969968883324,
+     "previous": 68.39070813249474
+    },
+    {
+     "label": "15:00",
+     "current": 87.85311153723435,
+     "previous": 82.43650233180743
+    },
+    {
+     "label": "16:00",
+     "current": 103.87731987401185,
+     "previous": 89.47714732366782
+    },
+    {
+     "label": "17:00",
+     "current": 103.24850961636302,
+     "previous": 82.27291920335043
+    },
+    {
+     "label": "18:00",
+     "current": 93.01616917538284,
+     "previous": 70.08846653766298
+    },
+    {
+     "label": "19:00",
+     "current": 70.8083135109408,
+     "previous": 63.86438341407522
+    },
+    {
+     "label": "20:00",
+     "current": 59.66165462988991,
+     "previous": 45.87019040631904
+    },
+    {
+     "label": "21:00",
+     "current": 49.25937253535225,
+     "previous": 40.83571954941801
+    },
+    {
+     "label": "22:00",
+     "current": 43.47406534943995,
+     "previous": 40.11285256280231
+    },
+    {
+     "label": "23:00",
+     "current": 40.875656689997214,
+     "previous": 39.51906444333462
+    }
+   ],
+   "usage": [
+    {
+     "id": "e",
+     "kWh": 1514.9514221683964,
+     "attention": true
+    }
+   ],
+   "alerts": [
+    "06"
+   ]
+  },
+  {
+   "campus": "north",
+   "building": "e",
+   "period": "7d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 9619.696440297763,
+    "cost": 81767.41974253098,
+    "kW": 40.875656689997214,
+    "anomalies": 1
+   },
+   "previous": {
+    "kWh": 9628.046532549211,
+    "cost": 81838.39552666829,
+    "kW": 36.76499189535535,
+    "anomalies": 2
+   },
+   "series": [
+    {
+     "label": "10 Dec",
+     "current": 1358.237833743732,
+     "previous": 1599.3381713468796
+    },
+    {
+     "label": "11 Dec",
+     "current": 1573.1846206802677,
+     "previous": 1239.0078558824416
+    },
+    {
+     "label": "12 Dec",
+     "current": 1208.147108894751,
+     "previous": 1464.3496912585767
+    },
+    {
+     "label": "13 Dec",
+     "current": 1244.9714912154482,
+     "previous": 1211.4250589006695
+    },
+    {
+     "label": "14 Dec",
+     "current": 1414.9739290658563,
+     "previous": 1215.8109884031046
+    },
+    {
+     "label": "15 Dec",
+     "current": 1305.230034529312,
+     "previous": 1583.0035409835357
+    },
+    {
+     "label": "16 Dec",
+     "current": 1514.9514221683964,
+     "previous": 1315.1112257740028
+    }
+   ],
+   "usage": [
+    {
+     "id": "e",
+     "kWh": 9619.696440297763,
+     "attention": true
+    }
+   ],
+   "alerts": [
+    "06"
+   ]
+  },
+  {
+   "campus": "north",
+   "building": "e",
+   "period": "30d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 41152.68858493525,
+    "cost": 349797.8529719496,
+    "kW": 40.875656689997214,
+    "anomalies": 1
+   },
+   "previous": {
+    "kWh": 40525.133389226765,
+    "cost": 344463.6338084275,
+    "kW": 34.58627389215567,
+    "anomalies": 2
+   },
+   "series": [
+    {
+     "label": "17 Nov",
+     "current": 1573.3144162989154,
+     "previous": 936.0509927157964
+    },
+    {
+     "label": "18 Nov",
+     "current": 1330.4465251614322,
+     "previous": 1511.5908468273797
+    },
+    {
+     "label": "19 Nov",
+     "current": 1322.8471208919445,
+     "previous": 1434.6984673534348
+    },
+    {
+     "label": "20 Nov",
+     "current": 1583.0223447279125,
+     "previous": 1257.3009104561731
+    },
+    {
+     "label": "21 Nov",
+     "current": 1221.5998607637546,
+     "previous": 1601.9494986920784
+    },
+    {
+     "label": "22 Nov",
+     "current": 1233.0971133542948,
+     "previous": 1262.3582324656754
+    },
+    {
+     "label": "23 Nov",
+     "current": 1445.132197130269,
+     "previous": 1402.9773226269974
+    },
+    {
+     "label": "24 Nov",
+     "current": 1236.4847435601794,
+     "previous": 1255.4397805745223
+    },
+    {
+     "label": "25 Nov",
+     "current": 1590.8343738200606,
+     "previous": 1210.5132902970809
+    },
+    {
+     "label": "26 Nov",
+     "current": 1277.3124855499836,
+     "previous": 1569.813789536419
+    },
+    {
+     "label": "27 Nov",
+     "current": 1399.1965827437543,
+     "previous": 1366.3281616386466
+    },
+    {
+     "label": "28 Nov",
+     "current": 1548.5926775132389,
+     "previous": 1301.7723509752811
+    },
+    {
+     "label": "29 Nov",
+     "current": 936.0477050830272,
+     "previous": 1583.1894843356083
+    },
+    {
+     "label": "30 Nov",
+     "current": 1547.210661996444,
+     "previous": 1221.3753276827995
+    },
+    {
+     "label": "1 Dec",
+     "current": 1371.5287269968837,
+     "previous": 1205.7137604095699
+    },
+    {
+     "label": "2 Dec",
+     "current": 1288.2780764961888,
+     "previous": 1477.612823469554
+    },
+    {
+     "label": "3 Dec",
+     "current": 1599.3381713468796,
+     "previous": 1233.1787278637387
+    },
+    {
+     "label": "4 Dec",
+     "current": 1239.0078558824416,
+     "previous": 1592.0088299282654
+    },
+    {
+     "label": "5 Dec",
+     "current": 1464.3496912585767,
+     "previous": 1293.5567400037173
+    },
+    {
+     "label": "6 Dec",
+     "current": 1211.4250589006695,
+     "previous": 1361.5804481213122
+    },
+    {
+     "label": "7 Dec",
+     "current": 1215.8109884031046,
+     "previous": 1558.1114145146987
+    },
+    {
+     "label": "8 Dec",
+     "current": 1583.0035409835357,
+     "previous": 939.4157378402379
+    },
+    {
+     "label": "9 Dec",
+     "current": 1315.1112257740028,
+     "previous": 1541.3998267701227
+    },
+    {
+     "label": "10 Dec",
+     "current": 1358.237833743732,
+     "previous": 1406.0171033983502
+    },
+    {
+     "label": "11 Dec",
+     "current": 1573.1846206802677,
+     "previous": 1265.6347225541756
+    },
+    {
+     "label": "12 Dec",
+     "current": 1208.147108894751,
+     "previous": 1590.8381444923912
+    },
+    {
+     "label": "13 Dec",
+     "current": 1244.9714912154482,
+     "previous": 1245.4761490667368
+    },
+    {
+     "label": "14 Dec",
+     "current": 1414.9739290658563,
+     "previous": 1439.470916457297
+    },
+    {
+     "label": "15 Dec",
+     "current": 1305.230034529312,
+     "previous": 1243.4346095174815
+    },
+    {
+     "label": "16 Dec",
+     "current": 1514.9514221683964,
+     "previous": 1216.3249786412123
+    }
+   ],
+   "usage": [
+    {
+     "id": "e",
+     "kWh": 41152.68858493525,
+     "attention": true
+    }
+   ],
+   "alerts": [
+    "06"
+   ]
+  },
+  {
+   "campus": "north",
+   "building": "f",
+   "period": "24h",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 1065.6656918319932,
+    "cost": 9058.158380571942,
+    "kW": 33.96733511396492,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 927.7375376696241,
+    "cost": 7885.7690701918045,
+    "kW": 29.892938154965965,
+    "anomalies": 0
+   },
+   "series": [
+    {
+     "label": "00:00",
+     "current": 20.727806971935575,
+     "previous": 19.615510470994987
+    },
+    {
+     "label": "01:00",
+     "current": 18.745307239361072,
+     "previous": 22.125531958925148
+    },
+    {
+     "label": "02:00",
+     "current": 20.76952646700386,
+     "previous": 21.05005032840578
+    },
+    {
+     "label": "03:00",
+     "current": 18.80828375258987,
+     "previous": 23.182069551660202
+    },
+    {
+     "label": "04:00",
+     "current": 20.595896377392958,
+     "previous": 21.52277655356123
+    },
+    {
+     "label": "05:00",
+     "current": 25.420543317484935,
+     "previous": 26.301594865239032
+    },
+    {
+     "label": "06:00",
+     "current": 31.666265532110145,
+     "previous": 27.751525050965423
+    },
+    {
+     "label": "07:00",
+     "current": 41.08225872067551,
+     "previous": 33.85106526369524
+    },
+    {
+     "label": "08:00",
+     "current": 52.15949467188326,
+     "previous": 39.26582699229192
+    },
+    {
+     "label": "09:00",
+     "current": 54.03184120266517,
+     "previous": 45.26081985580928
+    },
+    {
+     "label": "10:00",
+     "current": 51.17122767609006,
+     "previous": 46.04825814902619
+    },
+    {
+     "label": "11:00",
+     "current": 60.47645881311234,
+     "previous": 59.5555690367975
+    },
+    {
+     "label": "12:00",
+     "current": 69.5007984977071,
+     "previous": 56.559348425168714
+    },
+    {
+     "label": "13:00",
+     "current": 64.64489788273647,
+     "previous": 50.59160172311623
+    },
+    {
+     "label": "14:00",
+     "current": 59.86435732348161,
+     "previous": 51.85840849960234
+    },
+    {
+     "label": "15:00",
+     "current": 69.32552309313114,
+     "previous": 56.07821925698558
+    },
+    {
+     "label": "16:00",
+     "current": 74.07187908317128,
+     "previous": 55.680166370552705
+    },
+    {
+     "label": "17:00",
+     "current": 66.38362401317,
+     "previous": 49.79213924941866
+    },
+    {
+     "label": "18:00",
+     "current": 56.446627228150575,
+     "previous": 44.4760893046623
+    },
+    {
+     "label": "19:00",
+     "current": 43.65387860457222,
+     "previous": 44.805275808563536
+    },
+    {
+     "label": "20:00",
+     "current": 39.94331931955416,
+     "previous": 35.77271965370698
+    },
+    {
+     "label": "21:00",
+     "current": 36.81519922471806,
+     "previous": 33.854327549320125
+    },
+    {
+     "label": "22:00",
+     "current": 35.39334170533098,
+     "previous": 32.84570559618892
+    },
+    {
+     "label": "23:00",
+     "current": 33.96733511396492,
+     "previous": 29.892938154965965
+    }
+   ],
+   "usage": [
+    {
+     "id": "f",
+     "kWh": 1065.6656918319932,
+     "attention": false
+    }
+   ],
+   "alerts": []
+  },
+  {
+   "campus": "north",
+   "building": "f",
+   "period": "7d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 6821.289278661048,
+    "cost": 57980.95886861891,
+    "kW": 33.96733511396492,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 6827.680962818934,
+    "cost": 58035.28818396094,
+    "kW": 28.893818553741177,
+    "anomalies": 0
+   },
+   "series": [
+    {
+     "label": "10 Dec",
+     "current": 954.8952039709657,
+     "previous": 1127.4894465492857
+    },
+    {
+     "label": "11 Dec",
+     "current": 1110.1837848401055,
+     "previous": 871.2377493483222
+    },
+    {
+     "label": "12 Dec",
+     "current": 860.2361482230056,
+     "previous": 1035.794070085414
+    },
+    {
+     "label": "13 Dec",
+     "current": 891.7020690326726,
+     "previous": 864.5840176268528
+    },
+    {
+     "label": "14 Dec",
+     "current": 1010.8688430926815,
+     "previous": 870.9792529385074
+    },
+    {
+     "label": "15 Dec",
+     "current": 927.7375376696241,
+     "previous": 1128.5029244934567
+    },
+    {
+     "label": "16 Dec",
+     "current": 1065.6656918319932,
+     "previous": 929.0935017770944
+    }
+   ],
+   "usage": [
+    {
+     "id": "f",
+     "kWh": 6821.289278661048,
+     "attention": false
+    }
+   ],
+   "alerts": []
+  },
+  {
+   "campus": "north",
+   "building": "f",
+   "period": "30d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 29215.126684466723,
+    "cost": 248328.57681796714,
+    "kW": 33.96733511396492,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 28751.75255094539,
+    "cost": 244389.89668303583,
+    "kW": 25.786275534621133,
+    "anomalies": 0
+   },
+   "series": [
+    {
+     "label": "17 Nov",
+     "current": 1121.521411304494,
+     "previous": 670.2272142464162
+    },
+    {
+     "label": "18 Nov",
+     "current": 953.0959097306047,
+     "previous": 1075.0876083989303
+    },
+    {
+     "label": "19 Nov",
+     "current": 944.1623613293452,
+     "previous": 1011.5434964238835
+    },
+    {
+     "label": "20 Nov",
+     "current": 1119.8096845250775,
+     "previous": 884.0710128882856
+    },
+    {
+     "label": "21 Nov",
+     "current": 859.0091249726788,
+     "previous": 1132.9476707006013
+    },
+    {
+     "label": "22 Nov",
+     "current": 869.2579762945339,
+     "previous": 900.8135220170578
+    },
+    {
+     "label": "23 Nov",
+     "current": 1027.5792270576376,
+     "previous": 1005.0713633441477
+    },
+    {
+     "label": "24 Nov",
+     "current": 885.2682321925813,
+     "previous": 895.1173373777825
+    },
+    {
+     "label": "25 Nov",
+     "current": 1137.5578996601805,
+     "previous": 855.3234018164422
+    },
+    {
+     "label": "26 Nov",
+     "current": 905.9084706065125,
+     "previous": 1103.6559882375
+    },
+    {
+     "label": "27 Nov",
+     "current": 984.8190483166032,
+     "previous": 964.0788443042611
+    },
+    {
+     "label": "28 Nov",
+     "current": 1089.9360240991632,
+     "previous": 926.754925142696
+    },
+    {
+     "label": "29 Nov",
+     "current": 663.8256497440686,
+     "previous": 1133.9068827984818
+    },
+    {
+     "label": "30 Nov",
+     "current": 1106.3127009009936,
+     "previous": 872.6627043849087
+    },
+    {
+     "label": "1 Dec",
+     "current": 981.9806601078446,
+     "previous": 854.0698079897944
+    },
+    {
+     "label": "2 Dec",
+     "current": 916.1120621444215,
+     "previous": 1039.4618999771224
+    },
+    {
+     "label": "3 Dec",
+     "current": 1127.4894465492857,
+     "previous": 868.5190057213176
+    },
+    {
+     "label": "4 Dec",
+     "current": 871.2377493483222,
+     "previous": 1130.4307737947047
+    },
+    {
+     "label": "5 Dec",
+     "current": 1035.794070085414,
+     "previous": 925.5736196449749
+    },
+    {
+     "label": "6 Dec",
+     "current": 864.5840176268528,
+     "previous": 974.3605910565755
+    },
+    {
+     "label": "7 Dec",
+     "current": 870.9792529385074,
+     "previous": 1106.6256958958636
+    },
+    {
+     "label": "8 Dec",
+     "current": 1128.5029244934567,
+     "previous": 661.7164803474263
+    },
+    {
+     "label": "9 Dec",
+     "current": 929.0935017770944,
+     "previous": 1084.245709482209
+    },
+    {
+     "label": "10 Dec",
+     "current": 954.8952039709657,
+     "previous": 995.7236958262148
+    },
+    {
+     "label": "11 Dec",
+     "current": 1110.1837848401055,
+     "previous": 904.1303456000413
+    },
+    {
+     "label": "12 Dec",
+     "current": 860.2361482230056,
+     "previous": 1139.4450771714287
+    },
+    {
+     "label": "13 Dec",
+     "current": 891.7020690326726,
+     "previous": 886.877293699925
+    },
+    {
+     "label": "14 Dec",
+     "current": 1010.8688430926815,
+     "previous": 1015.8790521848467
+    },
+    {
+     "label": "15 Dec",
+     "current": 927.7375376696241,
+     "previous": 874.1801461602688
+    },
+    {
+     "label": "16 Dec",
+     "current": 1065.6656918319932,
+     "previous": 859.2513843112796
+    }
+   ],
+   "usage": [
+    {
+     "id": "f",
+     "kWh": 29215.12668446672,
+     "attention": false
+    }
+   ],
+   "alerts": []
+  },
+  {
+   "campus": "north",
+   "building": "g",
+   "period": "24h",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 831.0872230488391,
+    "cost": 7064.241395915132,
+    "kW": 22.368123650134002,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 716.6592631812238,
+    "cost": 6091.603737040402,
+    "kW": 21.226672047555223,
+    "anomalies": 1
+   },
+   "series": [
+    {
+     "label": "00:00",
+     "current": 18.590978867349747,
+     "previous": 17.249346893743375
+    },
+    {
+     "label": "01:00",
+     "current": 16.85133038665962,
+     "previous": 17.77330102037147
+    },
+    {
+     "label": "02:00",
+     "current": 17.431877063986928,
+     "previous": 15.173201379168766
+    },
+    {
+     "label": "03:00",
+     "current": 14.186055505186006,
+     "previous": 15.483067844735396
+    },
+    {
+     "label": "04:00",
+     "current": 14.116337360418346,
+     "previous": 14.259985332645291
+    },
+    {
+     "label": "05:00",
+     "current": 16.740491044274016,
+     "previous": 18.59199318632747
+    },
+    {
+     "label": "06:00",
+     "current": 21.605602978456016,
+     "previous": 21.830891254186767
+    },
+    {
+     "label": "07:00",
+     "current": 30.804971739316002,
+     "previous": 29.385141364885683
+    },
+    {
+     "label": "08:00",
+     "current": 43.598850031075116,
+     "previous": 35.596115797216605
+    },
+    {
+     "label": "09:00",
+     "current": 48.5081814631903,
+     "previous": 39.73761700350205
+    },
+    {
+     "label": "10:00",
+     "current": 45.95998449136295,
+     "previous": 36.894406878195475
+    },
+    {
+     "label": "11:00",
+     "current": 50.64129820388369,
+     "previous": 42.82581168494433
+    },
+    {
+     "label": "12:00",
+     "current": 52.28270177905867,
+     "previous": 37.73448568997533
+    },
+    {
+     "label": "13:00",
+     "current": 44.22957700677095,
+     "previous": 33.545147538508886
+    },
+    {
+     "label": "14:00",
+     "current": 39.421594448700795,
+     "previous": 36.74027536267597
+    },
+    {
+     "label": "15:00",
+     "current": 47.38128055464537,
+     "previous": 44.23259989765672
+    },
+    {
+     "label": "16:00",
+     "current": 55.68944999988066,
+     "previous": 48.42318926879445
+    },
+    {
+     "label": "17:00",
+     "current": 55.618468455143145,
+     "previous": 45.14416945674784
+    },
+    {
+     "label": "18:00",
+     "current": 50.7225387167455,
+     "previous": 38.984939935393896
+    },
+    {
+     "label": "19:00",
+     "current": 39.171560531400786,
+     "previous": 35.80511823635353
+    },
+    {
+     "label": "20:00",
+     "current": 33.36982344179216,
+     "previous": 25.66273523040139
+    },
+    {
+     "label": "21:00",
+     "current": 27.621949418091116,
+     "previous": 22.562924926162104
+    },
+    {
+     "label": "22:00",
+     "current": 24.174195911317213,
+     "previous": 21.796125951075812
+    },
+    {
+     "label": "23:00",
+     "current": 22.368123650134002,
+     "previous": 21.226672047555223
+    }
+   ],
+   "usage": [
+    {
+     "id": "g",
+     "kWh": 831.0872230488391,
+     "attention": false
+    }
+   ],
+   "alerts": []
+  },
+  {
+   "campus": "north",
+   "building": "g",
+   "period": "7d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 5275.4009621154455,
+    "cost": 44840.908177981284,
+    "kW": 22.368123650134002,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 5280.701682729248,
+    "cost": 44885.96430319861,
+    "kW": 19.817649563315367,
+    "anomalies": 1
+   },
+   "series": [
+    {
+     "label": "10 Dec",
+     "current": 744.8395199385936,
+     "previous": 877.821448009351
+    },
+    {
+     "label": "11 Dec",
+     "current": 861.7492933119645,
+     "previous": 679.2035764936613
+    },
+    {
+     "label": "12 Dec",
+     "current": 661.728560556614,
+     "previous": 802.0060771661207
+    },
+    {
+     "label": "13 Dec",
+     "current": 682.5978505797958,
+     "previous": 663.6584669520312
+    },
+    {
+     "label": "14 Dec",
+     "current": 776.7392514984149,
+     "previous": 666.8615661903362
+    },
+    {
+     "label": "15 Dec",
+     "current": 716.6592631812238,
+     "previous": 869.1536590102626
+    },
+    {
+     "label": "16 Dec",
+     "current": 831.0872230488391,
+     "previous": 721.9968889074856
+    }
+   ],
+   "usage": [
+    {
+     "id": "g",
+     "kWh": 5275.4009621154455,
+     "attention": false
+    }
+   ],
+   "alerts": []
+  },
+  {
+   "campus": "north",
+   "building": "g",
+   "period": "30d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 22569.111537033656,
+    "cost": 191837.44806478606,
+    "kW": 22.368123650134002,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 22224.028245290363,
+    "cost": 188904.2400849681,
+    "kW": 19.39529962471864,
+    "anomalies": 1
+   },
+   "series": [
+    {
+     "label": "17 Nov",
+     "current": 861.8108019437249,
+     "previous": 513.5907474985406
+    },
+    {
+     "label": "18 Nov",
+     "current": 729.5916364478558,
+     "previous": 830.0285099387861
+    },
+    {
+     "label": "19 Nov",
+     "current": 726.2439908536413,
+     "previous": 787.470298599578
+    },
+    {
+     "label": "20 Nov",
+     "current": 869.163579463124,
+     "previous": 689.2471112894156
+    },
+    {
+     "label": "21 Nov",
+     "current": 670.042288029711,
+     "previous": 877.3738923118912
+    },
+    {
+     "label": "22 Nov",
+     "current": 675.5398374826473,
+     "previous": 691.5507841477125
+    },
+    {
+     "label": "23 Nov",
+     "current": 791.4759883384719,
+     "previous": 769.5025684557183
+    },
+    {
+     "label": "24 Nov",
+     "current": 677.811504904538,
+     "previous": 689.2967844761647
+    },
+    {
+     "label": "25 Nov",
+     "current": 873.1526323524307,
+     "previous": 664.5809499970097
+    },
+    {
+     "label": "26 Nov",
+     "current": 701.3863557954008,
+     "previous": 860.8851680020798
+    },
+    {
+     "label": "27 Nov",
+     "current": 767.7287622847474,
+     "previous": 748.4484435049062
+    },
+    {
+     "label": "28 Nov",
+     "current": 848.6230130007611,
+     "previous": 713.0023297394976
+    },
+    {
+     "label": "29 Nov",
+     "current": 512.6328655662393,
+     "previous": 868.0169970383407
+    },
+    {
+     "label": "30 Nov",
+     "current": 847.8535758680459,
+     "previous": 670.4543335916519
+    },
+    {
+     "label": "1 Dec",
+     "current": 752.544166649172,
+     "previous": 662.0464828452035
+    },
+    {
+     "label": "2 Dec",
+     "current": 707.4078932084482,
+     "previous": 810.6218838571695
+    },
+    {
+     "label": "3 Dec",
+     "current": 877.821448009351,
+     "previous": 675.6812272214926
+    },
+    {
+     "label": "4 Dec",
+     "current": 679.2035764936613,
+     "previous": 871.8833365546026
+    },
+    {
+     "label": "5 Dec",
+     "current": 802.0060771661207,
+     "previous": 708.9639389725999
+    },
+    {
+     "label": "6 Dec",
+     "current": 663.6584669520312,
+     "previous": 747.2024128904573
+    },
+    {
+     "label": "7 Dec",
+     "current": 666.8615661903362,
+     "previous": 855.587642980214
+    },
+    {
+     "label": "8 Dec",
+     "current": 869.1536590102626,
+     "previous": 515.5403825815104
+    },
+    {
+     "label": "9 Dec",
+     "current": 721.9968889074856,
+     "previous": 844.8300822097966
+    },
+    {
+     "label": "10 Dec",
+     "current": 744.8395199385936,
+     "previous": 770.0276803857195
+    },
+    {
+     "label": "11 Dec",
+     "current": 861.7492933119645,
+     "previous": 693.4424418392085
+    },
+    {
+     "label": "12 Dec",
+     "current": 661.728560556614,
+     "previous": 872.7122185302484
+    },
+    {
+     "label": "13 Dec",
+     "current": 682.5978505797958,
+     "previous": 683.8754732532792
+    },
+    {
+     "label": "14 Dec",
+     "current": 776.7392514984149,
+     "previous": 790.1870780439317
+    },
+    {
+     "label": "15 Dec",
+     "current": 716.6592631812238,
+     "previous": 681.7632592389931
+    },
+    {
+     "label": "16 Dec",
+     "current": 831.0872230488391,
+     "previous": 666.2137852946438
+    }
+   ],
+   "usage": [
+    {
+     "id": "g",
+     "kWh": 22569.111537033652,
+     "attention": false
+    }
+   ],
+   "alerts": []
+  },
+  {
+   "campus": "north",
+   "building": "h",
+   "period": "24h",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 435.87212437565984,
+    "cost": 3704.9130571931087,
+    "kW": 13.879799897801805,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 379.0564746621372,
+    "cost": 3221.9800346281663,
+    "kW": 12.444715648871894,
+    "anomalies": 0
+   },
+   "series": [
+    {
+     "label": "00:00",
+     "current": 8.569132340185549,
+     "previous": 7.923107508702825
+    },
+    {
+     "label": "01:00",
+     "current": 7.6217155798761755,
+     "previous": 8.854448036752332
+    },
+    {
+     "label": "02:00",
+     "current": 8.334272887425065,
+     "previous": 8.437926855733352
+    },
+    {
+     "label": "03:00",
+     "current": 7.5241772899973505,
+     "previous": 9.390118565970615
+    },
+    {
+     "label": "04:00",
+     "current": 8.29875627985741,
+     "previous": 8.843598240968875
+    },
+    {
+     "label": "05:00",
+     "current": 10.380101755172884,
+     "previous": 10.944465588985771
+    },
+    {
+     "label": "06:00",
+     "current": 13.11305102169888,
+     "previous": 11.612793236773722
+    },
+    {
+     "label": "07:00",
+     "current": 17.169757696398175,
+     "previous": 14.094106594280628
+    },
+    {
+     "label": "08:00",
+     "current": 21.79378295278283,
+     "previous": 16.114423011829775
+    },
+    {
+     "label": "09:00",
+     "current": 22.329303223231758,
+     "previous": 18.275657334242112
+    },
+    {
+     "label": "10:00",
+     "current": 20.79766422793391,
+     "previous": 18.42646355457189
+    },
+    {
+     "label": "11:00",
+     "current": 24.26265177767084,
+     "previous": 23.876819896297185
+    },
+    {
+     "label": "12:00",
+     "current": 27.805278568051236,
+     "previous": 22.917242025336225
+    },
+    {
+     "label": "13:00",
+     "current": 26.05453491986266,
+     "previous": 20.795005540208656
+    },
+    {
+     "label": "14:00",
+     "current": 24.45330183040703,
+     "previous": 21.584128476484057
+    },
+    {
+     "label": "15:00",
+     "current": 28.71640212806717,
+     "previous": 23.46653955026286
+    },
+    {
+     "label": "16:00",
+     "current": 30.961011983743198,
+     "previous": 23.176874122021832
+    },
+    {
+     "label": "17:00",
+     "current": 27.733036347159747,
+     "previous": 20.426003150464933
+    },
+    {
+     "label": "18:00",
+     "current": 23.318670171073258,
+     "previous": 17.952865559263177
+    },
+    {
+     "label": "19:00",
+     "current": 17.735405019954353,
+     "previous": 17.927586579593175
+    },
+    {
+     "label": "20:00",
+     "current": 16.0217356980256,
+     "previous": 14.344313973331115
+    },
+    {
+     "label": "21:00",
+     "current": 14.729732358267583,
+     "previous": 13.721834239937186
+    },
+    {
+     "label": "22:00",
+     "current": 14.268848421015319,
+     "previous": 13.505437371252956
+    },
+    {
+     "label": "23:00",
+     "current": 13.879799897801805,
+     "previous": 12.444715648871894
+    }
+   ],
+   "usage": [
+    {
+     "id": "h",
+     "kWh": 435.87212437565984,
+     "attention": false
+    }
+   ],
+   "alerts": []
+  },
+  {
+   "campus": "north",
+   "building": "h",
+   "period": "7d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 2790.5298678736585,
+    "cost": 23719.503876926097,
+    "kW": 13.879799897801805,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 2792.7664367861225,
+    "cost": 23738.51471268204,
+    "kW": 11.975619026088104,
+    "anomalies": 0
+   },
+   "series": [
+    {
+     "label": "10 Dec",
+     "current": 390.7130679228569,
+     "previous": 460.91038467932174
+    },
+    {
+     "label": "11 Dec",
+     "current": 454.71801183099836,
+     "previous": 356.6123429361238
+    },
+    {
+     "label": "12 Dec",
+     "current": 352.30850747464876,
+     "previous": 424.29342964364804
+    },
+    {
+     "label": "13 Dec",
+     "current": 364.78692480891516,
+     "previous": 354.00197854264894
+    },
+    {
+     "label": "14 Dec",
+     "current": 413.07475679844225,
+     "previous": 356.1773638240238
+    },
+    {
+     "label": "15 Dec",
+     "current": 379.0564746621372,
+     "previous": 461.0713629547782
+    },
+    {
+     "label": "16 Dec",
+     "current": 435.87212437565984,
+     "previous": 379.6995742055776
+    }
+   ],
+   "usage": [
+    {
+     "id": "h",
+     "kWh": 2790.529867873658,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "07"
+   ]
+  },
+  {
+   "campus": "north",
+   "building": "h",
+   "period": "30d",
+   "asOf": "16 Dec 2026 · 23:59 IST",
+   "current": {
+    "kWh": 11950.77847763109,
+    "cost": 101581.61705986426,
+    "kW": 13.879799897801805,
+    "anomalies": 0
+   },
+   "previous": {
+    "kWh": 11761.85156556976,
+    "cost": 99975.73830734295,
+    "kW": 10.316386554116203,
+    "anomalies": 0
+   },
+   "series": [
+    {
+     "label": "17 Nov",
+     "current": 459.26907070878474,
+     "previous": 273.9939244376915
+    },
+    {
+     "label": "18 Nov",
+     "current": 389.8341207113902,
+     "previous": 439.22302449431623
+    },
+    {
+     "label": "19 Nov",
+     "current": 385.78316683483104,
+     "previous": 413.504271692479
+    },
+    {
+     "label": "20 Nov",
+     "current": 457.5865296571044,
+     "previous": 361.85738060491997
+    },
+    {
+     "label": "21 Nov",
+     "current": 351.40893649164053,
+     "previous": 464.0889290175756
+    },
+    {
+     "label": "22 Nov",
+     "current": 356.00342894768863,
+     "previous": 368.84257533074594
+    },
+    {
+     "label": "23 Nov",
+     "current": 420.8839765280543,
+     "previous": 411.02214825776923
+    },
+    {
+     "label": "24 Nov",
+     "current": 362.22691687777035,
+     "previous": 365.7197854453215
+    },
+    {
+     "label": "25 Nov",
+     "current": 464.9002671325085,
+     "previous": 349.5460647348609
+    },
+    {
+     "label": "26 Nov",
+     "current": 370.12386475177897,
+     "previous": 451.57069218574395
+    },
+    {
+     "label": "27 Nov",
+     "current": 402.72557950914404,
+     "previous": 394.87125552316894
+    },
+    {
+     "label": "28 Nov",
+     "current": 446.27114717376236,
+     "previous": 379.55597284873437
+    },
+    {
+     "label": "29 Nov",
+     "current": 271.92352793348175,
+     "previous": 463.88152728979577
+    },
+    {
+     "label": "30 Nov",
+     "current": 452.83457090822367,
+     "previous": 356.60373409753004
+    },
+    {
+     "label": "1 Dec",
+     "current": 401.43306287877977,
+     "previous": 348.9650044237233
+    },
+    {
+     "label": "2 Dec",
+     "current": 374.2740059263661,
+     "previous": 425.14444545920577
+    },
+    {
+     "label": "3 Dec",
+     "current": 460.91038467932174,
+     "previous": 355.6575127985989
+    },
+    {
+     "label": "4 Dec",
+     "current": 356.6123429361238,
+     "previous": 463.0424829050601
+    },
+    {
+     "label": "5 Dec",
+     "current": 424.29342964364804,
+     "previous": 378.79238667563743
+    },
+    {
+     "label": "6 Dec",
+     "current": 354.00197854264894,
+     "previous": 398.26132980665477
+    },
+    {
+     "label": "7 Dec",
+     "current": 356.1773638240238,
+     "previous": 452.1122315772168
+    },
+    {
+     "label": "8 Dec",
+     "current": 461.0713629547782,
+     "previous": 270.5473065182521
+    },
+    {
+     "label": "9 Dec",
+     "current": 379.6995742055776,
+     "previous": 443.86946786321977
+    },
+    {
+     "label": "10 Dec",
+     "current": 390.7130679228569,
+     "previous": 407.8847215028936
+    },
+    {
+     "label": "11 Dec",
+     "current": 454.71801183099836,
+     "previous": 370.1421172624517
+    },
+    {
+     "label": "12 Dec",
+     "current": 352.30850747464876,
+     "previous": 465.8864304332295
+    },
+    {
+     "label": "13 Dec",
+     "current": 364.78692480891516,
+     "previous": 362.33632115186015
+    },
+    {
+     "label": "14 Dec",
+     "current": 413.07475679844225,
+     "previous": 415.2184510186684
+    },
+    {
+     "label": "15 Dec",
+     "current": 379.0564746621372,
+     "previous": 357.7491417424977
+    },
+    {
+     "label": "16 Dec",
+     "current": 435.87212437565984,
+     "previous": 351.96092846993616
+    }
+   ],
+   "usage": [
+    {
+     "id": "h",
+     "kWh": 11950.77847763109,
+     "attention": false
+    }
+   ],
+   "alerts": [
+    "07"
+   ]
+  }
+ ]
+}

@@ -10,6 +10,7 @@ from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from app.db import Database
 from app.main import create_app
 from tests.conftest import local_client
+from tests.integration.conftest import writing
 
 pytestmark = pytest.mark.integration
 
@@ -85,8 +86,7 @@ def test_session_settings_reach_postgres(database):
 )
 def test_runtime_role_has_no_power(database, statement):
     """The role can switch read-only mode off, so its privileges must hold without it."""
-    with pytest.raises(ProgrammingError) as error, database.transaction() as session:
-        session.execute(text("SET TRANSACTION READ WRITE"))
+    with pytest.raises(ProgrammingError) as error, writing(database, None) as session:
         session.execute(text(statement))
     assert error.value.orig.sqlstate == "42501"  # insufficient_privilege
 

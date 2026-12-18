@@ -1,6 +1,6 @@
 # TwinOps AI backend
 
-A local FastAPI service backed by PostgreSQL 17 in Docker. So far it has two health endpoints and an empty, tenant-isolated database. Sample data and building endpoints arrive in later stages. The [schema](../docs/architecture/database-schema.md) and [security](../docs/architecture/database-security.md) guides explain the database.
+A local FastAPI service backed by PostgreSQL 17 in Docker. So far it has two health endpoints, a tenant-isolated database and a command that loads [synthetic sample data](../docs/datasets/synthetic-dataset.md). Building endpoints arrive in later stages. The [schema](../docs/architecture/database-schema.md) and [security](../docs/architecture/database-security.md) guides explain the database.
 
 Run every command in PowerShell from the repository root unless a step says otherwise. You need Docker Desktop running, about 2 GB of free disk and ports 5432 and 8000 free. On a 16 GB laptop, close other large programs before starting Docker.
 
@@ -29,7 +29,7 @@ tar.exe -xzf $archive -C $runtime --strip-components=1
 backend\.venv\Scripts\python.exe -m pip install --require-hashes --only-binary :all: -r backend\requirements-dev.lock
 ```
 
-**3. Create local passwords.** This writes `infrastructure/.env`, `backend/.env` and `backend/.env.migration`, which Git ignores. Running it again adds missing passwords and never changes existing ones.
+**3. Create local passwords.** This writes `infrastructure/.env`, `backend/.env`, `backend/.env.migration` and `backend/.env.seed`, which Git ignores. Running it again adds missing passwords and never changes existing ones.
 
 ```powershell
 backend\.venv\Scripts\python.exe scripts\create_backend_env.py
@@ -46,11 +46,39 @@ Set-Location ..
 
 ### Upgrade an existing database
 
-Do this for any database created before migration `0002`. It updates the roles and keeps all data. Run step 3, start the container, run this command, then do step 4.
+Do this after pulling a change to `bootstrap.sql`, and for any database created before migration `0002`. It updates the roles and keeps all data. **It also ends every open connection of the API, Alembic and the loader**, so let a running migration or load finish first.
+
+Run step 3, start the container, run this command, then do step 4. Restart the API afterwards.
 
 ```powershell
 docker compose -f infrastructure/compose.backend.yml exec postgres psql -U twinops_bootstrap -d twinops -f /docker-entrypoint-initdb.d/bootstrap.sql
 ```
+
+### Load the sample data
+
+Nothing loads data automatically. Run this from `backend` after step 4:
+
+```powershell
+.venv\Scripts\python.exe -m seeding --check
+.venv\Scripts\python.exe -m seeding
+```
+
+The first command checks that the database is safe to load and changes nothing. The second repeats the check, then loads everything or nothing. It connects as `twinops_seed`.
+
+| Output | Meaning |
+| --- | --- |
+| `Loaded` | The data was added |
+| `Already present and identical` | Every stored row was compared and matches. Nothing was changed |
+| `The database is not safe to load` | Privileges, policies or the schema differ from the design. Run the role command under [Upgrade an existing database](#upgrade-an-existing-database). Policies and table structure need a person to review them |
+| `... does not match` | Different data is already there. The loader never overwrites or deletes it. Find out where it came from first |
+
+PostgreSQL studies new data by itself within a few minutes. To make it do so now, run this from the repository root:
+
+```powershell
+docker compose -f infrastructure/compose.backend.yml exec postgres psql -U twinops_bootstrap -d twinops -c ANALYZE
+```
+
+To let the API read the demo organization, uncomment the last two lines of `backend/.env`. An older file may not have the ID. Copy it from `backend/.env.example`.
 
 ## Start and stop
 
@@ -131,7 +159,7 @@ $options = "--generate-hashes", "--strip-extras", "--allow-unsafe", "--no-emit-i
 
 - **Port 5432 or 8000 is in use.** Find the owner with `Get-NetTCPConnection -LocalPort 5432`. Do not stop a program you do not recognize.
 - **Readiness returns `DATABASE_SCHEMA_MISMATCH`.** Run `alembic upgrade head` from `backend`.
-- **Readiness returns `DATABASE_BASELINE_INVALID`.** The role's privileges have changed. Run the role command under [Upgrade an existing database](#upgrade-an-existing-database). If that does not help, a table privilege or its row-level security is missing.
+- **Readiness returns `DATABASE_BASELINE_INVALID`.** The role's privileges or stored settings have changed, or a connection arrived with an organization already set. Stop the API, run the role command under [Upgrade an existing database](#upgrade-an-existing-database) and start the API again. **Do not skip the script because readiness returns 200 again.** The script also ends old connections. If readiness still fails, a table privilege or its row-level security is missing.
 - **Readiness returns another 503.** Check `docker compose -f infrastructure/compose.backend.yml ps`. The API log line with the same `request_id` names the error type.
 - **Password authentication failed for `twinops_bootstrap`.** The volume keeps the administrator password it was created with. Restore the old `infrastructure/.env`.
 - **Password authentication failed for another role.** Run the role command under [Upgrade an existing database](#upgrade-an-existing-database). It sets the passwords from `infrastructure/.env`.

@@ -1,6 +1,7 @@
 -- Creates the three limited roles. Runs as the administrator when the data volume is first
 -- created, and can be run again safely: it keeps all data, and takes away any role attribute,
--- membership or privilege that is not written here or granted by a migration.
+-- membership or privilege that is not written here or granted by a migration. It also ends every
+-- open session of the three roles, so stop a running migration or load first.
 \set ON_ERROR_STOP on
 \getenv migrator_password TWINOPS_MIGRATOR_DB_PASSWORD
 \getenv seed_password TWINOPS_SEED_DB_PASSWORD
@@ -46,12 +47,22 @@ SELECT format('ALTER ROLE %I %s RESET ALL', limited.name, place.clause)
 FROM (VALUES ('twinops_migrator'), ('twinops_seed'), ('twinops_runtime')) AS limited (name),
      (VALUES (''), (format('IN DATABASE %I', current_database()))) AS place (clause)
 \gexec
+-- An administrator can also store defaults for every role, or for the whole database.
+ALTER ROLE ALL RESET ALL;
+ALTER DATABASE :"DBNAME" RESET ALL;
 REVOKE CREATE, TEMPORARY ON DATABASE :"DBNAME" FROM twinops_seed, twinops_runtime;
 REVOKE CREATE ON SCHEMA public FROM twinops_seed, twinops_runtime;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC, twinops_seed, twinops_runtime;
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
     ON ALL TABLES IN SCHEMA public FROM twinops_seed;
+-- The seed role may add rows to tenant tables only. Every tenant table has a policy. The table
+-- that records the schema revision has none.
+SELECT format('REVOKE INSERT ON %s FROM twinops_seed', c.oid::regclass)
+FROM pg_class AS c
+WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
+  AND NOT EXISTS (SELECT FROM pg_policy WHERE polrelid = c.oid)
+\gexec
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
     ON ALL TABLES IN SCHEMA public FROM twinops_runtime;
 
@@ -64,3 +75,21 @@ FROM pg_proc AS p
 WHERE p.pronamespace = 'pg_catalog'::regnamespace
   AND p.proname ~ '^(lo_|loread|lowrite|pg_logical_emit_message)'
 \gexec
+
+-- A session keeps the settings it started with, so one opened before this repair could still
+-- carry a default organization. End them all. Programs reconnect with the repaired settings.
+-- The list is built first, because a WHERE clause may run its conditions in any order.
+DO $$
+DECLARE
+    old_sessions integer[] := ARRAY(
+        SELECT pid FROM pg_stat_activity
+        WHERE usename IN ('twinops_migrator', 'twinops_seed', 'twinops_runtime')
+    );
+    old_session integer;
+BEGIN
+    FOREACH old_session IN ARRAY old_sessions LOOP
+        IF NOT pg_terminate_backend(old_session, 5000) THEN
+            RAISE EXCEPTION 'an old session did not end: run this script again';
+        END IF;
+    END LOOP;
+END $$;
