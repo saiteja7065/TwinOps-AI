@@ -1,0 +1,38 @@
+# Local development database. The API runs natively, not in a container.
+name: twinops-backend
+
+services:
+  postgres:
+    image: postgres:17.12-trixie@sha256:2c8b5bd9fc09bfde001dd6a6f7cd19294a20be098d555b64c945a1de8a233a49
+    environment:
+      POSTGRES_DB: twinops
+      POSTGRES_USER: twinops_bootstrap # administrator: never given to the API
+      POSTGRES_PASSWORD: ${TWINOPS_BOOTSTRAP_DB_PASSWORD:?run scripts/create_backend_env.py}
+      TWINOPS_RUNTIME_DB_PASSWORD: ${TWINOPS_RUNTIME_DB_PASSWORD:?run scripts/create_backend_env.py}
+      POSTGRES_INITDB_ARGS: --data-checksums
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=30"]
+    ports:
+      - "127.0.0.1:5432:5432" # loopback only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/bootstrap.sql:/docker-entrypoint-initdb.d/bootstrap.sql:ro
+    healthcheck:
+      # TCP on purpose: the temporary server used during first-time setup has no TCP listener.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "twinops_bootstrap", "-d", "twinops"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 2
+    pids_limit: 100
+    shm_size: 128m
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+volumes:
+  pgdata:
+    name: twinops-backend-pgdata

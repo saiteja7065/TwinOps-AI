@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twinops-backend"
+version = "0.1.0"
+description = "TwinOps AI local backend (private prototype)"
+requires-python = "==3.11.*"
+dependencies = [
+    "fastapi>=0.168,<0.169",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "uvicorn>=0.58,<0.59",
+    "sqlalchemy>=2.1,<2.2",
+    "psycopg[binary]>=3.3,<3.4",
+    "alembic>=1.20,<2",            # installed and locked now, first used in R0.1B.3
+    "tzdata",                      # Windows has no IANA time zone database
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9,<10",
+    "httpx>=0.29,<0.30",
+    "coverage>=7.18,<8",
+    "ruff>=0.17,<0.18",
+    "pip-tools>=7.7,<8",
+    "pip-audit>=2.10,<3",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S603", "S607"]  # asserts, fake passwords, fixed commands
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers --strict-config"
+markers = ["integration: needs Docker; starts a disposable PostgreSQL on port 55432"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true

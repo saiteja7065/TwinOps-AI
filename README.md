@@ -6,9 +6,11 @@ TwinOps AI is a planned local-first digital twin for energy management in educat
 
 **R0.1D · Accepted hybrid frontend.** In Overview, switch campuses, buildings and time ranges, compare energy use, inspect alerts, switch between chart and table, or export CSV. Digital Twin offers a selectable SVG campus with angled and plan views, energy share and a building inspector. Both screens support light and dark themes.
 
-The browser uses fixed synthetic readings and illustrative geometry. There are no live meters, connected models or backend implementation. **R0.1B backend planning is next.** Connected 3D is planned for R0.4. See the [acceptance record and deferred work](docs/development-log/R0.1D-acceptance.md).
+The browser uses fixed synthetic readings and illustrative geometry. There are no live meters or connected models. Connected 3D is planned for R0.4. See the [acceptance record and deferred work](docs/development-log/R0.1D-acceptance.md).
 
-### Run locally
+**R0.1B.2 · Backend foundation, on its feature branch.** A local FastAPI service starts with checked settings, connects to PostgreSQL 17 and reports its health. It holds no building data yet, and the frontend does not call it. See the [backend guide](backend/README.md) and [results](docs/development-log/R0.1B.2.md).
+
+### Run the frontend locally
 
 Use Node.js 22.20 or a compatible release with npm. From the repository root run
 
@@ -44,8 +46,10 @@ Open [the local dashboard](http://127.0.0.1:5173/). Run `npm.cmd run typecheck`,
 | Location | Purpose |
 | --- | --- |
 | `frontend/`, `frontend/tests/` | Web client and Playwright tests |
-| `backend/`, `ml/`, `simulation/` | Reserved for API, database, models and simulation |
-| `infrastructure/`, `scripts/`, `tests/`, `.github/workflows/` | Reserved for local tooling, shared tests and automation |
+| `backend/` | [FastAPI service](backend/README.md) and its tests |
+| `infrastructure/`, `scripts/` | PostgreSQL containers and setup tooling |
+| `ml/`, `simulation/` | Reserved for models and simulation |
+| `tests/`, `.github/workflows/` | Reserved for shared tests and automation |
 | [docs](docs/) | [Frozen SRS](docs/requirements/TWINOPS_SRS.md), architecture, [decisions](docs/decisions/), design, API, datasets, benchmarks, development log and interview preparation |
 
 ## Development workflow

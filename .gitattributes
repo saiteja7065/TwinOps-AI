@@ -7,3 +7,7 @@
 # Approved records retain their original bytes, including mixed line endings.
 docs/requirements/TWINOPS_SRS.md -text !eol
 docs/feasibility/**/TwinOps_*.md -text !eol
+
+# A carriage return would break psql commands inside the Linux container.
+*.sql text eol=lf
+*.lock text eol=lf
