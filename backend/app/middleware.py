@@ -21,8 +21,9 @@ LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 class RequestContextMiddleware:
     """Outermost layer: gives each request an ID, then records how it ended."""
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, secrets: tuple[str, ...] = ()) -> None:
         self.app = app
+        self.secrets = secrets
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -31,7 +32,10 @@ class RequestContextMiddleware:
 
         supplied = Headers(scope=scope).get("x-request-id", "")
         # An unsafe ID is replaced, so a client cannot inject text into logs or headers.
-        request_id = supplied if SAFE_REQUEST_ID.fullmatch(supplied) else uuid.uuid4().hex
+        safe = SAFE_REQUEST_ID.fullmatch(supplied) and not any(
+            secret in supplied for secret in self.secrets
+        )
+        request_id = supplied if safe else uuid.uuid4().hex
         token = request_id_var.set(request_id)
         started = time.perf_counter()
         status = 500

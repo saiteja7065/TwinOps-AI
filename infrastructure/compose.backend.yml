@@ -12,7 +12,8 @@ services:
       TWINOPS_SEED_DB_PASSWORD: ${TWINOPS_SEED_DB_PASSWORD:?run scripts/create_backend_env.py}
       TWINOPS_RUNTIME_DB_PASSWORD: ${TWINOPS_RUNTIME_DB_PASSWORD:?run scripts/create_backend_env.py}
       POSTGRES_INITDB_ARGS: --data-checksums
-    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=30"]
+    # "log" keeps server events but drops failed statements, whose messages can quote values.
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=30", "-c", "log_min_messages=log"]
     ports:
       - "127.0.0.1:5432:5432" # loopback only
     volumes:

@@ -40,7 +40,7 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "migrations/*" = ["S608"]  # SQL built only from constants in the file
-"tests/*" = ["S101", "S105", "S106", "S603", "S607"]  # asserts, fake passwords, fixed commands
+"tests/*" = ["S101", "S105", "S106", "S603", "S607", "S608"]  # asserts, fake passwords, fixed commands and SQL
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

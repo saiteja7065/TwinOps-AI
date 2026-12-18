@@ -1,3 +1,5 @@
+from uuid import UUID
+
 import pytest
 from pydantic import ValidationError
 
@@ -31,6 +33,8 @@ def test_missing_settings_fail():
         {"db_user": "twinops_bootstrap"},
         {"db_user": "twinops_migrator"},
         {"db_user": "twinops_seed"},
+        {"db_user": "someone_else"},
+        {"local_principal": "   ", "local_organization_id": str(UUID(int=1))},
         {"local_principal": "only-half-an-identity"},
         {"local_principal": "tester", "local_organization_id": "not-a-uuid"},
         {"db_password": "short"},
@@ -40,6 +44,8 @@ def test_missing_settings_fail():
         {"cors_origins": ["*"]},
         {"cors_origins": ["https://example.com"]},
         {"cors_origins": ["http://127.0.0.1:5173.evil.example"]},
+        {"cors_origins": ["http://127.0.0.1:99999"]},
+        {"cors_origins": ["http://127.0.0.1:0"]},
         {"unknown_setting": "typo"},
     ],
     ids=lambda override: "-".join(f"{key}={value}" for key, value in override.items()),
@@ -64,3 +70,12 @@ def test_startup_refuses_bad_configuration(monkeypatch, capsys):
     output = capsys.readouterr().err
     assert "environment" in output and "db_name" in output
     assert "tiny-pw" not in output
+
+
+def test_startup_reports_an_unreadable_setting_without_its_value(monkeypatch, capsys):
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    monkeypatch.setenv("TWINOPS_CORS_ORIGINS", f"[{PASSWORD}")  # not valid JSON
+    assert main() == 2
+    output = capsys.readouterr().err
+    assert "cors_origins" in output
+    assert PASSWORD not in output and "Traceback" not in output

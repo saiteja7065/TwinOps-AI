@@ -22,9 +22,10 @@ from app.orm import (
     Base,
     CreatedAt,
     Id,
-    finite,
+    exact_amount,
     not_blank,
     one_of,
+    supported_times,
     tenant_key,
     tenant_reference,
 )
@@ -50,6 +51,7 @@ class DataSource(Base):
             ),
             "source_type",
         ),
+        supported_times("created_at"),
     )
 
     id: Mapped[Id]
@@ -81,11 +83,13 @@ class IngestionBatch(Base):
             postgresql_nulls_not_distinct=True,  # two unseeded loads of one file still collide
         ),
         CheckConstraint("content_sha256 ~ '^[0-9a-f]{64}$'", "content_sha256"),
+        CheckConstraint("generator_version ~ '[A-Za-z0-9]'", "generator_version"),
         CheckConstraint("row_count >= 0", "row_count"),
         CheckConstraint(one_of("status", "running", "completed", "failed"), "status"),
         CheckConstraint("(status = 'running') = (completed_at IS NULL)", "completion"),
         CheckConstraint("isfinite(started_at)", "started_at"),
         CheckConstraint("completed_at >= started_at AND isfinite(completed_at)", "chronology"),
+        supported_times("started_at", "completed_at"),
     )
 
     id: Mapped[Id]
@@ -125,10 +129,11 @@ class EnergyReading(Base):
             "interval_end > interval_start AND isfinite(interval_start) AND isfinite(interval_end)",
             "interval",
         ),
-        CheckConstraint(f"value >= 0 AND {finite('value')}", "value"),
+        CheckConstraint(exact_amount("value", digits=18, places=6), "value"),
         CheckConstraint(one_of("quality", "valid", "missing", "suspect", "invalid"), "quality"),
         CheckConstraint("quality <> 'valid' OR value IS NOT NULL", "valid_has_value"),
         CheckConstraint("quality <> 'missing' OR value IS NULL", "missing_has_no_value"),
+        supported_times("interval_start", "interval_end", "ingested_at"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True))
@@ -136,7 +141,7 @@ class EnergyReading(Base):
     meter_id: Mapped[uuid.UUID]
     interval_start: Mapped[datetime]
     interval_end: Mapped[datetime]
-    value: Mapped[Decimal | None] = mapped_column(Numeric(18, 6))
+    value: Mapped[Decimal | None] = mapped_column(Numeric)  # NUMERIC(18,6) by exact_amount
     quality: Mapped[str] = mapped_column(String(10))
     ingestion_batch_id: Mapped[uuid.UUID]
     ingested_at: Mapped[CreatedAt]
@@ -160,11 +165,12 @@ class Tariff(Base):
         ),
         CheckConstraint(one_of("resource", "electricity"), "resource"),
         CheckConstraint("currency ~ '^[A-Z]{3}$'", "currency"),
-        CheckConstraint(f"rate >= 0 AND {finite('rate')}", "rate"),
+        CheckConstraint(exact_amount("rate", digits=12, places=6), "rate"),
         CheckConstraint("isfinite(effective_from)", "effective_from"),
         CheckConstraint(
             "effective_to > effective_from AND isfinite(effective_to)", "effective_range"
         ),
+        supported_times("effective_from", "effective_to", "created_at"),
     )
 
     id: Mapped[Id]
@@ -172,7 +178,7 @@ class Tariff(Base):
     campus_id: Mapped[uuid.UUID]
     resource: Mapped[str] = mapped_column(String(20))
     currency: Mapped[str] = mapped_column(CHAR(3))
-    rate: Mapped[Decimal] = mapped_column(Numeric(12, 6))
+    rate: Mapped[Decimal] = mapped_column(Numeric)  # NUMERIC(12,6) by exact_amount
     effective_from: Mapped[datetime]
     effective_to: Mapped[datetime | None]
     created_at: Mapped[CreatedAt]

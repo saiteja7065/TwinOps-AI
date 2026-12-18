@@ -2,15 +2,17 @@
 
 import re
 from pathlib import Path
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, StringConstraints, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
-OTHER_ROLES = {"postgres", "twinops_bootstrap", "twinops_migrator", "twinops_seed"}
-LOCAL_ORIGIN = re.compile(r"http://(127\.0\.0\.1|localhost):\d{1,5}")
+LOCAL_ORIGIN = re.compile(r"http://(127\.0\.0\.1|localhost):(\d{1,5})")
+
+
+Principal = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
 class Settings(BaseSettings):
@@ -26,7 +28,7 @@ class Settings(BaseSettings):
     environment: Literal["development", "test"]
 
     # The one identity this server acts for. Unset means no tenant data can be read.
-    local_principal: str | None = Field(default=None, min_length=1, max_length=100)
+    local_principal: Principal | None = None
     local_organization_id: UUID | None = None
 
     # Literal types make any non-loopback address a startup error.
@@ -39,7 +41,7 @@ class Settings(BaseSettings):
     db_host: Literal["127.0.0.1"] = "127.0.0.1"
     db_port: int = Field(default=5432, ge=1024, le=65535)
     db_name: str = Field(min_length=1, max_length=63)
-    db_user: str = Field(min_length=1, max_length=63)
+    db_user: Literal["twinops_runtime"]  # the only role whose privileges readiness accepts
     db_password: SecretStr = Field(min_length=16)
 
     # Approved ceilings (architecture section 10). They can be lowered, not raised.
@@ -53,16 +55,11 @@ class Settings(BaseSettings):
     @field_validator("cors_origins")
     @classmethod
     def only_local_origins(cls, origins: tuple[str, ...]) -> tuple[str, ...]:
-        if not all(LOCAL_ORIGIN.fullmatch(origin) for origin in origins):
-            raise ValueError("origins must look like http://127.0.0.1:<port>")
+        for origin in origins:
+            match = LOCAL_ORIGIN.fullmatch(origin)
+            if not match or not 1 <= int(match[2]) <= 65535:
+                raise ValueError("origins must look like http://127.0.0.1:<port>")
         return origins
-
-    @field_validator("db_user")
-    @classmethod
-    def no_other_role(cls, user: str) -> str:
-        if user in OTHER_ROLES:
-            raise ValueError("the API must use the read-only runtime role")
-        return user
 
     @model_validator(mode="after")
     def whole_identity(self) -> Self:

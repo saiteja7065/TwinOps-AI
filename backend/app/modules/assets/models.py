@@ -11,6 +11,7 @@ from app.orm import (
     finite,
     not_blank,
     one_of,
+    supported_times,
     tenant_key,
     tenant_reference,
 )
@@ -26,6 +27,7 @@ class Campus(Base):
         CheckConstraint(not_blank("name"), "name"),
         CheckConstraint(not_blank("code"), "code"),
         CheckConstraint(one_of("status", "active", "archived"), "status"),
+        supported_times("created_at", "updated_at"),
     )
 
     id: Mapped[Id]
@@ -53,6 +55,7 @@ class Building(Base):
         CheckConstraint(f"area_m2 > 0 AND {finite('area_m2')}", "area_m2"),
         CheckConstraint("floor_count > 0", "floor_count"),
         CheckConstraint(one_of("status", "active", "archived"), "status"),
+        supported_times("created_at", "updated_at"),
     )
 
     id: Mapped[Id]
@@ -99,6 +102,7 @@ class Meter(Base):
         CheckConstraint("interval_seconds = 3600", "interval_seconds"),
         CheckConstraint(one_of("aggregation_role", "total", "submeter"), "aggregation_role"),
         CheckConstraint(one_of("status", "active", "archived"), "status"),
+        supported_times("created_at", "updated_at"),
     )
 
     id: Mapped[Id]

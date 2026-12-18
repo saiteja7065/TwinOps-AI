@@ -22,11 +22,11 @@ TENANT_OF = {table: "id" if table == "organizations" else "organization_id" for 
 
 def tenants_in(session, table):
     """A deliberately unscoped query: there is no WHERE clause to protect anyone."""
-    return set(session.scalars(text(f"SELECT {TENANT_OF[table]} FROM {table}")))  # noqa: S608
+    return set(session.scalars(text(f"SELECT {TENANT_OF[table]} FROM {table}")))
 
 
 def count(session, table, where="true", **values):
-    query = f"SELECT count(*) FROM {table} WHERE {where}"  # noqa: S608
+    query = f"SELECT count(*) FROM {table} WHERE {where}"
     return session.scalar(text(query), values)
 
 
@@ -49,11 +49,9 @@ def test_asking_for_another_tenant_returns_nothing(runtime, tenant_a, tenant_b, 
 def test_join_and_known_id_do_not_reveal_another_tenant(runtime, tenant_a, tenant_b):
     with runtime.tenant_transaction(tenant_a.id) as session:
         assert count(session, "buildings", "id = :id OR true", id=tenant_b.building) == 2
-        joined = text(
-            "SELECT DISTINCT r.organization_id FROM energy_readings r"
-            " CROSS JOIN meters m CROSS JOIN buildings b CROSS JOIN alerts a"
-        )
-        assert set(session.scalars(joined)) == {tenant_a.id}
+        keys = ", ".join(f"{table}.{TENANT_OF[table]}" for table in TABLES)
+        joined = text(f"SELECT DISTINCT {keys} FROM {' CROSS JOIN '.join(TABLES)}")
+        assert session.execute(joined).all() == [(tenant_a.id,) * len(TABLES)]  # every side
 
 
 @pytest.mark.parametrize("role", ["runtime", "seed", "migrator"])
@@ -106,7 +104,7 @@ def test_runtime_role_cannot_write_or_alter(runtime, tenant_a, table, statement)
 @pytest.mark.parametrize(
     "statement",
     [
-        *(f"SET ROLE {role}" for role in ["postgres", "twinops_bootstrap"]),
+        "SET ROLE twinops_bootstrap",
         "SET SESSION AUTHORIZATION twinops_bootstrap",
         "ALTER ROLE CURRENT_USER BYPASSRLS",
         "ALTER ROLE CURRENT_USER SUPERUSER",
@@ -117,10 +115,14 @@ def test_runtime_role_cannot_write_or_alter(runtime, tenant_a, table, statement)
     ],
 )
 def test_no_limited_role_can_gain_power(connect_as, role, statement):
-    with pytest.raises(Exception) as error, writing(connect_as(role), None) as session:
+    with denied(), writing(connect_as(role), None) as session:
         session.execute(text(statement))
-    # 42704 and 22023: the "postgres" superuser name does not exist in this cluster at all.
-    assert error.value.orig.sqlstate in {"42501", "42704", "22023"}
+
+
+@pytest.mark.parametrize("role", ["runtime", "seed", "migrator"])
+def test_there_is_no_default_superuser_to_become(connect_as, role):
+    with denied("22023"), writing(connect_as(role), None) as session:  # no such role
+        session.execute(text("SET ROLE postgres"))
 
 
 @pytest.mark.parametrize("role", LIMITED_ROLES)
@@ -195,6 +197,101 @@ def test_catalog_matches_the_security_design(connect_as):
     assert set(map(tuple, grants)) == expected
     assert list(map(tuple, roles)) == [(role, False, False) for role in LIMITED_ROLES]
     assert elevated_functions == 0
+
+
+# Drift: privileges changed after setup. Each case says how to undo it.
+
+ORGANIZATION = "app.organization_id = '00000000-0000-0000-0000-000000000001'"
+BOOTSTRAP = "bootstrap"
+DRIFT = [
+    ("GRANT INSERT ON alerts TO twinops_runtime", BOOTSTRAP),
+    ("GRANT UPDATE (title) ON alerts TO twinops_runtime", BOOTSTRAP),
+    ("GRANT DELETE ON alerts TO PUBLIC", BOOTSTRAP),
+    ("GRANT twinops_seed TO twinops_runtime", BOOTSTRAP),
+    ("GRANT CREATE ON SCHEMA public TO twinops_runtime", BOOTSTRAP),
+    ("GRANT TEMPORARY ON DATABASE twinops_test TO PUBLIC", BOOTSTRAP),
+    ("GRANT EXECUTE ON FUNCTION lo_create(oid) TO PUBLIC", BOOTSTRAP),
+    ("GRANT EXECUTE ON FUNCTION lo_creat(int) TO twinops_runtime", BOOTSTRAP),
+    (f"ALTER ROLE twinops_runtime SET {ORGANIZATION}", BOOTSTRAP),
+    (f"ALTER ROLE twinops_runtime IN DATABASE twinops_test SET {ORGANIZATION}", BOOTSTRAP),
+    ("REVOKE SELECT ON alerts FROM twinops_runtime", "GRANT SELECT ON alerts TO twinops_runtime"),
+    (
+        "ALTER TABLE alerts NO FORCE ROW LEVEL SECURITY",
+        "ALTER TABLE alerts FORCE ROW LEVEL SECURITY",
+    ),
+    (
+        "ALTER TABLE alerts DISABLE ROW LEVEL SECURITY",
+        "ALTER TABLE alerts ENABLE ROW LEVEL SECURITY",
+    ),
+]
+
+
+@pytest.mark.parametrize(("change", "undo"), DRIFT, ids=[change for change, _ in DRIFT])
+def test_changed_privileges_stop_readiness(online, test_database, change, undo):
+    assert online.get("/health/ready").status_code == 200
+    test_database.psql(change)
+    try:
+        response = online.get("/health/ready")
+    finally:
+        if undo == BOOTSTRAP:
+            test_database.bootstrap("twinops_test")
+        else:
+            test_database.psql(undo)
+    assert (response.status_code, response.json().get("code")) == (503, "DATABASE_BASELINE_INVALID")
+    assert online.get("/health/ready").status_code == 200
+
+
+def test_bootstrap_also_resets_the_seed_role(test_database):
+    test_database.psql("GRANT UPDATE ON alerts TO twinops_seed")
+    test_database.psql("GRANT twinops_migrator TO twinops_seed")
+    test_database.bootstrap("twinops_test")
+    query = (
+        "SELECT has_table_privilege('twinops_seed', 'alerts', 'UPDATE'),"
+        " pg_has_role('twinops_seed', 'twinops_migrator', 'MEMBER'),"
+        " has_table_privilege('twinops_seed', 'alerts', 'SELECT')"
+        " AND has_table_privilege('twinops_seed', 'alerts', 'INSERT')"
+    )
+    assert test_database.psql(query) == "f|f|t"
+
+
+def test_another_role_is_not_ready(live_settings, test_database):
+    login = {"db_user": "twinops_seed", "db_password": test_database.secret("seed")}
+    with local_client(create_app(live_settings.model_copy(update=login))) as client:
+        assert client.get("/health/ready").json()["code"] == "DATABASE_BASELINE_INVALID"
+
+
+@pytest.mark.parametrize(
+    ("statement", "undo"),
+    [
+        ("ALTER ROLE CURRENT_USER SET work_mem = '8MB'", "ALTER ROLE twinops_runtime RESET ALL"),
+        (
+            "ALTER DEFAULT PRIVILEGES GRANT SELECT ON TABLES TO PUBLIC",
+            "ALTER DEFAULT PRIVILEGES FOR ROLE twinops_runtime REVOKE SELECT ON TABLES FROM PUBLIC",
+        ),
+    ],
+)
+def test_role_can_store_settings_for_itself_but_readiness_notices(
+    runtime, online, test_database, statement, undo
+):
+    """PostgreSQL offers no way to forbid these, so they have to be visible."""
+    with writing(runtime, None) as session:
+        session.execute(text(statement))
+    try:
+        assert online.get("/health/ready").json()["code"] == "DATABASE_BASELINE_INVALID"
+    finally:
+        test_database.psql(undo)
+    assert online.get("/health/ready").status_code == 200
+
+
+@pytest.mark.parametrize("role", ["runtime", "seed", "migrator"])
+def test_role_cannot_store_a_default_organization(connect_as, role):
+    with denied(), writing(connect_as(role), None) as session:
+        session.execute(text(f"ALTER ROLE CURRENT_USER SET {ORGANIZATION}"))
+
+
+def test_runtime_role_cannot_write_to_the_transaction_log(runtime):
+    with denied(), writing(runtime, None) as session:
+        session.execute(text("SELECT pg_logical_emit_message(false, 'x', 'x')"))
 
 
 # Connection reuse

@@ -4,7 +4,7 @@ import time
 
 import pytest
 from sqlalchemy import text
-from sqlalchemy.exc import OperationalError, ProgrammingError
+from sqlalchemy.exc import DataError, OperationalError, ProgrammingError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 
 from app.db import Database
@@ -89,6 +89,15 @@ def test_runtime_role_has_no_power(database, statement):
         session.execute(text("SET TRANSACTION READ WRITE"))
         session.execute(text(statement))
     assert error.value.orig.sqlstate == "42501"  # insufficient_privilege
+
+
+def test_server_log_never_contains_values_from_a_failed_query(database, test_database):
+    marker = f"private{time.time_ns()}"
+    with pytest.raises(DataError, match=marker), database.transaction() as session:
+        session.execute(text("SELECT CAST(:value AS integer)"), {"value": marker})
+    log = test_database.compose("logs", "postgres")
+    assert "ready to accept connections" in log
+    assert marker not in log
 
 
 def test_runtime_role_cannot_open_other_databases(make_settings, live_settings):

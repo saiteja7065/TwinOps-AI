@@ -1,5 +1,6 @@
 -- Creates the three limited roles. Runs as the administrator when the data volume is first
--- created, and can be run again safely: it resets each role to exactly what is written here.
+-- created, and can be run again safely: it keeps all data, and takes away any role attribute,
+-- membership or privilege that is not written here or granted by a migration.
 \set ON_ERROR_STOP on
 \getenv migrator_password TWINOPS_MIGRATOR_DB_PASSWORD
 \getenv seed_password TWINOPS_SEED_DB_PASSWORD
@@ -31,3 +32,35 @@ GRANT USAGE ON SCHEMA public TO twinops_migrator, twinops_seed, twinops_runtime;
 GRANT CREATE ON SCHEMA public TO twinops_migrator;
 -- Lets a migration install the trusted btree_gist extension.
 GRANT CREATE ON DATABASE :"DBNAME" TO twinops_migrator;
+
+-- Remove anything the roles gained since. This takes privileges away and never adds one, so a
+-- missing privilege is left for readiness and a person to find.
+SELECT format('REVOKE %s FROM %s GRANTED BY %s CASCADE',
+              m.roleid::regrole, m.member::regrole, m.grantor::regrole)
+FROM pg_auth_members AS m
+WHERE m.member::regrole::text IN ('twinops_migrator', 'twinops_seed', 'twinops_runtime')
+   OR m.roleid::regrole::text IN ('twinops_migrator', 'twinops_seed', 'twinops_runtime')
+\gexec
+-- A role may store default settings for itself.
+SELECT format('ALTER ROLE %I %s RESET ALL', limited.name, place.clause)
+FROM (VALUES ('twinops_migrator'), ('twinops_seed'), ('twinops_runtime')) AS limited (name),
+     (VALUES (''), (format('IN DATABASE %I', current_database()))) AS place (clause)
+\gexec
+REVOKE CREATE, TEMPORARY ON DATABASE :"DBNAME" FROM twinops_seed, twinops_runtime;
+REVOKE CREATE ON SCHEMA public FROM twinops_seed, twinops_runtime;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC, twinops_seed, twinops_runtime;
+REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
+    ON ALL TABLES IN SCHEMA public FROM twinops_seed;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
+    ON ALL TABLES IN SCHEMA public FROM twinops_runtime;
+
+-- Large objects live outside the tables, and PostgreSQL lets every role create them. TwinOps
+-- uses none. This applies to this database only, and the administrator keeps access.
+-- pg_logical_emit_message lets any role write to the transaction log.
+SELECT format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, twinops_migrator, twinops_seed, twinops_runtime',
+              p.oid::regprocedure)
+FROM pg_proc AS p
+WHERE p.pronamespace = 'pg_catalog'::regnamespace
+  AND p.proname ~ '^(lo_|loread|lowrite|pg_logical_emit_message)'
+\gexec

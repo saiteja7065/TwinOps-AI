@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from app.logs import JsonFormatter, configure_logging
+from app.logs import JsonFormatter, configure_logging, request_id_var
 from app.main import create_app
 from tests.conftest import local_client
 
@@ -29,13 +29,30 @@ def test_secrets_and_url_credentials_are_redacted():
     assert entry["message"] == "using [redacted] at postgresql://[redacted]@127.0.0.1/db"
 
 
+def test_secrets_are_redacted_in_every_field():
+    token = request_id_var.set(f"id-{SECRET}")
+    try:
+        entry = format_record("hello", route=f"/{SECRET}", code=SECRET)
+    finally:
+        request_id_var.reset(token)
+    assert SECRET not in json.dumps(entry)
+    assert entry["request_id"] == "id-[redacted]"
+
+
+def test_request_id_containing_the_password_is_replaced(make_settings):
+    settings = make_settings(db_password=SECRET)
+    with local_client(create_app(settings)) as client:
+        response = client.get("/health/live", headers={"X-Request-ID": f"id-{SECRET}"})
+    assert SECRET not in str(response.headers) + response.text
+
+
 def test_exception_text_is_dropped_but_its_location_is_kept():
     try:
         raise ValueError(f"failed with {SECRET}")
     except ValueError:
         entry = format_record("boom", exc_info=sys.exc_info())
     assert entry["error_type"] == "ValueError"
-    assert "test_logs.py" in entry["error_at"][0]
+    assert entry["error_at"][0].startswith("tests/unit/test_logs.py:")  # not the whole path
     assert SECRET not in json.dumps(entry)
 
 

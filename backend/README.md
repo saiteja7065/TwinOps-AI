@@ -2,7 +2,7 @@
 
 A local FastAPI service backed by PostgreSQL 17 in Docker. So far it has two health endpoints and an empty, tenant-isolated database. Sample data and building endpoints arrive in later stages. The [schema](../docs/architecture/database-schema.md) and [security](../docs/architecture/database-security.md) guides explain the database.
 
-Run every command in PowerShell from the repository root unless a step says otherwise. You need Docker Desktop running, about 2 GB of free disk and ports 5432 and 8000 free.
+Run every command in PowerShell from the repository root unless a step says otherwise. You need Docker Desktop running, about 2 GB of free disk and ports 5432 and 8000 free. On a 16 GB laptop, close other large programs before starting Docker.
 
 ## Set up once
 
@@ -44,9 +44,9 @@ Set-Location backend
 Set-Location ..
 ```
 
-### Upgrade a database created before R0.1B.3
+### Upgrade an existing database
 
-Existing volumes lack the migration and seed roles. Run step 3 and start the container, then add the roles before step 4. This keeps all data.
+Do this for any database created before migration `0002`. It updates the roles and keeps all data. Run step 3, start the container, run this command, then do step 4.
 
 ```powershell
 docker compose -f infrastructure/compose.backend.yml exec postgres psql -U twinops_bootstrap -d twinops -f /docker-entrypoint-initdb.d/bootstrap.sql
@@ -72,7 +72,7 @@ Press Ctrl+C to stop the API. From the repository root, `docker compose -f infra
 | Endpoint | 200 means | 503 means |
 | --- | --- | --- |
 | `/health/live` | The process can answer requests | Not used |
-| `/health/ready` | PostgreSQL 17 answered through an unprivileged role, with the expected schema | The database is down, frozen, the wrong version or not migrated, or the role has too much power |
+| `/health/ready` | PostgreSQL 17 answered through an unprivileged role, with the expected schema | The database is down, frozen, the wrong version or not migrated, or the role's privileges are not exactly as designed |
 
 ## Test
 
@@ -89,7 +89,7 @@ The suite starts its own temporary PostgreSQL on port 55432 and removes it after
 
 ## Settings
 
-`backend/.env` holds the API's settings, each prefixed with `TWINOPS_`. [app/config.py](app/config.py) lists them all with their limits. The API refuses to start if a required value is missing, the environment is not `development` or `test`, an address is not loopback or the database user is one of the other roles.
+`backend/.env` holds the API's settings, each prefixed with `TWINOPS_`. [app/config.py](app/config.py) lists them all with their limits. The API refuses to start if a required value is missing, the environment is not `development` or `test`, an address is not loopback or the database user is not `twinops_runtime`.
 
 `TWINOPS_LOCAL_PRINCIPAL` and `TWINOPS_LOCAL_ORGANIZATION_ID` choose the one organization this server may read. Set both or neither. Without them, tenant data is refused.
 
@@ -107,12 +107,14 @@ Run these from `backend`. Alembic connects as `twinops_migrator`.
 
 To add a migration:
 
-1. Change the models, then run `.venv\Scripts\python.exe -m alembic revision --autogenerate --rev-id 0002 -m "what changes"`.
+1. Change the models, then run `.venv\Scripts\python.exe -m alembic revision --autogenerate --rev-id 0003 -m "what changes"`.
 2. Read the file. Alembic does not notice changed `CHECK` or overlap rules, and never writes triggers, policies or grants. Add those by hand. A new tenant table needs forced row-level security, a policy and explicit grants.
 3. Set `REQUIRED_REVISION` in [app/modules/system/service.py](app/modules/system/service.py) to the new revision.
 4. Run the tests. They compare models with migrations and check every table's protection.
 
-`alembic downgrade base` removes the whole schema. It refuses to run once any organization exists.
+`alembic downgrade base` removes the whole schema. Every downgrade refuses to run once any organization exists.
+
+An upgrade can also refuse. **"Run bootstrap.sql first"** means the roles are out of date, so follow [Upgrade an existing database](#upgrade-an-existing-database). **"The database holds ..."** means older rules let in rows that a person has to review. See [When an upgrade is refused](../docs/architecture/database-schema.md#when-an-upgrade-is-refused).
 
 ## Change a dependency
 
@@ -129,6 +131,7 @@ $options = "--generate-hashes", "--strip-extras", "--allow-unsafe", "--no-emit-i
 
 - **Port 5432 or 8000 is in use.** Find the owner with `Get-NetTCPConnection -LocalPort 5432`. Do not stop a program you do not recognize.
 - **Readiness returns `DATABASE_SCHEMA_MISMATCH`.** Run `alembic upgrade head` from `backend`.
+- **Readiness returns `DATABASE_BASELINE_INVALID`.** The role's privileges have changed. Run the role command under [Upgrade an existing database](#upgrade-an-existing-database). If that does not help, a table privilege or its row-level security is missing.
 - **Readiness returns another 503.** Check `docker compose -f infrastructure/compose.backend.yml ps`. The API log line with the same `request_id` names the error type.
 - **Password authentication failed for `twinops_bootstrap`.** The volume keeps the administrator password it was created with. Restore the old `infrastructure/.env`.
-- **Password authentication failed for another role.** Run the role command under [Upgrade a database](#upgrade-a-database-created-before-r01b3). It sets the passwords from `infrastructure/.env`.
+- **Password authentication failed for another role.** Run the role command under [Upgrade an existing database](#upgrade-an-existing-database). It sets the passwords from `infrastructure/.env`.

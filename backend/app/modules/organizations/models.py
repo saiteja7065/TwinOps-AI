@@ -1,7 +1,7 @@
 from sqlalchemy import CheckConstraint, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.orm import Base, CreatedAt, Id, not_blank, one_of
+from app.orm import Base, CreatedAt, Id, not_blank, one_of, supported_times
 
 
 class Organization(Base):
@@ -13,6 +13,7 @@ class Organization(Base):
         CheckConstraint(not_blank("name"), "name"),
         CheckConstraint("slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'", "slug"),
         CheckConstraint(one_of("status", "active", "archived"), "status"),
+        supported_times("created_at", "updated_at"),
     )
 
     id: Mapped[Id]

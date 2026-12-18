@@ -7,6 +7,7 @@ import sys
 import traceback
 from contextvars import ContextVar
 from datetime import UTC, datetime
+from pathlib import Path
 
 request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
 
@@ -25,7 +26,7 @@ class JsonFormatter(logging.Formatter):
             "time": datetime.fromtimestamp(record.created, UTC).isoformat(),
             "level": record.levelname,
             "logger": record.name,
-            "message": self._redact(record.getMessage()),
+            "message": record.getMessage(),
             "request_id": request_id_var.get(),
         }
         entry.update({name: getattr(record, name) for name in FIELDS if hasattr(record, name)})
@@ -33,12 +34,17 @@ class JsonFormatter(logging.Formatter):
             # Exception text can contain SQL or user input, so keep only its type and location.
             entry["error_type"] = record.exc_info[0].__name__
             entry["error_at"] = [
-                f"{frame.filename}:{frame.lineno} {frame.name}"
+                f"{'/'.join(Path(frame.filename).parts[-3:])}:{frame.lineno} {frame.name}"
                 for frame in traceback.extract_tb(record.exc_info[2])[-8:]
             ]
-        return json.dumps(entry)
+        return json.dumps({name: self._redact(value) for name, value in entry.items()})
 
-    def _redact(self, text: str) -> str:
+    def _redact(self, value: object) -> object:
+        if isinstance(value, list):
+            return [self._redact(item) for item in value]
+        if not isinstance(value, str):
+            return value
+        text = value
         for secret in self._secrets:
             text = text.replace(secret, "[redacted]")
         return URL_CREDENTIALS.sub("://[redacted]@", text)

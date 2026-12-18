@@ -4,7 +4,16 @@ from datetime import datetime
 from sqlalchemy import CheckConstraint, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.orm import Base, CreatedAt, Id, not_blank, one_of, tenant_key, tenant_reference
+from app.orm import (
+    Base,
+    CreatedAt,
+    Id,
+    not_blank,
+    one_of,
+    supported_times,
+    tenant_key,
+    tenant_reference,
+)
 
 
 class Alert(Base):
@@ -23,6 +32,9 @@ class Alert(Base):
             text("occurred_at DESC"),
             text("id DESC"),
         ),
+        # These two let PostgreSQL check quickly whether a meter or batch is still in use.
+        Index("ix_alerts_meter", "organization_id", "building_id", "meter_id"),
+        Index("ix_alerts_batch", "organization_id", "ingestion_batch_id"),
         CheckConstraint(not_blank("type"), "type"),
         CheckConstraint(one_of("severity", "low", "medium", "high"), "severity"),
         CheckConstraint(one_of("status", "open", "acknowledged", "resolved"), "status"),
@@ -30,6 +42,7 @@ class Alert(Base):
         CheckConstraint("isfinite(occurred_at)", "occurred_at"),
         CheckConstraint("(status = 'resolved') = (resolved_at IS NOT NULL)", "resolution"),
         CheckConstraint("resolved_at >= occurred_at AND isfinite(resolved_at)", "chronology"),
+        supported_times("occurred_at", "resolved_at", "created_at"),
     )
 
     id: Mapped[Id]

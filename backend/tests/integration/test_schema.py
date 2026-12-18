@@ -69,16 +69,22 @@ def test_reference_to_another_tenant_is_rejected(
         session.execute(insert(model).values(**row))
 
 
-def test_alert_for_another_tenants_building_is_rejected(insert_as_a, tenant_a, tenant_b):
-    with rejected_by("fk_alerts_buildings"):
-        insert_as_a(Alert, tenant_a.alert_row(building_id=tenant_b.building, meter_id=None))
+@pytest.mark.parametrize("role", ["seed", "bootstrap"])
+def test_alert_for_another_tenants_building_is_rejected(connect_as, tenant_a, tenant_b, role):
+    row = tenant_a.alert_row(building_id=tenant_b.building, meter_id=None)
+    with rejected_by("fk_alerts_buildings"), writing(connect_as(role), tenant_a.id) as session:
+        session.execute(insert(Alert).values(**row))
 
 
-def test_alert_meter_must_be_in_the_alert_building(insert_as_a, tenant_a):
+@pytest.mark.parametrize("role", ["seed", "bootstrap"])
+def test_alert_meter_must_be_in_the_alert_building(connect_as, tenant_a, role):
     """Both belong to tenant A, but the meter is in a building on the other campus."""
-    with rejected_by("fk_alerts_meters"):
-        insert_as_a(Alert, tenant_a.alert_row(meter_id=tenant_a.other_meter))
-    insert_as_a(Alert, tenant_a.alert_row(meter_id=None))
+    database = connect_as(role)
+    row = tenant_a.alert_row(meter_id=tenant_a.other_meter)
+    with rejected_by("fk_alerts_meters"), writing(database, tenant_a.id) as session:
+        session.execute(insert(Alert).values(**row))
+    with writing(database, tenant_a.id) as session:
+        session.execute(insert(Alert).values(**tenant_a.alert_row(meter_id=None)))
 
 
 INVALID = [
@@ -110,7 +116,7 @@ INVALID = [
     (EnergyReading, {"quality": "missing"}, "ck_energy_readings_missing_has_no_value"),
     (EnergyReading, {"quality": "estimated"}, "ck_energy_readings_quality"),
     (EnergyReading, {"interval_end": START + 3 * HOUR}, "tr_energy_readings_length"),
-    (EnergyReading, {"interval_end": START - HOUR}, "tr_energy_readings_length"),
+    (EnergyReading, {"interval_end": START - HOUR}, "ck_energy_readings_interval"),
     (
         EnergyReading,  # on the hour in UTC, which is half past the hour on an Indian campus
         {"interval_start": START + 1.5 * HOUR, "interval_end": START + 2.5 * HOUR},
@@ -141,8 +147,8 @@ def test_invalid_row_is_rejected(insert_as_a, tenant_a, model, changes, constrai
 
 @pytest.mark.parametrize("value", [Decimal("Infinity"), Decimal("-Infinity"), Decimal("1e12")])
 def test_unstorable_reading_is_rejected(insert_as_a, tenant_a, value):
-    """NUMERIC(18,6) itself refuses infinities and more than 12 digits before the point."""
-    with denied("22003"):  # numeric_value_out_of_range
+    """No infinities, and no more than 12 digits before the point."""
+    with rejected_by("ck_energy_readings_value"):
         insert_as_a(EnergyReading, tenant_a.reading_row(value=value))
 
 
@@ -234,7 +240,7 @@ def test_tariffs_may_touch_but_not_overlap(insert_as_a, tenant_a):
         insert_as_a(Tariff, tenant_a.tariff_row(**late))
 
 
-def test_simultaneous_overlapping_tariffs_cannot_both_win(seed, tenant_a):
+def test_simultaneous_overlapping_tariffs_cannot_both_win(seed, connect_as, tenant_a):
     row = tenant_a.tariff_row(effective_from=START, effective_to=None)
     outcome: list[str | None] = []
 
@@ -248,10 +254,19 @@ def test_simultaneous_overlapping_tariffs_cannot_both_win(seed, tenant_a):
 
     with writing(seed, tenant_a.id) as first:
         first.execute(insert(Tariff).values(**row))
+        process = first.scalar(text("SELECT pg_backend_pid()"))
         rival = threading.Thread(target=second_writer)
         rival.start()
-        time.sleep(0.5)
-        assert outcome == []  # waiting to learn whether the first writer commits
+        waiting = text(
+            "SELECT EXISTS (SELECT FROM pg_stat_activity WHERE :pid = ANY (pg_blocking_pids(pid)))"
+        )
+        observer = connect_as("bootstrap")
+        deadline = time.monotonic() + 1.5  # the rival gives up after its 2 s lock timeout
+        blocked = False
+        while not blocked and time.monotonic() < deadline:
+            with observer.transaction() as session:
+                blocked = session.scalar(waiting, {"pid": process})
+        assert blocked and outcome == []  # it waits to learn whether the first writer commits
     rival.join(timeout=10)
     assert outcome == ["ex_tariffs_overlap"]
 
@@ -343,6 +358,11 @@ QUERIES = {
     ("ix_alerts_building_recent", "large"): "FROM alerts WHERE organization_id = :org"
     " AND building_id = :building AND occurred_at >= :at"
     " ORDER BY occurred_at DESC, id DESC LIMIT 25",
+    # What PostgreSQL asks before it lets a meter or batch be deleted.
+    ("ix_alerts_meter", "large"): "FROM alerts WHERE organization_id = :org"
+    " AND building_id = :building AND meter_id = :meter",
+    ("ix_alerts_batch", "large"): "FROM alerts WHERE organization_id = :org"
+    " AND ingestion_batch_id = :batch",
 }
 
 # Meaningless filler with the planned row counts: 16 meters with 1,440 hours each.
@@ -398,6 +418,18 @@ def test_planned_queries_use_their_index_at_prototype_size(test_database, fresh,
             rows = session.scalars(text(f"EXPLAIN SELECT * {query}"), values)
             plan = "\n".join(rows)
             assert re.search(rf"(using|on) {index}\b", plan), plan
+
+
+def test_every_foreign_key_has_an_index(connect_as):
+    """The key's columns must be the first columns of some index on the child table."""
+    query = text(
+        "SELECT conname FROM pg_constraint k WHERE contype = 'f'"
+        " AND connamespace = 'public'::regnamespace AND NOT EXISTS ("
+        "SELECT FROM pg_index i WHERE i.indrelid = k.conrelid AND i.indpred IS NULL"
+        " AND (string_to_array(i.indkey::text, ' ')::int2[])[1:cardinality(k.conkey)] @> k.conkey)"
+    )
+    with connect_as("bootstrap").transaction() as session:
+        assert session.scalars(query).all() == []
 
 
 def test_slug_is_unique_across_the_platform(seed):

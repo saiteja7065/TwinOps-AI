@@ -42,7 +42,7 @@ def create_app(settings: Settings) -> FastAPI:
         expose_headers=["X-Request-ID"],
         allow_credentials=False,
     )
-    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(RequestContextMiddleware, secrets=(settings.db_password.get_secret_value(),))
 
     register_error_handlers(app)
     app.include_router(system_router)

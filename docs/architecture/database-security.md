@@ -1,6 +1,6 @@
 # Database security
 
-How TwinOps AI keeps organizations apart in PostgreSQL, introduced in R0.1B.3. It implements section 09 of the [backend architecture](TWINOPS_BACKEND_ARCHITECTURE_v1.0.md). The [schema guide](database-schema.md) covers the tables.
+How TwinOps AI keeps organizations apart in PostgreSQL, introduced in R0.1B.3 and corrected after the [Gate A review](../development-log/R0.1B.3-F1.md). It implements section 09 of the [backend architecture](TWINOPS_BACKEND_ARCHITECTURE_v1.0.md). The [schema guide](database-schema.md) covers the tables.
 
 ## Why composite foreign keys and row-level security are both needed
 
@@ -30,7 +30,23 @@ The tests cover the last row by repeating each cross-tenant reference as the adm
 
 The last three are not superusers, cannot bypass row-level security and belong to no other role. Each has its own random password.
 
-[bootstrap.sql](../../infrastructure/postgres/bootstrap.sql) creates them. Running it again resets them to this design and leaves data alone. The migration grants table privileges one by one, so a new table stays closed until its migration opens it.
+[bootstrap.sql](../../infrastructure/postgres/bootstrap.sql) creates them. Running it again takes away extra role attributes, memberships, stored settings and privileges, and leaves data alone. **It never adds a missing table privilege.** Restore one with an explicit `GRANT`. The migration grants table privileges one by one, so a new table stays closed until its migration opens it.
+
+### Privileges outside the tables
+
+PostgreSQL also has *large objects*, files stored inside a database. Every role may create them by default, through a privilege inherited from `PUBLIC`. Table privileges do not cover them, and a read-only transaction is only a default that a role can switch off. The API's role could therefore store data permanently.
+
+`bootstrap.sql` removes these functions from every role except the administrator, in the TwinOps database only. TwinOps uses no large objects.
+
+| When | What to do |
+| --- | --- |
+| New database | Nothing. The container runs `bootstrap.sql` |
+| Existing database | Run `bootstrap.sql` before migration `0002`, which refuses to start without it |
+| Restored database | Run `bootstrap.sql` after the restore. In a test, `pg_dump` carried the function restrictions over but not the limits on who may connect or create temporary tables |
+
+### What readiness checks
+
+`/health/ready` returns 503 if the API's role is not `twinops_runtime`, or if it has any privilege, membership, stored setting or owned object beyond this design. It also fails if a table has lost its forced row-level security or the role cannot read it. It does not compare the text of the policies, and it checks the API's role only.
 
 ## How a request is limited to one organization
 
@@ -54,6 +70,7 @@ Repositories must still filter by organization in every query. Row-level securit
 ## What this does not protect against
 
 - **A fully compromised API process.** It could set another organization's ID itself. The policies protect against faulty queries, not against an attacker running code inside the API.
+- **What a role may always do to itself.** PostgreSQL lets a role change its own password and default settings, and give up its own privileges. This cannot be forbidden. It exposes no data, but it could stop the API. Readiness notices stored settings and lost privileges, and `bootstrap.sql` resets the password.
 - **The migration role.** As owner it can switch the policies off. Keep its password out of the API and run only reviewed migrations.
 - **The administrator.** It bypasses row-level security by design.
 - **People and programs on this laptop.** The local identity is a development setting, not authentication.

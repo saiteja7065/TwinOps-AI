@@ -4,6 +4,7 @@ import sys
 
 import uvicorn
 from pydantic import ValidationError
+from pydantic_settings import SettingsError
 
 from app.config import Settings
 from app.logs import configure_logging
@@ -17,6 +18,9 @@ def main() -> int:
         print("Configuration is invalid. The API did not start.", file=sys.stderr)
         for error in exc.errors(include_input=False, include_context=False, include_url=False):
             print(f"  {'.'.join(map(str, error['loc']))}: {error['msg']}", file=sys.stderr)
+        return 2
+    except SettingsError as exc:  # names the setting and its source, never the value
+        print(f"Configuration is invalid. The API did not start.\n  {exc}", file=sys.stderr)
         return 2
 
     configure_logging(settings.log_level, secrets=(settings.db_password.get_secret_value(),))

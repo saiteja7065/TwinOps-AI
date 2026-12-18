@@ -11,7 +11,8 @@ services:
       TWINOPS_MIGRATOR_DB_PASSWORD: ${TWINOPS_MIGRATOR_DB_PASSWORD:?set by the test fixture}
       TWINOPS_SEED_DB_PASSWORD: ${TWINOPS_SEED_DB_PASSWORD:?set by the test fixture}
       TWINOPS_RUNTIME_DB_PASSWORD: ${TWINOPS_RUNTIME_DB_PASSWORD:?set by the test fixture}
-    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30"]
+    # "log" keeps server events but drops failed statements, whose messages can quote values.
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30", "-c", "log_min_messages=log"]
     ports:
       - "127.0.0.1:55432:5432"
     tmpfs:
