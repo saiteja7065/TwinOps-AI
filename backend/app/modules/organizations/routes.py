@@ -15,5 +15,5 @@ router = APIRouter(prefix=API_PREFIX, tags=["context"])
 def get_context(
     identity: Annotated[Identity, Depends(Requires("context:read"))], session: TenantSession
 ) -> ContextResponse:
-    """Who the server acts for, what that identity may read, and how recent the data is."""
+    """Who the server acts for, what that identity may read, and the fixed time its reports end."""
     return service.get_context(session, identity)

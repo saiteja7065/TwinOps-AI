@@ -25,7 +25,7 @@ Load it with the steps in the [backend guide](../../backend/README.md#load-the-s
 ## Time
 
 - The data covers 60 whole days in India, from 18 October to 16 December 2026.
-- The snapshot is **17 December 2026, 00:00 IST** (16 December, 18:30 UTC). It is the end of the last hour and is not itself included. It is fixed and does not follow the clock.
+- The snapshot is **17 December 2026, 00:00 IST** (16 December, 18:30 UTC). It is the end of the last hour and is not itself included. It is fixed and follows neither the clock nor the readings. [reference.py](../../backend/app/modules/energy/reference.py) defines it once, for the loader and the API.
 - Times are stored in UTC. Each interval includes its start and excludes its end.
 - Sixty days are enough to compare one 30-day window with the one before it.
 

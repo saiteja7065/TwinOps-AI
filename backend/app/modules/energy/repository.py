@@ -1,13 +1,23 @@
-"""Where the stored data came from, and how recent it is."""
+"""Where the stored data came from."""
 
 from collections.abc import Sequence
-from datetime import datetime
+from typing import NamedTuple
 from uuid import UUID
 
-from sqlalchemy import func, select, true
+from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
-from app.models import DataSource, EnergyReading, Meter
+from app.models import DataSource, IngestionBatch
+
+
+class BatchRecord(NamedTuple):
+    """How one load of data identifies itself."""
+
+    generator_version: str | None
+    seed: int | None
+    content_sha256: str
+    status: str
+    source_type: str
 
 
 def source_types(session: Session, organization_id: UUID) -> Sequence[str]:
@@ -15,14 +25,20 @@ def source_types(session: Session, organization_id: UUID) -> Sequence[str]:
     return session.scalars(query.distinct().order_by(DataSource.source_type)).all()
 
 
-def newest_interval_end(session: Session, organization_id: UUID) -> datetime | None:
-    """Looks up the last interval of each meter in the index, instead of reading every row."""
-    last = (
-        select(EnergyReading.interval_end)
-        .where(EnergyReading.organization_id == organization_id, EnergyReading.meter_id == Meter.id)
-        .order_by(EnergyReading.interval_start.desc())
-        .limit(1)
-        .lateral()
+def batch_records(session: Session, organization_id: UUID) -> list[BatchRecord]:
+    source = (
+        DataSource.organization_id == organization_id,
+        DataSource.id == IngestionBatch.data_source_id,
     )
-    query = select(func.max(last.c.interval_end)).select_from(Meter).join(last, true())
-    return session.scalar(query.where(Meter.organization_id == organization_id))
+    query = (
+        select(
+            IngestionBatch.generator_version,
+            IngestionBatch.seed,
+            IngestionBatch.content_sha256,
+            IngestionBatch.status,
+            DataSource.source_type,
+        )
+        .join(DataSource, and_(*source))
+        .where(IngestionBatch.organization_id == organization_id)
+    )
+    return [BatchRecord(*row) for row in session.execute(query)]

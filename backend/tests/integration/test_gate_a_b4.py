@@ -165,6 +165,35 @@ def test_b4_03_readiness_does_not_trust_an_old_connection(online, test_database,
     assert online.get(READY).status_code == 200
 
 
+@pytest.mark.parametrize("connection", ["pooled", "fresh"])
+def test_b5_03_readiness_notices_a_role_that_may_not_log_in(
+    live_settings,
+    online,
+    test_database,
+    repaired,  # noqa: F811
+    connection,
+):
+    """An open connection keeps working after NOLOGIN, so only the role itself can tell."""
+    assert online.get(READY).status_code == 200
+    pool = online.app.state.database.engine.pool
+    assert pool.checkedin() == 1
+    test_database.psql("ALTER ROLE twinops_runtime NOLOGIN")
+    if connection == "pooled":
+        expected = "DATABASE_BASELINE_INVALID"
+    else:
+        online.app.state.database.engine.dispose()
+        expected = "DATABASE_UNAVAILABLE"  # PostgreSQL refuses the login itself
+    refused = online.get(READY)
+    assert (refused.status_code, refused.json()["code"]) == (503, expected)
+    assert not any(word in refused.text.lower() for word in ("twinops_runtime", "login", "role"))
+    assert online.get("/health/live").status_code == 200
+
+    test_database.psql("ALTER ROLE twinops_runtime LOGIN")
+    assert online.get(READY).status_code == 200
+    with local_client(create_app(live_settings)) as newcomer:
+        assert newcomer.get(READY).status_code == 200
+
+
 # B4-04: a stray policy made the revision table look like a tenant table.
 
 

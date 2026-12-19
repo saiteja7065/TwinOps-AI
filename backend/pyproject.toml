@@ -47,10 +47,7 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--strict-markers --strict-config"
-markers = [
-    "integration: needs Docker; starts a disposable PostgreSQL on port 55432",
-    "erases_databases: stops PostgreSQL, whose test data lives in memory; always runs last",
-]
+markers = ["integration: needs Docker; starts disposable PostgreSQL on ports 55432 and 55433"]
 
 [tool.coverage.run]
 source = ["app", "seeding"]

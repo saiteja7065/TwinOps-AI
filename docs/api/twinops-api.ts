@@ -208,7 +208,7 @@ export interface SnapshotMeta {
   schema_version: "1.0"
   /** Every kind of data source recorded for the organization, in alphabetical order */
   source: ("historical_observed" | "replayed" | "synthetic" | "simulated" | "imputed" | "predicted" | "physical_live")[]
-  /** ISO 8601, UTC. End of the newest stored reading, in UTC. Null if there are no readings */
+  /** ISO 8601, UTC. Fixed end of the reporting period, in UTC, set by the organization's reference dataset. Missing, late or bad readings never move it. Null without such a dataset */
   snapshot_at: string | null
 }
 

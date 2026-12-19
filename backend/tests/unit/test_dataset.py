@@ -4,12 +4,14 @@ import hashlib
 import json
 import re
 from collections import Counter
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
 from pydantic import ValidationError
 
 from app.models import Alert, Base, Building, Campus, EnergyReading, IngestionBatch, Meter
+from app.modules.energy.reference import DATASETS, SYNTHETIC_1
 from app.modules.twin.geometry import MANIFEST, SitePlans, load_site_plans
 from seeding import __main__ as command
 from seeding import dataset
@@ -83,6 +85,34 @@ def test_batches_describe_their_rows(built):
         batches = organization.rows[IngestionBatch]
         assert members == {batch["id"]: batch["row_count"] for batch in batches}
         assert len({batch["content_sha256"] for batch in batches}) == 2
+
+
+def test_the_api_recognizes_exactly_the_generated_batches(built):
+    """The API never imports the generator, so this is what keeps the two in agreement."""
+    assert {
+        organization.id: {
+            (row["generator_version"], row["seed"], row["content_sha256"])
+            for row in organization.rows[IngestionBatch]
+        }
+        for organization in built
+    } == {
+        organization_id: {(SYNTHETIC_1.generator_version, seed, sha256) for sha256 in hashes}
+        for organization_id, (seed, hashes) in SYNTHETIC_1.batches.items()
+    }
+    assert len({dataset.generator_version for dataset in DATASETS}) == len(DATASETS)
+
+
+def test_the_snapshot_is_one_instant_in_utc_and_in_india(built):
+    midnight = datetime.fromisoformat("2026-12-17T00:00:00+05:30")
+    assert dataset.SNAPSHOT == SYNTHETIC_1.snapshot_at == midnight
+    assert SYNTHETIC_1.snapshot_at.isoformat() == "2026-12-16T18:30:00+00:00"
+    assert SYNTHETIC_1.snapshot_at.utcoffset() == timedelta(0)
+    for days, start in {1: 15, 7: 9}.items():  # the windows R0.1B.6 will count back from it
+        start_utc = datetime(2026, 12, start, 18, 30, tzinfo=UTC)
+        assert SYNTHETIC_1.snapshot_at - timedelta(days=days) == start_utc
+    for organization in built:
+        ends = [row["interval_end"] for row in organization.rows[EnergyReading]]
+        assert max(ends) == midnight
 
 
 def test_settings_template_names_the_demo_organization(built):

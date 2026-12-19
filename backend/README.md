@@ -118,7 +118,7 @@ From `backend`:
 .venv\Scripts\python.exe -m coverage report -m
 ```
 
-The suite starts its own temporary PostgreSQL on port 55432 and removes it afterwards. It never touches the development database. Add `-m "not integration"` to pytest to skip the tests that need Docker.
+The suite starts its own temporary PostgreSQL on port 55432 and removes it afterwards. The test that stops a server uses a second one on port 55433. It never touches the development database. Add `-m "not integration"` to pytest to skip the tests that need Docker.
 
 ## Settings
 

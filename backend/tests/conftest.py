@@ -3,6 +3,7 @@ import secrets
 import subprocess
 import sys
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from app.main import create_app
 BACKEND = Path(__file__).resolve().parents[1]
 COMPOSE = BACKEND.parent / "infrastructure" / "compose.backend-test.yml"
 TEST_PORT = 55432
+OUTAGE_PORT = 55433
 UNUSED_PORT = 55439
 ROLES = ("bootstrap", "migrator", "seed", "runtime")
 
@@ -64,9 +66,11 @@ def offline(offline_app: FastAPI) -> Iterator[TestClient]:
 
 @dataclass
 class TestDatabase:
-    """Controls the disposable PostgreSQL project. It can never reach the development one."""
+    """Controls one disposable PostgreSQL project. It can never reach the development one."""
 
     __test__ = False
+    project: str = "twinops-backend-test"
+    port: int = TEST_PORT
     passwords: dict[str, str] = field(
         default_factory=lambda: {role: secrets.token_urlsafe(24) for role in ROLES}, repr=False
     )
@@ -83,7 +87,8 @@ class TestDatabase:
             f"TWINOPS_{role.upper()}_DB_PASSWORD": password
             for role, password in self.passwords.items()
         }
-        command = ["docker", "compose", "-f", str(COMPOSE), *args]
+        env["TWINOPS_TEST_DB_PORT"] = str(self.port)
+        command = ["docker", "compose", "-p", self.project, "-f", str(COMPOSE), *args]
         done = subprocess.run(
             command, env=env, check=True, capture_output=True, text=True, timeout=180
         )
@@ -115,7 +120,7 @@ class TestDatabase:
     def seeding(self, *args: str, database: str) -> subprocess.CompletedProcess[str]:
         """Run the loader exactly as a developer does, in its own process."""
         env = os.environ | {
-            "TWINOPS_SEED_DB_PORT": str(TEST_PORT),
+            "TWINOPS_SEED_DB_PORT": str(self.port),
             "TWINOPS_SEED_DB_NAME": database,
             "TWINOPS_SEED_DB_PASSWORD": self.passwords["seed"],
         }
@@ -127,7 +132,7 @@ class TestDatabase:
     def migrate(self, *args: str, database: str = "twinops_test") -> None:
         """Run Alembic exactly as a developer does, in its own process."""
         env = os.environ | {
-            "TWINOPS_MIGRATION_DB_PORT": str(TEST_PORT),
+            "TWINOPS_MIGRATION_DB_PORT": str(self.port),
             "TWINOPS_MIGRATION_DB_NAME": database,
             "TWINOPS_MIGRATION_DB_PASSWORD": self.passwords["migrator"],
         }
@@ -140,24 +145,42 @@ class TestDatabase:
         self.compose("up", "-d", "--wait")
         self.migrate("upgrade", "head")
 
+    @contextmanager
+    def running(self) -> Iterator["TestDatabase"]:
+        """Started and migrated, and removed afterwards whatever happens, even if starting fails."""
+        self.compose("down", "-v")  # leftovers from an interrupted run
+        try:
+            self.start()
+            yield self
+        finally:
+            self.compose("down", "-v")
+
+    def settings(self, make_settings: MakeSettings) -> Settings:
+        return make_settings(
+            db_port=self.port,
+            db_password=self.runtime_password,
+            db_statement_timeout_ms=1000,
+            db_connect_timeout_s=2,
+        )
+
 
 @pytest.fixture(scope="session")
 def test_database() -> Iterator[TestDatabase]:
-    database = TestDatabase()
-    database.compose("down", "-v")  # leftovers from an interrupted run
-    database.start()
-    yield database
-    database.compose("down", "-v")
+    """Shared by the whole run. Never stop it: that erases what other fixtures built in it."""
+    with TestDatabase().running() as database:
+        yield database
+
+
+@pytest.fixture
+def outage_database() -> Iterator[TestDatabase]:
+    """A server for one test, which may stop or destroy it."""
+    with TestDatabase(project="twinops-backend-outage", port=OUTAGE_PORT).running() as database:
+        yield database
 
 
 @pytest.fixture
 def live_settings(make_settings: MakeSettings, test_database: TestDatabase) -> Settings:
-    return make_settings(
-        db_port=TEST_PORT,
-        db_password=test_database.runtime_password,
-        db_statement_timeout_ms=1000,
-        db_connect_timeout_s=2,
-    )
+    return test_database.settings(make_settings)
 
 
 @pytest.fixture
@@ -168,4 +191,12 @@ def online_app(live_settings: Settings) -> FastAPI:
 @pytest.fixture
 def online(online_app: FastAPI) -> Iterator[TestClient]:
     with local_client(online_app) as client:
+        yield client
+
+
+@pytest.fixture
+def outage_client(
+    make_settings: MakeSettings, outage_database: TestDatabase
+) -> Iterator[TestClient]:
+    with local_client(create_app(outage_database.settings(make_settings))) as client:
         yield client

@@ -19,7 +19,8 @@ ROLE_HAS_DRIFTED = text("""
         OR rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication
         OR has_database_privilege(current_database(), 'CREATE, TEMPORARY')
         OR has_schema_privilege('public', 'CREATE')
-        -- An open connection outlives these two, so it would hide that no new one can work.
+        -- An open connection outlives these three, so it would hide that no new one can work.
+        OR NOT rolcanlogin
         OR NOT has_database_privilege(current_database(), 'CONNECT')
         OR NOT has_schema_privilege('public', 'USAGE')
         OR EXISTS (SELECT FROM pg_auth_members WHERE member = r.oid)

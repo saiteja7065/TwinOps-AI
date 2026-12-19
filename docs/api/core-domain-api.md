@@ -69,10 +69,32 @@ GET /api/v1/campuses?limit=1
 | `request_id` | Always | Also in the `X-Request-ID` header and the log. Send your own with 8 to 64 letters, digits, `-` or `_` |
 | `schema_version` | Always | Version of this response format |
 | `source` | Every domain endpoint | Kinds of data source recorded **for the whole organization**. Campuses, buildings and meters do not store a source of their own. Empty if none is recorded |
-| `snapshot_at` | `/context` only | End of the newest stored reading, in UTC. Null without readings. Assets have no measurement time, so the other endpoints leave it out |
+| `snapshot_at` | `/context` only | Fixed end of the reporting period, in UTC. [It never follows the readings](#the-reporting-snapshot). Null if the organization has no reference dataset |
 | `pagination` | Lists | `total` counts all pages. Both numbers and the rows come from one database snapshot |
 
 IDs are UUIDs without a meaning to rely on. A value that is unknown is `null`, never zero. `limit` is 1 to 100 (25 if left out) and `offset` is 0 to 10,000.
+
+### The reporting snapshot
+
+Reports count back from `snapshot_at`, for example over its last 24 hours. For both sample organizations it is 16 December 2026, 18:30 UTC, which is midnight on 17 December in India. The interval that ends then is the last one included.
+
+| Time | Comes from | Changes when |
+| --- | --- | --- |
+| Reporting snapshot | The definition of the dataset version | A new dataset version is added to the code |
+| End of the newest reading | `energy_readings.interval_end` | Readings arrive or disappear |
+| Ingestion time | `energy_readings.ingested_at` | A row is written |
+
+Only the first is in the API today. If it followed the readings, a missing last hour would move every report back one hour and nobody would see the gap. With a fixed time, the hour stays inside the report and counts as missing.
+
+The server recognizes a dataset by its registration in `ingestion_batches`: organization, version, seed, content hashes, completed status and synthetic source.
+
+| Registration | `/context` |
+| --- | --- |
+| Matches a known dataset exactly | The snapshot of that dataset |
+| No known dataset, for example only other data | `snapshot_at` is null |
+| Claims a known version but differs, or a sample organization has lost its registration | 503, `DATASET_REFERENCE_INVALID`. Any time would be a guess |
+
+The definition is in [reference.py](../../backend/app/modules/energy/reference.py). Later endpoints call `reporting_snapshot()` and must not define a time of their own.
 
 ## Errors
 
@@ -101,6 +123,7 @@ Every error is `application/problem+json`. Programs should check `code`.
 | 429 | `TOO_MANY_REQUESTS` | 16 requests are already running |
 | 500 | `INTERNAL_ERROR` | A defect. The log has the details |
 | 503 | `DATABASE_UNAVAILABLE`, `DATABASE_BASELINE_INVALID` | The database is down, too slow or not set up as designed. There is no fallback data |
+| 503 | `DATASET_REFERENCE_INVALID` | `/context` only. The sample dataset is [not registered as expected](#the-reporting-snapshot) |
 
 **Another organization's ID gives exactly the same 404 as an ID that does not exist.** Otherwise the API would confirm that it exists.
 

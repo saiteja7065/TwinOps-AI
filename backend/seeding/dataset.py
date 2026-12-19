@@ -27,16 +27,18 @@ from app.models import (
     Organization,
     Tariff,
 )
+from app.modules.energy.reference import SYNTHETIC_1
 from app.modules.twin.geometry import load_site_plans
 
-# Change the version whenever any generated value changes, and then update the hash.
-GENERATOR_VERSION = "synthetic-1"
+# The API knows this dataset by its version, seeds and hashes, and takes its snapshot from there.
+# If any generated value changes, add a new version there, use it here and update this hash.
+GENERATOR_VERSION = SYNTHETIC_1.generator_version
 DATASET_SHA256 = "ba9d8513570342a00f27e8b9f86ff693a342811d5a7af7d9e6b06d5f90c204f3"
 
 NAMESPACE = uuid.UUID("6f1d0c1e-5b0a-4f57-9a55-2f7c3c1f8d10")
 TIMEZONE = "Asia/Kolkata"
 HOUR = timedelta(hours=1)
-SNAPSHOT = datetime(2026, 12, 16, 18, 30, tzinfo=UTC)  # midnight in India, not included
+SNAPSHOT = SYNTHETIC_1.snapshot_at  # midnight in India, not included
 DEMO_DAYS = 60
 MICRO = Decimal("0.000001")
 

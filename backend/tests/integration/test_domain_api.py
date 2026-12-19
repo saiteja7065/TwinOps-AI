@@ -6,7 +6,7 @@ import uuid
 import pytest
 from fastapi.routing import APIRoute
 from pydantic import TypeAdapter
-from sqlalchemy import event, insert, text
+from sqlalchemy import event, insert, select, text
 
 from app.config import Capability
 from app.main import create_app
@@ -14,6 +14,7 @@ from app.models import Base, Building, Campus, Meter, Organization
 from app.modules.twin import service as twin_service
 from app.modules.twin.geometry import SitePlans, load_site_plans
 from app.openapi import EXAMPLES
+from app.pagination import Page, fetch_page
 from seeding import dataset
 from tests.conftest import local_client
 from tests.integration.conftest import writing
@@ -385,10 +386,11 @@ def test_pages_are_stable_and_complete(client_for, connect_as, seeded):
         seen += body["data"]
     assert [building["code"] for building in seen] == sorted(["a", "b", "c", "d", *codes])
     assert len({building["id"] for building in seen}) == 124
-    assert {k: seen[-1][k] for k in ("area_m2", "floor_count", "status")} in (
-        {"area_m2": 1234.56, "floor_count": 3, "status": "archived"},
-        {"area_m2": None, "floor_count": None, "status": "active"},
-    )
+    stored = {building["code"]: building for building in seen}
+    details = ("name", "area_m2", "floor_count", "status")
+    for code in codes:
+        assert [stored[code][k] for k in details] == ["Same name", 1234.56, 3, "archived"]
+    assert [stored["d"][k] for k in details] == ["Administration", None, None, "active"]
     assert len(get(client, path, params={"limit": 100})["data"]) == 100
     beyond = get(client, path, params={"offset": 10_000})
     assert beyond["data"] == [] and beyond["meta"]["pagination"]["total"] == 124
@@ -398,6 +400,113 @@ def test_pages_are_stable_and_complete(client_for, connect_as, seeded):
     assert (twin["building_count"], twin["buildings_without_geometry_count"]) == (124, 120)
     by_code = {building["code"]: building["id"] for building in seen}
     assert twin["buildings_without_geometry"] == [by_code[code] for code in codes[:100]]
+
+
+@pytest.mark.parametrize("kind", ["campuses", "buildings", "meters"])
+def test_every_page_holds_exactly_its_own_rows(client_for, connect_as, seeded, kind):
+    """Rows of other parents and of the other organization use the same codes and never count."""
+    numbers = [f"p{n:03}" for n in range(60)]
+    north, second = DEMO.rows[Campus][1]["id"], DEMO.rows[Building][1]["id"]
+    model, path, own, elsewhere, foreign, original, key = {
+        "campuses": (Campus, "campuses", {}, None, {}, ["main", "north"], "code"),
+        "buildings": (
+            Building,
+            f"campuses/{MAIN}/buildings",
+            {"campus_id": MAIN},
+            {"campus_id": north},
+            {"campus_id": FOREIGN_CAMPUS},
+            ["a", "b", "c", "d"],
+            "code",
+        ),
+        "meters": (
+            Meter,
+            f"buildings/{FIRST_BUILDING}/meters",
+            {"building_id": FIRST_BUILDING},
+            {"building_id": second},
+            {"building_id": FOREIGN_BUILDING},
+            [m["external_key"] for m in DEMO.rows[Meter] if m["building_id"] == FIRST_BUILDING],
+            "external_key",
+        ),
+    }[kind]
+    extra = {
+        "campuses": {"timezone": "UTC"},
+        "buildings": {"building_type": "library"},
+        "meters": {
+            "resource": "electricity",
+            "measurement_kind": "interval_energy",
+            "unit": "kWh",
+            "interval_seconds": 3600,
+            "aggregation_role": "submeter",
+        },
+    }[kind]
+
+    def add(organization, names, parent):
+        rows = [
+            {"organization_id": organization.id, "name": "Same", key: name} | parent | extra
+            for name in names
+        ]
+        with writing(connect_as("seed", db_name=seeded), organization.id) as session:
+            session.execute(insert(model), rows)
+
+    add(DEMO, numbers[::-1], own)
+    if elsewhere:
+        # A meter key is unique in its organization, so these need other names.
+        add(DEMO, [f"{n}x" if kind == "meters" else n for n in numbers[:7]], elsewhere)
+    add(ISOLATION, numbers[:9], foreign)
+
+    expected = sorted(original + numbers)
+    total = len(original) + 60
+    assert expected[-1] == "p059" and len(expected) == total == 62 + 2 * (kind == "buildings")
+    client = client_for(DEMO.id, database=seeded)
+    for limit in (1, 7, 31, total // 2, 100):
+        seen = []
+        for offset in range(0, total + limit, limit):
+            body = get(client, path, params={"limit": limit, "offset": offset})
+            names = [row[key] for row in body["data"]]
+            assert names == expected[offset : offset + limit]
+            assert body["meta"]["pagination"] == {
+                "limit": limit,
+                "offset": offset,
+                "returned": len(names),
+                "total": total,
+            }
+            seen += [row["id"] for row in body["data"]]
+        assert len(seen) == len(set(seen)) == total  # nothing twice, nothing left out
+
+    for offset, names in {total - 1: ["p059"], total: [], total + 1: [], 10_000: []}.items():
+        body = get(client, path, params={"limit": 100, "offset": offset})
+        assert [row[key] for row in body["data"]] == names
+        assert body["meta"]["pagination"]["total"] == total
+
+    if kind == "campuses":
+        theirs = get(client_for(ISOLATION.id, database=seeded), "campuses")
+        assert [row["code"] for row in theirs["data"]] == ["isolation", *numbers[:9]]
+        assert theirs["meta"]["pagination"]["total"] == 10
+
+
+def test_equal_sort_keys_are_ordered_by_id(connect_as, seeded):
+    """Codes are unique, so only a direct call can show what happens when the first key ties."""
+    ids = [uuid.UUID(int=(n * 0x9E3779B97F4A7C15F39CC0605CEDC834) % 2**128) for n in range(1, 61)]
+    assert len(set(ids)) == 60 and ids != sorted(ids)
+    rows = [
+        {"id": i, "organization_id": DEMO.id, "campus_id": MAIN, "name": "Same", "code": str(i)}
+        | {"building_type": "library"}
+        for i in ids
+    ]
+    with writing(connect_as("seed", db_name=seeded), DEMO.id) as session:
+        session.execute(insert(Building), rows)
+    query = select(Building).where(Building.organization_id == DEMO.id, Building.name == "Same")
+    seen = []
+    with connect_as("runtime", db_name=seeded).tenant_transaction(DEMO.id) as session:
+        # An index would return the rows by ID anyway, and hide a missing second key.
+        session.execute(text("SET LOCAL enable_indexscan = off"))
+        session.execute(text("SET LOCAL enable_bitmapscan = off"))
+        for offset in range(0, 60, 7):
+            page = Page(limit=7, offset=offset)
+            found, pagination = fetch_page(session, query, (Building.name, Building.id), page)
+            assert pagination.total == 60
+            seen += [building.id for building in found]
+    assert seen == sorted(ids)
 
 
 def test_empty_collections_are_not_errors(client_for, connect_as, empty):

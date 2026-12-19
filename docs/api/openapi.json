@@ -176,7 +176,7 @@
           "context"
         ],
         "summary": "Get Context",
-        "description": "Who the server acts for, what that identity may read, and how recent the data is.",
+        "description": "Who the server acts for, what that identity may read, and the fixed time its reports end.",
         "operationId": "get_context",
         "responses": {
           "200": {
@@ -2707,7 +2707,7 @@
               }
             ],
             "title": "Snapshot At",
-            "description": "End of the newest stored reading, in UTC. Null if there are no readings"
+            "description": "Fixed end of the reporting period, in UTC, set by the organization's reference dataset. Missing, late or bad readings never move it. Null without such a dataset"
           }
         },
         "type": "object",

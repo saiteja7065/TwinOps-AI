@@ -156,16 +156,16 @@ def test_frozen_database_is_bounded_and_recovers(online, test_database):
     assert online.get("/health/ready").status_code == 200
 
 
-@pytest.mark.erases_databases
-def test_outage_and_recovery(online, test_database):
-    assert online.get("/health/ready").status_code == 200
-    test_database.compose("stop")
+def test_outage_and_recovery(outage_client, outage_database):
+    """Stopping a test server erases it, so this test has one of its own."""
+    assert outage_client.get("/health/ready").status_code == 200
+    outage_database.compose("stop")
     try:
-        down = online.get("/health/ready")
-        alive = online.get("/health/live")
+        down = outage_client.get("/health/ready")
+        alive = outage_client.get("/health/live")
     finally:
-        test_database.start()
+        outage_database.start()
     assert down.status_code == 503
     assert down.json()["code"] == "DATABASE_UNAVAILABLE"
     assert alive.status_code == 200
-    assert online.get("/health/ready").status_code == 200
+    assert outage_client.get("/health/ready").status_code == 200

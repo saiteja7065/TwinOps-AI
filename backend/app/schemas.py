@@ -51,7 +51,10 @@ class DomainEnvelope(ResponseModel, Generic[T]):
 
 class SnapshotMeta(DomainMeta):
     snapshot_at: datetime | None = Field(
-        description="End of the newest stored reading, in UTC. Null if there are no readings"
+        description=(
+            "Fixed end of the reporting period, in UTC, set by the organization's reference"
+            " dataset. Missing, late or bad readings never move it. Null without such a dataset"
+        )
     )
 
 

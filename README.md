@@ -8,7 +8,7 @@ TwinOps AI is a planned local-first digital twin for energy management in educat
 
 The browser uses fixed synthetic readings and illustrative geometry. There are no live meters or connected models. Connected 3D is planned for R0.4. See the [acceptance record and deferred work](docs/development-log/R0.1D-acceptance.md).
 
-**R0.1B.5 · Backend with its first domain API, on its feature branch.** A local FastAPI service reports its health and connects to PostgreSQL 17, which keeps each organization's data separate. One command loads 60 days of synthetic readings that match the frontend's demo. Seven read-only endpoints serve campuses, buildings, meters and site plans. The frontend does not use them yet. See the [backend guide](backend/README.md), [API](docs/api/core-domain-api.md), [dataset](docs/datasets/synthetic-dataset.md), [database schema](docs/architecture/database-schema.md), [database security](docs/architecture/database-security.md) and [results](docs/development-log/R0.1B.5.md).
+**R0.1B.5 · Backend with its first domain API, on its feature branch.** A local FastAPI service reports its health and connects to PostgreSQL 17, which keeps each organization's data separate. One command loads 60 days of synthetic readings that match the frontend's demo. Seven read-only endpoints serve campuses, buildings, meters and site plans. The frontend does not use them yet. See the [backend guide](backend/README.md), [API](docs/api/core-domain-api.md), [dataset](docs/datasets/synthetic-dataset.md), [database schema](docs/architecture/database-schema.md), [database security](docs/architecture/database-security.md) [results](docs/development-log/R0.1B.5.md) and the [latest corrections](docs/development-log/R0.1B.5-F1.md).
 
 ### Run the frontend locally
 

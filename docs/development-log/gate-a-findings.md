@@ -1,8 +1,22 @@
 # Gate A findings and what happened to them
 
-Codex reviewed the database three times: `7e53046`, `10a2021` and `6685466`. The owner accepted the conditional closure of Gate A on 19 December 2026. **Closed here means corrected and tested by Claude Code. Codex has not yet re-reviewed the R0.1B.5 corrections.**
+**Gate A passed independently.** Codex reviewed `7e53046`, `10a2021`, `6685466` and finally `c091b3d`, where it confirmed the corrections to B4-01 to B4-06 with its own tests. The owner accepted that result and closed Gate A for the reviewed scope on 19 December 2026.
 
-Severity: P0 and P1 block acceptance, P2 needs a recorded decision, P3 is optional. No P0 or P1 was confirmed in the last review.
+**R0.1B.5 is not accepted yet.** The same review found one P1 in the API. Its correction, [R0.1B.5-F1](R0.1B.5-F1.md), waits for an independent check.
+
+Severity: P0 and P1 block acceptance, P2 needs a recorded decision, P3 is optional.
+
+## Review of R0.1B.5
+
+"Corrected" means corrected and tested by Claude Code, and not yet checked by Codex.
+
+| ID | Severity | Finding | Disposition | Follow-up |
+| --- | --- | --- | --- | --- |
+| B5-01 | P1 | The reporting snapshot moved when the last readings were missing or a later one arrived | **Corrected in R0.1B.5-F1.** It comes from the registered dataset, never from a reading | Independent check, before R0.1B.6 |
+| B5-02 | P2 | The outage test erased databases that other tests still used | **Corrected in R0.1B.5-F1.** That test has a server of its own, and order no longer matters | Independent check |
+| B5-03 | P2 | Readiness stayed positive on an open connection after the API's role lost the right to log in | **Corrected in R0.1B.5-F1** | Independent check |
+| B5-04 | P3 | One pagination assertion could never see the rows it was about | **Corrected in R0.1B.5-F1**, with stronger tests for all three lists | Independent check |
+| B5-05 | P2 | A correctly restored database is refused | **Deferred to R0.1B.7 by the owner.** See the [backlog](backlog.md#b5-05--a-restored-database-is-refused) | Blocks acceptance of backup and recovery |
 
 ## Review of R0.1B.4
 
@@ -30,6 +44,7 @@ Severity: P0 and P1 block acceptance, P2 needs a recorded decision, P3 is option
 
 ## What these checks still cannot see
 
+- Readiness checks whether the API's role may log in. It does not notice an expired or changed password until a new connection is needed.
 - A removed `CHECK` or foreign key is not detected before loading. `alembic check` finds some of these.
 - The check before loading describes one moment. Do not change the database while a load is running.
 - Roles belong to the whole PostgreSQL server. `bootstrap.sql` still changes the three roles themselves, and closes the `postgres` and `template1` databases to everyone except the administrator. Keep TwinOps on its own server.

@@ -1,4 +1,5 @@
-# Disposable database for pytest. Separate project, port and credentials; data lives in memory.
+# Disposable database for pytest. Separate project, port and credentials; data lives in memory, so
+# stopping a server erases it. The outage test starts a second project on its own port.
 name: twinops-backend-test
 
 services:
@@ -14,7 +15,7 @@ services:
     # "log" keeps server events but drops failed statements, whose messages can quote values.
     command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30", "-c", "log_min_messages=log"]
     ports:
-      - "127.0.0.1:55432:5432"
+      - "127.0.0.1:${TWINOPS_TEST_DB_PORT:-55432}:5432"
     tmpfs:
       - /var/lib/postgresql/data
     volumes:
