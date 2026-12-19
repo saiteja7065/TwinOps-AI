@@ -129,7 +129,7 @@ def test_wrong_password_is_a_short_safe_message(test_database, empty, monkeypatc
         monkeypatch.setenv(f"TWINOPS_SEED_DB_{key}", str(value))
     assert command.main([]) == 1
     error = capsys.readouterr().err
-    assert error == "Nothing was changed. PostgreSQL stopped the load: OperationalError\n"
+    assert error == "No row was added or changed. PostgreSQL stopped the load: OperationalError\n"
 
 
 def test_starting_the_api_loads_nothing(test_database, empty, live_settings):
@@ -198,7 +198,7 @@ def test_a_name_taken_by_another_organization_is_refused(test_database, empty):
     done = test_database.seeding(database=empty)
     assert (done.returncode, done.stderr) == (
         1,
-        "Nothing was changed. PostgreSQL stopped the load: UniqueViolation\n",
+        "No row was added or changed. PostgreSQL stopped the load: UniqueViolation\n",
     )
     assert counts(test_database, empty) == NOTHING | {"organizations": 1}
 
@@ -305,7 +305,10 @@ UNSAFE = [
         "a protected function",
     ),
     ("GRANT EXECUTE ON FUNCTION lo_create(oid) TO twinops_seed", "a protected function"),
-    ("ALTER TABLE energy_readings DISABLE TRIGGER check_interval", "a trigger is switched off"),
+    (
+        "ALTER TABLE energy_readings DISABLE TRIGGER check_interval",
+        "a trigger is missing, switched off",
+    ),
     ("ALTER FUNCTION check_batch_origin() SECURITY DEFINER", "owner's privileges"),
     ("ALTER DATABASE {name} SET work_mem = '8MB'", "a default setting"),
     ("ALTER ROLE twinops_runtime IN DATABASE {name} SET work_mem = '8MB'", "a default setting"),

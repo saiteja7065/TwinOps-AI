@@ -23,6 +23,11 @@ START = datetime(2026, 12, 14, 18, 30, tzinfo=UTC)  # midnight in India
 ConnectAs = Callable[..., Database]
 
 
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Run a test that erases the server last, or later tests lose the shared databases."""
+    items.sort(key=lambda item: item.get_closest_marker("erases_databases") is not None)
+
+
 @pytest.fixture
 def connect_as(live_settings: Settings, test_database: TestDatabase) -> Iterator[ConnectAs]:
     """Open the test database as any role. The API's own settings refuse every role but one."""

@@ -20,4 +20,4 @@ Gate A re-reviewed the database at `10a2021` and returned CONDITIONAL PASS. It l
 
 - PostgreSQL refuses a seventh decimal place instead of rounding it. The [schema guide](../architecture/database-schema.md#precision-and-time) explains why a declared scale hid bad values.
 - The three findings needed no migration. They are corrected in `bootstrap.sql`, the readiness check and the database session. The [security guide](../architecture/database-security.md) describes the result, and the [stage record](../development-log/R0.1B.4.md) holds the evidence.
-- Running `bootstrap.sql` now ends every open session of the three limited roles.
+- Running `bootstrap.sql` now ends every open session of the three limited roles. Since R0.1B.5 this is limited to its own database.

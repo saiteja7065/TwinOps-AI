@@ -50,12 +50,12 @@ def main(arguments: list[str] | None = None) -> int:
         fields = ", ".join(sorted({".".join(map(str, e["loc"])) for e in error.errors()}))
         print(f"Invalid settings in backend/.env.seed: {fields}", file=sys.stderr)
     except SeedRefused as error:
-        print(f"Nothing was changed. {error}", file=sys.stderr)
+        print(f"No row was added or changed. {error}", file=sys.stderr)
     except ApiError as error:  # the connection arrived with an organization already set
-        print(f"Nothing was changed. {error.detail}", file=sys.stderr)
+        print(f"No row was added or changed. {error.detail}", file=sys.stderr)
     except SQLAlchemyError as error:  # its text can hold stored values, so only name it
         cause = type(getattr(error, "orig", None) or error).__name__
-        print(f"Nothing was changed. PostgreSQL stopped the load: {cause}", file=sys.stderr)
+        print(f"No row was added or changed. PostgreSQL stopped the load: {cause}", file=sys.stderr)
     else:
         return 0
     return 1

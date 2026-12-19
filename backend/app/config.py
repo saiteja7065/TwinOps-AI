@@ -2,17 +2,21 @@
 
 import re
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, get_args
 from uuid import UUID
 
 from pydantic import Field, SecretStr, StringConstraints, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+API_PREFIX = "/api/v1"
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 LOCAL_ORIGIN = re.compile(r"http://(127\.0\.0\.1|localhost):(\d{1,5})")
 
-
 Principal = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+# One for each kind of data the API can return. R0.1B.6 adds energy and alerts.
+Capability = Literal[
+    "context:read", "campuses:read", "buildings:read", "meters:read", "digital_twin:read"
+]
 
 
 class ConnectionSettings(BaseSettings):
@@ -48,12 +52,15 @@ class Settings(ConnectionSettings):
     # The one identity this server acts for. Unset means no tenant data can be read.
     local_principal: Principal | None = None
     local_organization_id: UUID | None = None
+    local_capabilities: frozenset[Capability] = frozenset(get_args(Capability))
 
     # Literal types make any non-loopback address a startup error.
     api_host: Literal["127.0.0.1"] = "127.0.0.1"
     api_port: int = Field(default=8000, ge=1024, le=65535)
     cors_origins: tuple[str, ...] = ("http://127.0.0.1:5173",)
     max_concurrent_requests: int = Field(default=16, ge=1, le=16)
+    # Serves /docs and /openapi.json. The /docs page loads its scripts from cdn.jsdelivr.net.
+    api_docs: bool = False
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     db_user: Literal["twinops_runtime"]  # the only role whose privileges readiness accepts

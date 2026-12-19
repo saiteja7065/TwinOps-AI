@@ -46,6 +46,7 @@ def test_missing_settings_fail():
         {"cors_origins": ["http://127.0.0.1:5173.evil.example"]},
         {"cors_origins": ["http://127.0.0.1:99999"]},
         {"cors_origins": ["http://127.0.0.1:0"]},
+        {"local_capabilities": ["campuses:write"]},
         {"unknown_setting": "typo"},
     ],
     ids=lambda override: "-".join(f"{key}={value}" for key, value in override.items()),
@@ -79,3 +80,11 @@ def test_startup_reports_an_unreadable_setting_without_its_value(monkeypatch, ca
     output = capsys.readouterr().err
     assert "cors_origins" in output
     assert PASSWORD not in output and "Traceback" not in output
+
+
+def test_capabilities_can_be_reduced_but_not_invented(make_settings, monkeypatch):
+    assert len(make_settings().local_capabilities) == 5
+    monkeypatch.setenv("TWINOPS_LOCAL_CAPABILITIES", '["campuses:read"]')
+    assert make_settings().local_capabilities == {"campuses:read"}
+    monkeypatch.setenv("TWINOPS_LOCAL_CAPABILITIES", "[]")
+    assert make_settings().local_capabilities == frozenset()

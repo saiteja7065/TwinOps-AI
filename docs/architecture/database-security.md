@@ -1,6 +1,6 @@
 # Database security
 
-How TwinOps AI keeps organizations apart in PostgreSQL, introduced in R0.1B.3 and corrected after both Gate A reviews ([first](../development-log/R0.1B.3-F1.md), [second](../development-log/R0.1B.4.md)). It implements section 09 of the [backend architecture](TWINOPS_BACKEND_ARCHITECTURE_v1.0.md). The [schema guide](database-schema.md) covers the tables.
+How TwinOps AI keeps organizations apart in PostgreSQL, introduced in R0.1B.3 and corrected after each Gate A review. The [finding record](../development-log/gate-a-findings.md) lists every correction. It implements section 09 of the [backend architecture](TWINOPS_BACKEND_ARCHITECTURE_v1.0.md). The [schema guide](database-schema.md) covers the tables.
 
 ## Why composite foreign keys and row-level security are both needed
 
@@ -30,9 +30,11 @@ The tests cover the last row by repeating each cross-tenant reference as the adm
 
 The last three are not superusers, cannot bypass row-level security and belong to no other role. Each has its own random password.
 
-[bootstrap.sql](../../infrastructure/postgres/bootstrap.sql) creates them. Running it again takes away extra role attributes, memberships, stored settings and privileges, and leaves data alone. The seed role keeps `INSERT` only on tables with a tenant policy, so it cannot write the schema revision.
+[bootstrap.sql](../../infrastructure/postgres/bootstrap.sql) creates them. Running it again takes away extra role attributes, memberships, stored settings and privileges, and leaves data alone. The seed role keeps `INSERT` only on tables with the tenant policy, and never on the table that records the schema revision.
 
-**The script ends by closing every session of the three limited roles.** A session keeps the settings it started with. Without this, a connection opened while a wrong default was stored would go on using it after the repair. **It never adds a missing table privilege.** Restore one with an explicit `GRANT`. The migration grants table privileges one by one, so a new table stays closed until its migration opens it.
+**The script closes every session of the three limited roles in its own database.** Sessions in other databases continue. A session keeps the settings it started with. Without this, a connection opened while a wrong default was stored would go on using it after the repair. **It never adds a missing table privilege.** Restore one with an explicit `GRANT`. The migration grants table privileges one by one, so a new table stays closed until its migration opens it.
+
+**Some things need a person, so the script ends with an error after doing its repairs.** This happens if `alembic_version` has a policy, which no migration adds, or if settings are stored for every role on the server. Other programs may depend on such settings, so the script names them and removes only its own, `app.organization_id`.
 
 ### Privileges outside the tables
 
@@ -48,7 +50,9 @@ PostgreSQL also has *large objects*, files stored inside a database. Every role 
 
 ### What readiness checks
 
-`/health/ready` returns 503 if the API's role is not `twinops_runtime`, or if it has any privilege, membership, stored setting or owned object beyond this design. It also fails if a table has lost its forced row-level security or the role cannot read it. Privileges on sequences and on the functions that `bootstrap.sql` protects count too, and so do settings stored for every role or for the whole database.
+`/health/ready` returns 503 if the API's role is not `twinops_runtime`, or if it has any privilege, membership, stored setting or owned object beyond this design. It also fails if a table has lost its forced row-level security, if the role cannot read it, or if the role may no longer connect. An open connection would otherwise hide that last one. Privileges on sequences and on the functions that `bootstrap.sql` protects count too, and so do settings stored for every role or for the whole database.
+
+Seven triggers enforce rules that no constraint can express. Readiness compares when each one fires, whether it is on and what its function does with a recorded hash. A trigger that still exists but does nothing is noticed too.
 
 Readiness does not compare the text of the policies, and it checks the API's role only. The check before loading covers both.
 
@@ -59,19 +63,22 @@ Readiness does not compare the text of the policies, and it checks the API's rol
 | Group | Checks |
 | --- | --- |
 | Login | It is the seed role and arrives without an organization |
-| Roles | All three limited roles have no elevated attribute, membership, stored setting or protected function |
+| Roles | All three limited roles can connect, and have no elevated attribute, membership, stored setting or protected function |
 | Tables | Exactly the ten expected tables, with the right owner and forced row-level security |
 | Policies | One per table, with exactly the designed text |
 | Grants | Exactly the designed list, including the revision table and sequences |
-| Other | Schema revision, PostgreSQL version, no disabled trigger, no function that runs with its owner's privileges |
+| Other | Schema revision, PostgreSQL version, all seven triggers exactly as designed, no function that runs with its owner's privileges |
 | Behaviour | Two temporary organizations cannot see each other or add rows to each other. They are rolled back |
+
+While loading, every read names its organization. A second query asks for every other organization's rows and must get none, so a leak is still noticed.
 
 ## How a request is limited to one organization
 
 1. The server reads its identity from its own validated settings. No header, query value or cookie can set or change it.
 2. `TenantSession` opens a transaction and runs `set_config('app.organization_id', <id>, true)` with the ID as a bound parameter. The same statement reads the value the connection arrived with. If there was one, the connection is discarded and the request gets a 503.
-3. Each table's policy compares its rows with that value.
-4. The transaction ends before the response is sent. PostgreSQL then forgets the value.
+3. If that organization does not exist, the request gets a 401.
+4. Each table's policy compares its rows with the value. Each query also names the organization itself.
+5. The transaction ends before the response is sent. PostgreSQL then forgets the value.
 
 The final `true` makes the value local to the transaction. This matters because connections are reused. A value that lasted for the whole session would pass to the next request.
 
@@ -81,9 +88,9 @@ The final `true` makes the value local to the transaction. This matters because 
 | Missing or empty | No rows |
 | Not a valid UUID | The query fails |
 
-Without a configured identity, the request gets a 401 and the database is not queried. Row-level security is **forced**, so it also applies to the role that owns the tables.
+Before any of this, the route checks that an identity is configured (401) and that it has the needed capability (403). In both cases the database is not contacted. Row-level security is **forced**, so it also applies to the role that owns the tables.
 
-Repositories must still filter by organization in every query. Row-level security is the second barrier.
+Row-level security is the second barrier, not the only one. Tests read the SQL of all seven endpoints to confirm that every query names the organization, and repeat the requests with row-level security switched off. The [API guide](../api/core-domain-api.md#how-a-request-is-answered) shows the whole path of a request.
 
 ## What this does not protect against
 

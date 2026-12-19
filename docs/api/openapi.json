@@ -1,0 +1,2871 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TwinOps AI",
+    "description": "Read-only API of the TwinOps AI prototype. It serves synthetic data on this computer only. The server's own settings decide the identity and organization, so there is nothing to send. This is not authentication.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "This computer only"
+    }
+  ],
+  "paths": {
+    "/health/live": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Live",
+        "description": "Runs on the event loop and touches nothing else, so a database outage cannot fail it.",
+        "operationId": "live",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Liveness_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/health/live"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/health/live"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Ready",
+        "description": "A plain function, so FastAPI runs the blocking database call in a worker thread.",
+        "operationId": "ready",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Readiness_"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/health/ready"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/health/ready"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/health/ready"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/health/ready"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/context": {
+      "get": {
+        "tags": [
+          "context"
+        ],
+        "summary": "Get Context",
+        "description": "Who the server acts for, what that identity may read, and how recent the data is.",
+        "operationId": "get_context",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContextResponse"
+                },
+                "example": {
+                  "data": {
+                    "identity": {
+                      "principal": "local-developer",
+                      "kind": "local_development"
+                    },
+                    "organization": {
+                      "id": "16e5528b-7468-5d22-a75c-7973924f38b9",
+                      "name": "TwinOps Demo (synthetic)",
+                      "slug": "twinops-demo",
+                      "status": "active"
+                    },
+                    "capabilities": [
+                      "buildings:read",
+                      "campuses:read",
+                      "context:read",
+                      "digital_twin:read",
+                      "meters:read"
+                    ]
+                  },
+                  "meta": {
+                    "request_id": "example-request-id",
+                    "schema_version": "1.0",
+                    "source": [
+                      "synthetic"
+                    ],
+                    "snapshot_at": "2026-12-16T18:30:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/context"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "No identity is configured",
+                  "code": "IDENTITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/context"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "This identity may not read this resource",
+                  "code": "CAPABILITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/context"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "The request is not valid",
+                  "code": "VALIDATION_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/context",
+                  "errors": [
+                    {
+                      "field": "query",
+                      "code": "extra_forbidden"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/context"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/context"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/context"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campuses": {
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "List Campuses",
+        "description": "The organization's campuses, by code.",
+        "operationId": "list_campuses",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            },
+            "example": 2
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            },
+            "example": 0
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampusListResponse"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+                      "code": "main",
+                      "name": "Main Campus",
+                      "timezone": "Asia/Kolkata",
+                      "status": "active"
+                    },
+                    {
+                      "id": "0794c30c-5b5b-5d23-955d-b25d4167400f",
+                      "code": "north",
+                      "name": "North Campus",
+                      "timezone": "Asia/Kolkata",
+                      "status": "active"
+                    }
+                  ],
+                  "meta": {
+                    "request_id": "example-request-id",
+                    "schema_version": "1.0",
+                    "source": [
+                      "synthetic"
+                    ],
+                    "pagination": {
+                      "limit": 2,
+                      "offset": 0,
+                      "returned": 2,
+                      "total": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "No identity is configured",
+                  "code": "IDENTITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "This identity may not read this resource",
+                  "code": "CAPABILITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "The request is not valid",
+                  "code": "VALIDATION_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses",
+                  "errors": [
+                    {
+                      "field": "query",
+                      "code": "extra_forbidden"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campuses/{campus_id}": {
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "Get Campus",
+        "description": "One campus and its timezone.",
+        "operationId": "get_campus",
+        "parameters": [
+          {
+            "name": "campus_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campus Id"
+            },
+            "example": "f61370cf-74ab-5f49-bf49-1c4110a62f98"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampusResponse"
+                },
+                "example": {
+                  "data": {
+                    "id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+                    "code": "main",
+                    "name": "Main Campus",
+                    "timezone": "Asia/Kolkata",
+                    "status": "active"
+                  },
+                  "meta": {
+                    "request_id": "example-request-id",
+                    "schema_version": "1.0",
+                    "source": [
+                      "synthetic"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "No identity is configured",
+                  "code": "IDENTITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "This identity may not read this resource",
+                  "code": "CAPABILITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Resource not found",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "The request is not valid",
+                  "code": "VALIDATION_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}",
+                  "errors": [
+                    {
+                      "field": "query",
+                      "code": "extra_forbidden"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campuses/{campus_id}/buildings": {
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "List Buildings",
+        "description": "The buildings on one campus, by code.",
+        "operationId": "list_buildings",
+        "parameters": [
+          {
+            "name": "campus_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campus Id"
+            },
+            "example": "f61370cf-74ab-5f49-bf49-1c4110a62f98"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            },
+            "example": 2
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            },
+            "example": 0
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingListResponse"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+                      "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+                      "code": "a",
+                      "name": "Engineering Block",
+                      "building_type": "engineering",
+                      "area_m2": null,
+                      "floor_count": null,
+                      "status": "active"
+                    },
+                    {
+                      "id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+                      "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+                      "code": "b",
+                      "name": "Central Library",
+                      "building_type": "library",
+                      "area_m2": null,
+                      "floor_count": null,
+                      "status": "active"
+                    }
+                  ],
+                  "meta": {
+                    "request_id": "example-request-id",
+                    "schema_version": "1.0",
+                    "source": [
+                      "synthetic"
+                    ],
+                    "pagination": {
+                      "limit": 2,
+                      "offset": 0,
+                      "returned": 2,
+                      "total": 4
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/buildings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "No identity is configured",
+                  "code": "IDENTITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/buildings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "This identity may not read this resource",
+                  "code": "CAPABILITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/buildings"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Resource not found",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/buildings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "The request is not valid",
+                  "code": "VALIDATION_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/buildings",
+                  "errors": [
+                    {
+                      "field": "query",
+                      "code": "extra_forbidden"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/buildings"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/buildings"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/buildings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/buildings/{building_id}": {
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "Get Building",
+        "description": "One building.",
+        "operationId": "get_building",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Building Id"
+            },
+            "example": "52d86923-45ca-52cc-9221-e1b7ec77f609"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildingResponse"
+                },
+                "example": {
+                  "data": {
+                    "id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+                    "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+                    "code": "a",
+                    "name": "Engineering Block",
+                    "building_type": "engineering",
+                    "area_m2": null,
+                    "floor_count": null,
+                    "status": "active"
+                  },
+                  "meta": {
+                    "request_id": "example-request-id",
+                    "schema_version": "1.0",
+                    "source": [
+                      "synthetic"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "No identity is configured",
+                  "code": "IDENTITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "This identity may not read this resource",
+                  "code": "CAPABILITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Resource not found",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "The request is not valid",
+                  "code": "VALIDATION_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}",
+                  "errors": [
+                    {
+                      "field": "query",
+                      "code": "extra_forbidden"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/buildings/{building_id}/meters": {
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "List Meters",
+        "description": "What is measured in one building, by external key. It contains no readings.",
+        "operationId": "list_meters",
+        "parameters": [
+          {
+            "name": "building_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Building Id"
+            },
+            "example": "52d86923-45ca-52cc-9221-e1b7ec77f609"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            },
+            "example": 2
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            },
+            "example": 0
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeterListResponse"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "20fb3b67-8e05-59d7-8a54-a5bdc06df398",
+                      "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+                      "external_key": "a-demand",
+                      "name": "Engineering Block: total demand",
+                      "resource": "electricity",
+                      "measurement_kind": "average_demand",
+                      "unit": "kW",
+                      "interval_seconds": 3600,
+                      "aggregation_role": "total",
+                      "status": "active"
+                    },
+                    {
+                      "id": "6cd4e055-1b2e-53ff-ba36-dde450e3cd81",
+                      "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+                      "external_key": "a-energy",
+                      "name": "Engineering Block: total energy",
+                      "resource": "electricity",
+                      "measurement_kind": "interval_energy",
+                      "unit": "kWh",
+                      "interval_seconds": 3600,
+                      "aggregation_role": "total",
+                      "status": "active"
+                    }
+                  ],
+                  "meta": {
+                    "request_id": "example-request-id",
+                    "schema_version": "1.0",
+                    "source": [
+                      "synthetic"
+                    ],
+                    "pagination": {
+                      "limit": 2,
+                      "offset": 0,
+                      "returned": 2,
+                      "total": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}/meters"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "No identity is configured",
+                  "code": "IDENTITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}/meters"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "This identity may not read this resource",
+                  "code": "CAPABILITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}/meters"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Resource not found",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}/meters"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "The request is not valid",
+                  "code": "VALIDATION_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}/meters",
+                  "errors": [
+                    {
+                      "field": "query",
+                      "code": "extra_forbidden"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}/meters"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}/meters"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/buildings/{building_id}/meters"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/campuses/{campus_id}/digital-twin": {
+      "get": {
+        "tags": [
+          "digital twin"
+        ],
+        "summary": "Get Digital Twin",
+        "description": "Illustrative shapes for one campus, and the buildings that have none.",
+        "operationId": "get_digital_twin",
+        "parameters": [
+          {
+            "name": "campus_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campus Id"
+            },
+            "example": "f61370cf-74ab-5f49-bf49-1c4110a62f98"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DigitalTwinResponse"
+                },
+                "example": {
+                  "data": {
+                    "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+                    "geometry_version": "synthetic-1",
+                    "provenance": "synthetic",
+                    "illustrative": true,
+                    "coordinates": "x runs east and y runs south from the north-west corner of the site; heights count storeys",
+                    "unit": "metre",
+                    "height_unit": "storey",
+                    "site": {
+                      "width": 216.0,
+                      "depth": 160.0,
+                      "paths": [
+                        {
+                          "x": 0.0,
+                          "y": 84.0,
+                          "width": 216.0,
+                          "depth": 9.0
+                        },
+                        {
+                          "x": 112.0,
+                          "y": 0.0,
+                          "width": 9.0,
+                          "depth": 160.0
+                        }
+                      ]
+                    },
+                    "components": [
+                      {
+                        "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+                        "volumes": [
+                          {
+                            "x": 18.0,
+                            "y": 16.0,
+                            "width": 78.0,
+                            "depth": 25.0,
+                            "base_storeys": 0.0,
+                            "storeys": 5.0
+                          },
+                          {
+                            "x": 18.0,
+                            "y": 41.0,
+                            "width": 25.0,
+                            "depth": 31.0,
+                            "base_storeys": 0.0,
+                            "storeys": 3.0
+                          },
+                          {
+                            "x": 58.0,
+                            "y": 23.0,
+                            "width": 20.0,
+                            "depth": 11.0,
+                            "base_storeys": 5.0,
+                            "storeys": 0.6
+                          }
+                        ]
+                      },
+                      {
+                        "building_id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+                        "volumes": [
+                          {
+                            "x": 136.0,
+                            "y": 14.0,
+                            "width": 62.0,
+                            "depth": 54.0,
+                            "base_storeys": 0.0,
+                            "storeys": 2.0
+                          },
+                          {
+                            "x": 146.0,
+                            "y": 22.0,
+                            "width": 42.0,
+                            "depth": 37.0,
+                            "base_storeys": 2.0,
+                            "storeys": 2.0
+                          }
+                        ]
+                      },
+                      {
+                        "building_id": "be2fd04b-d2e0-5ae2-8b72-a78801df63fd",
+                        "volumes": [
+                          {
+                            "x": 14.0,
+                            "y": 106.0,
+                            "width": 86.0,
+                            "depth": 22.0,
+                            "base_storeys": 0.0,
+                            "storeys": 3.0
+                          },
+                          {
+                            "x": 46.0,
+                            "y": 128.0,
+                            "width": 24.0,
+                            "depth": 20.0,
+                            "base_storeys": 0.0,
+                            "storeys": 2.0
+                          },
+                          {
+                            "x": 76.0,
+                            "y": 111.0,
+                            "width": 14.0,
+                            "depth": 11.0,
+                            "base_storeys": 3.0,
+                            "storeys": 0.6
+                          }
+                        ]
+                      },
+                      {
+                        "building_id": "e32b0e55-8a2d-5788-b0a5-4cb5af1724cb",
+                        "volumes": [
+                          {
+                            "x": 138.0,
+                            "y": 106.0,
+                            "width": 34.0,
+                            "depth": 32.0,
+                            "base_storeys": 0.0,
+                            "storeys": 4.0
+                          },
+                          {
+                            "x": 172.0,
+                            "y": 114.0,
+                            "width": 26.0,
+                            "depth": 24.0,
+                            "base_storeys": 0.0,
+                            "storeys": 2.0
+                          }
+                        ]
+                      }
+                    ],
+                    "building_count": 4,
+                    "buildings_without_geometry_count": 0,
+                    "buildings_without_geometry": []
+                  },
+                  "meta": {
+                    "request_id": "example-request-id",
+                    "schema_version": "1.0",
+                    "source": [
+                      "synthetic"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/digital-twin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "No identity is configured",
+                  "code": "IDENTITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/digital-twin"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "This identity may not read this resource",
+                  "code": "CAPABILITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/digital-twin"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Resource not found",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/digital-twin"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "The request is not valid",
+                  "code": "VALIDATION_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/digital-twin",
+                  "errors": [
+                    {
+                      "field": "query",
+                      "code": "extra_forbidden"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/digital-twin"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/digital-twin"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/digital-twin"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Area": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Y"
+          },
+          "width": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Width"
+          },
+          "depth": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Depth"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "width",
+          "depth"
+        ],
+        "title": "Area",
+        "description": "A rectangle, placed by its north-west corner."
+      },
+      "Building": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "campus_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Campus Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "building_type": {
+            "type": "string",
+            "title": "Building Type"
+          },
+          "area_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area M2",
+            "description": "Floor area in square metres. Null if unknown"
+          },
+          "floor_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Count",
+            "description": "Null if unknown"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "campus_id",
+          "code",
+          "name",
+          "building_type",
+          "area_m2",
+          "floor_count",
+          "status"
+        ],
+        "title": "Building"
+      },
+      "BuildingListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Building"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "BuildingListResponse"
+      },
+      "BuildingResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Building"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DomainMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "BuildingResponse"
+      },
+      "Campus": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "IANA name. Local days and hours follow this clock"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "timezone",
+          "status"
+        ],
+        "title": "Campus"
+      },
+      "CampusListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Campus"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "CampusListResponse"
+      },
+      "CampusResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Campus"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DomainMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "CampusResponse"
+      },
+      "Component": {
+        "properties": {
+          "building_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Building Id"
+          },
+          "volumes": {
+            "items": {
+              "$ref": "#/components/schemas/Volume"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Volumes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "building_id",
+          "volumes"
+        ],
+        "title": "Component"
+      },
+      "Context": {
+        "properties": {
+          "identity": {
+            "$ref": "#/components/schemas/LocalIdentity"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/Organization"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "context:read",
+                "campuses:read",
+                "buildings:read",
+                "meters:read",
+                "digital_twin:read"
+              ]
+            },
+            "type": "array",
+            "title": "Capabilities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "identity",
+          "organization",
+          "capabilities"
+        ],
+        "title": "Context"
+      },
+      "ContextResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/SnapshotMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ContextResponse"
+      },
+      "DigitalTwin": {
+        "properties": {
+          "campus_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Campus Id"
+          },
+          "geometry_version": {
+            "type": "string",
+            "title": "Geometry Version"
+          },
+          "provenance": {
+            "type": "string",
+            "const": "synthetic",
+            "title": "Provenance",
+            "default": "synthetic"
+          },
+          "illustrative": {
+            "type": "boolean",
+            "const": true,
+            "title": "Illustrative",
+            "default": true
+          },
+          "coordinates": {
+            "type": "string",
+            "title": "Coordinates",
+            "description": "How to read x and y"
+          },
+          "unit": {
+            "type": "string",
+            "const": "metre",
+            "title": "Unit",
+            "default": "metre"
+          },
+          "height_unit": {
+            "type": "string",
+            "const": "storey",
+            "title": "Height Unit",
+            "default": "storey"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Site"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null if nobody has drawn this campus"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/Component"
+            },
+            "type": "array",
+            "title": "Components",
+            "description": "The shapes of each drawn building"
+          },
+          "building_count": {
+            "type": "integer",
+            "title": "Building Count",
+            "description": "All buildings on this campus, drawn or not"
+          },
+          "buildings_without_geometry_count": {
+            "type": "integer",
+            "title": "Buildings Without Geometry Count"
+          },
+          "buildings_without_geometry": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Buildings Without Geometry",
+            "description": "By building code, at most 100. Page through the building list for the rest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "campus_id",
+          "geometry_version",
+          "provenance",
+          "illustrative",
+          "coordinates",
+          "unit",
+          "height_unit",
+          "site",
+          "components",
+          "building_count",
+          "buildings_without_geometry_count",
+          "buildings_without_geometry"
+        ],
+        "title": "DigitalTwin",
+        "description": "Invented shapes for drawing a campus. Nothing in them was surveyed."
+      },
+      "DigitalTwinResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DigitalTwin"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DomainMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "DigitalTwinResponse"
+      },
+      "DomainMeta": {
+        "properties": {
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "source": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "historical_observed",
+                "replayed",
+                "synthetic",
+                "simulated",
+                "imputed",
+                "predicted",
+                "physical_live"
+              ]
+            },
+            "type": "array",
+            "title": "Source",
+            "description": "Every kind of data source recorded for the organization, in alphabetical order"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "schema_version",
+          "source"
+        ],
+        "title": "DomainMeta"
+      },
+      "Envelope_Liveness_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Liveness"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[Liveness]"
+      },
+      "Envelope_Readiness_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Readiness"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "Envelope[Readiness]"
+      },
+      "Liveness": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "alive",
+            "title": "Status",
+            "default": "alive"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Liveness"
+      },
+      "LocalIdentity": {
+        "properties": {
+          "principal": {
+            "type": "string",
+            "title": "Principal"
+          },
+          "kind": {
+            "type": "string",
+            "const": "local_development",
+            "title": "Kind",
+            "default": "local_development"
+          }
+        },
+        "type": "object",
+        "required": [
+          "principal",
+          "kind"
+        ],
+        "title": "LocalIdentity"
+      },
+      "Meta": {
+        "properties": {
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "default": "1.0"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "schema_version"
+        ],
+        "title": "Meta"
+      },
+      "Meter": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "building_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Building Id"
+          },
+          "external_key": {
+            "type": "string",
+            "title": "External Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "resource": {
+            "type": "string",
+            "const": "electricity",
+            "title": "Resource"
+          },
+          "measurement_kind": {
+            "type": "string",
+            "enum": [
+              "interval_energy",
+              "average_demand"
+            ],
+            "title": "Measurement Kind"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kWh",
+              "kW"
+            ],
+            "title": "Unit"
+          },
+          "interval_seconds": {
+            "type": "integer",
+            "title": "Interval Seconds"
+          },
+          "aggregation_role": {
+            "type": "string",
+            "enum": [
+              "total",
+              "submeter"
+            ],
+            "title": "Aggregation Role"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "building_id",
+          "external_key",
+          "name",
+          "resource",
+          "measurement_kind",
+          "unit",
+          "interval_seconds",
+          "aggregation_role",
+          "status"
+        ],
+        "title": "Meter",
+        "description": "One measurement stream. Energy and demand from one device are two meters."
+      },
+      "MeterListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Meter"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "MeterListResponse"
+      },
+      "Organization": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "status"
+        ],
+        "title": "Organization"
+      },
+      "PageMeta": {
+        "properties": {
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "source": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "historical_observed",
+                "replayed",
+                "synthetic",
+                "simulated",
+                "imputed",
+                "predicted",
+                "physical_live"
+              ]
+            },
+            "type": "array",
+            "title": "Source",
+            "description": "Every kind of data source recorded for the organization, in alphabetical order"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "schema_version",
+          "source",
+          "pagination"
+        ],
+        "title": "PageMeta"
+      },
+      "Pagination": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "returned": {
+            "type": "integer",
+            "title": "Returned",
+            "description": "Items on this page"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Items on all pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "offset",
+          "returned",
+          "total"
+        ],
+        "title": "Pagination"
+      },
+      "Readiness": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ready",
+            "title": "Status",
+            "default": "ready"
+          },
+          "database": {
+            "type": "string",
+            "const": "ok",
+            "title": "Database",
+            "default": "ok"
+          },
+          "migrations": {
+            "type": "string",
+            "const": "current",
+            "title": "Migrations",
+            "default": "current"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database",
+          "migrations"
+        ],
+        "title": "Readiness"
+      },
+      "Site": {
+        "properties": {
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "depth": {
+            "type": "number",
+            "title": "Depth"
+          },
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/Area"
+            },
+            "type": "array",
+            "title": "Paths"
+          }
+        },
+        "type": "object",
+        "required": [
+          "width",
+          "depth",
+          "paths"
+        ],
+        "title": "Site"
+      },
+      "SnapshotMeta": {
+        "properties": {
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "source": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "historical_observed",
+                "replayed",
+                "synthetic",
+                "simulated",
+                "imputed",
+                "predicted",
+                "physical_live"
+              ]
+            },
+            "type": "array",
+            "title": "Source",
+            "description": "Every kind of data source recorded for the organization, in alphabetical order"
+          },
+          "snapshot_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot At",
+            "description": "End of the newest stored reading, in UTC. Null if there are no readings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "schema_version",
+          "source",
+          "snapshot_at"
+        ],
+        "title": "SnapshotMeta"
+      },
+      "Volume": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Y"
+          },
+          "width": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Width"
+          },
+          "depth": {
+            "type": "number",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Depth"
+          },
+          "base_storeys": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Base Storeys",
+            "default": 0
+          },
+          "storeys": {
+            "type": "number",
+            "maximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Storeys"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "width",
+          "depth",
+          "base_storeys",
+          "storeys"
+        ],
+        "title": "Volume",
+        "description": "A box. Heights count storeys, because no real height was ever measured."
+      },
+      "FieldError": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "code"
+        ],
+        "title": "FieldError",
+        "type": "object"
+      },
+      "Problem": {
+        "description": "Every error. Fields that do not apply are left out.",
+        "properties": {
+          "type": {
+            "default": "about:blank",
+            "title": "Type",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "code": {
+            "description": "Stable, for programs to check",
+            "title": "Code",
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The route, never the path that was sent",
+            "title": "Instance"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FieldError"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "At most 20",
+            "title": "Errors"
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "detail",
+          "code",
+          "request_id"
+        ],
+        "title": "Problem",
+        "type": "object"
+      }
+    }
+  }
+}

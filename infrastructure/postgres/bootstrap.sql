@@ -1,7 +1,8 @@
 -- Creates the three limited roles. Runs as the administrator when the data volume is first
 -- created, and can be run again safely: it keeps all data, and takes away any role attribute,
 -- membership or privilege that is not written here or granted by a migration. It also ends every
--- open session of the three roles, so stop a running migration or load first.
+-- open session of the three roles in this database, so stop a running migration or load first.
+-- It leaves other databases alone, and ends with an error if something needs a person to decide.
 \set ON_ERROR_STOP on
 \getenv migrator_password TWINOPS_MIGRATOR_DB_PASSWORD
 \getenv seed_password TWINOPS_SEED_DB_PASSWORD
@@ -47,21 +48,24 @@ SELECT format('ALTER ROLE %I %s RESET ALL', limited.name, place.clause)
 FROM (VALUES ('twinops_migrator'), ('twinops_seed'), ('twinops_runtime')) AS limited (name),
      (VALUES (''), (format('IN DATABASE %I', current_database()))) AS place (clause)
 \gexec
--- An administrator can also store defaults for every role, or for the whole database.
-ALTER ROLE ALL RESET ALL;
+-- An administrator can also store defaults for the whole database, or for every role on the
+-- server. Other programs may rely on the second kind, so only TwinOps's own setting is removed
+-- there. The last step reports the rest.
 ALTER DATABASE :"DBNAME" RESET ALL;
+ALTER ROLE ALL RESET app.organization_id;
 REVOKE CREATE, TEMPORARY ON DATABASE :"DBNAME" FROM twinops_seed, twinops_runtime;
 REVOKE CREATE ON SCHEMA public FROM twinops_seed, twinops_runtime;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC, twinops_seed, twinops_runtime;
 REVOKE UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
     ON ALL TABLES IN SCHEMA public FROM twinops_seed;
--- The seed role may add rows to tenant tables only. Every tenant table has a policy. The table
--- that records the schema revision has none.
+-- The seed role may add rows to tenant tables only: those with the tenant policy. The table that
+-- records the schema revision is never one of them, whatever policies it has been given.
 SELECT format('REVOKE INSERT ON %s FROM twinops_seed', c.oid::regclass)
 FROM pg_class AS c
 WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
-  AND NOT EXISTS (SELECT FROM pg_policy WHERE polrelid = c.oid)
+  AND (c.relname = 'alembic_version' OR NOT EXISTS (
+      SELECT FROM pg_policy WHERE polrelid = c.oid AND polname = 'tenant_isolation'))
 \gexec
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
     ON ALL TABLES IN SCHEMA public FROM twinops_runtime;
@@ -77,13 +81,15 @@ WHERE p.pronamespace = 'pg_catalog'::regnamespace
 \gexec
 
 -- A session keeps the settings it started with, so one opened before this repair could still
--- carry a default organization. End them all. Programs reconnect with the repaired settings.
+-- carry a default organization. End those in this database. Programs reconnect with the repaired
+-- settings.
 -- The list is built first, because a WHERE clause may run its conditions in any order.
 DO $$
 DECLARE
     old_sessions integer[] := ARRAY(
         SELECT pid FROM pg_stat_activity
-        WHERE usename IN ('twinops_migrator', 'twinops_seed', 'twinops_runtime')
+        WHERE datname = current_database()
+          AND usename IN ('twinops_migrator', 'twinops_seed', 'twinops_runtime')
     );
     old_session integer;
 BEGIN
@@ -92,4 +98,23 @@ BEGIN
             RAISE EXCEPTION 'an old session did not end: run this script again';
         END IF;
     END LOOP;
+END $$;
+
+-- Last, after every repair: what this script will not change by itself.
+DO $$
+DECLARE
+    settings text := (
+        SELECT string_agg(split_part(setting, '=', 1), ', ' ORDER BY setting)
+        FROM pg_db_role_setting, unnest(setconfig) AS setting
+        WHERE setrole = 0 AND setdatabase = 0
+    );
+BEGIN
+    IF EXISTS (SELECT FROM pg_policy WHERE polrelid = to_regclass('public.alembic_version')) THEN
+        RAISE EXCEPTION 'the roles are repaired, but alembic_version has a row-level security policy'
+            USING HINT = 'No migration adds one. Find out where it came from, then drop it.';
+    END IF;
+    IF settings IS NOT NULL THEN
+        RAISE EXCEPTION 'the roles are repaired, but settings are stored for every role on this server: %',
+            settings USING HINT = 'Remove each with ALTER ROLE ALL RESET, or use another server.';
+    END IF;
 END $$;

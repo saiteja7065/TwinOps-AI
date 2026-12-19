@@ -3,20 +3,19 @@
 from typing import Literal
 
 from fastapi import APIRouter, Request
-from pydantic import BaseModel
 
 from app.modules.system.service import check_readiness
-from app.schemas import Envelope
+from app.schemas import Envelope, ResponseModel
 
 LIVE_PATH = "/health/live"
 router = APIRouter(tags=["system"])
 
 
-class Liveness(BaseModel):
+class Liveness(ResponseModel):
     status: Literal["alive"] = "alive"
 
 
-class Readiness(BaseModel):
+class Readiness(ResponseModel):
     status: Literal["ready"] = "ready"
     database: Literal["ok"] = "ok"
     migrations: Literal["current"] = "current"

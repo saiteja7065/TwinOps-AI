@@ -1,6 +1,6 @@
 # TwinOps AI backend
 
-A local FastAPI service backed by PostgreSQL 17 in Docker. So far it has two health endpoints, a tenant-isolated database and a command that loads [synthetic sample data](../docs/datasets/synthetic-dataset.md). Building endpoints arrive in later stages. The [schema](../docs/architecture/database-schema.md) and [security](../docs/architecture/database-security.md) guides explain the database.
+A local FastAPI service backed by PostgreSQL 17 in Docker. It has two health endpoints, [seven read-only endpoints](../docs/api/core-domain-api.md) for campuses, buildings, meters and site plans, a tenant-isolated database and a command that loads [synthetic sample data](../docs/datasets/synthetic-dataset.md). Energy and alert endpoints come next. The [schema](../docs/architecture/database-schema.md) and [security](../docs/architecture/database-security.md) guides explain the database.
 
 Run every command in PowerShell from the repository root unless a step says otherwise. You need Docker Desktop running, about 2 GB of free disk and ports 5432 and 8000 free. On a 16 GB laptop, close other large programs before starting Docker.
 
@@ -46,13 +46,15 @@ Set-Location ..
 
 ### Upgrade an existing database
 
-Do this after pulling a change to `bootstrap.sql`, and for any database created before migration `0002`. It updates the roles and keeps all data. **It also ends every open connection of the API, Alembic and the loader**, so let a running migration or load finish first.
+Do this after pulling a change to `bootstrap.sql`, and for any database created before migration `0002`. It updates the roles and keeps all data. **It also ends every open connection of the API, Alembic and the loader to this database**, so let a running migration or load finish first.
 
 Run step 3, start the container, run this command, then do step 4. Restart the API afterwards.
 
 ```powershell
 docker compose -f infrastructure/compose.backend.yml exec postgres psql -U twinops_bootstrap -d twinops -f /docker-entrypoint-initdb.d/bootstrap.sql
 ```
+
+An error that starts with "the roles are repaired, but" names something a person has to decide. See the [security guide](../docs/architecture/database-security.md#roles).
 
 ### Load the sample data
 
@@ -78,7 +80,7 @@ PostgreSQL studies new data by itself within a few minutes. To make it do so now
 docker compose -f infrastructure/compose.backend.yml exec postgres psql -U twinops_bootstrap -d twinops -c ANALYZE
 ```
 
-To let the API read the demo organization, uncomment the last two lines of `backend/.env`. An older file may not have the ID. Copy it from `backend/.env.example`.
+To let the API read the demo organization, uncomment the two `TWINOPS_LOCAL_` lines of `backend/.env`. An older file may not have the ID. Copy it from `backend/.env.example`.
 
 ## Start and stop
 
@@ -93,14 +95,17 @@ In a second terminal:
 ```powershell
 curl.exe -i http://127.0.0.1:8000/health/live
 curl.exe -i http://127.0.0.1:8000/health/ready
+curl.exe http://127.0.0.1:8000/api/v1/campuses
 ```
+
+The last one needs the sample data and the local identity from [above](#load-the-sample-data). The [API guide](../docs/api/core-domain-api.md#try-it) has more requests and an optional page for trying them.
 
 Press Ctrl+C to stop the API. From the repository root, `docker compose -f infrastructure/compose.backend.yml stop` stops PostgreSQL and keeps its data. Adding `-v` to `docker compose down` **deletes the database**.
 
 | Endpoint | 200 means | 503 means |
 | --- | --- | --- |
 | `/health/live` | The process can answer requests | Not used |
-| `/health/ready` | PostgreSQL 17 answered through an unprivileged role, with the expected schema | The database is down, frozen, the wrong version or not migrated, or the role's privileges are not exactly as designed |
+| `/health/ready` | PostgreSQL 17 answered through an unprivileged role, with the expected schema | The database is down, frozen, the wrong version or not migrated, or the role's privileges or the integrity triggers are not exactly as designed |
 
 ## Test
 
@@ -119,7 +124,9 @@ The suite starts its own temporary PostgreSQL on port 55432 and removes it after
 
 `backend/.env` holds the API's settings, each prefixed with `TWINOPS_`. [app/config.py](app/config.py) lists them all with their limits. The API refuses to start if a required value is missing, the environment is not `development` or `test`, an address is not loopback or the database user is not `twinops_runtime`.
 
-`TWINOPS_LOCAL_PRINCIPAL` and `TWINOPS_LOCAL_ORGANIZATION_ID` choose the one organization this server may read. Set both or neither. Without them, tenant data is refused.
+`TWINOPS_LOCAL_PRINCIPAL` and `TWINOPS_LOCAL_ORGANIZATION_ID` choose the one organization this server may read. Set both or neither. Without them, tenant data is refused. `TWINOPS_LOCAL_CAPABILITIES` can reduce what it may read, for example `["context:read","campuses:read"]`.
+
+`TWINOPS_API_DOCS=true` serves `/docs` and `/openapi.json`. The `/docs` page loads scripts from the internet.
 
 ## Change the database schema
 
@@ -137,12 +144,16 @@ To add a migration:
 
 1. Change the models, then run `.venv\Scripts\python.exe -m alembic revision --autogenerate --rev-id 0003 -m "what changes"`.
 2. Read the file. Alembic does not notice changed `CHECK` or overlap rules, and never writes triggers, policies or grants. Add those by hand. A new tenant table needs forced row-level security, a policy and explicit grants.
-3. Set `REQUIRED_REVISION` in [app/modules/system/service.py](app/modules/system/service.py) to the new revision.
+3. Set `REQUIRED_REVISION` in [app/modules/system/service.py](app/modules/system/service.py) to the new revision. If a trigger changed, update `TRIGGERS` in the same file.
 4. Run the tests. They compare models with migrations and check every table's protection.
 
 `alembic downgrade base` removes the whole schema. Every downgrade refuses to run once any organization exists.
 
 An upgrade can also refuse. **"Run bootstrap.sql first"** means the roles are out of date, so follow [Upgrade an existing database](#upgrade-an-existing-database). **"The database holds ..."** means older rules let in rows that a person has to review. See [When an upgrade is refused](../docs/architecture/database-schema.md#when-an-upgrade-is-refused).
+
+## Change an endpoint
+
+Run `backend\.venv\Scripts\python.exe scripts\export_api_contract.py` from the repository root after any change to a route or response. It rewrites the OpenAPI and TypeScript files in `docs/api`, and a test fails if they are out of date. See [Change the contract](../docs/api/core-domain-api.md#change-the-contract).
 
 ## Change a dependency
 

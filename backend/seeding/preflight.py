@@ -12,7 +12,12 @@ from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.orm import Session
 
 from app.models import Base, Campus, Organization
-from app.modules.system.service import REQUIRED_POSTGRES_MAJOR, REQUIRED_REVISION, REVISION
+from app.modules.system.service import (
+    REQUIRED_POSTGRES_MAJOR,
+    REQUIRED_REVISION,
+    REVISION,
+    triggers_changed,
+)
 
 TENANT_TABLES = sorted(Base.metadata.tables)
 REVISION_TABLE = "alembic_version"
@@ -30,6 +35,10 @@ QUESTIONS = {
     "a limited role is missing or has an elevated attribute": f"""
         SELECT count(*) <> 3 FROM pg_roles WHERE rolname IN {LIMITED} AND rolcanlogin
             AND NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication)""",
+    "a limited role cannot connect": f"""
+        SELECT NOT bool_and(has_database_privilege(oid, current_database(), 'CONNECT')
+            AND has_schema_privilege(oid, 'public', 'USAGE'))
+        FROM pg_roles WHERE rolname IN {LIMITED}""",
     "a limited role has a membership": f"""
         SELECT EXISTS (SELECT FROM pg_auth_members WHERE member::regrole::text IN {LIMITED}
             OR roleid::regrole::text IN {LIMITED})""",
@@ -54,9 +63,9 @@ QUESTIONS = {
     "a function runs with its owner's privileges": """
         SELECT EXISTS (SELECT FROM pg_proc
             WHERE pronamespace = 'public'::regnamespace AND prosecdef)""",
-    "a trigger is switched off": """
+    "a foreign key is not being checked": """
         SELECT EXISTS (SELECT FROM pg_trigger t JOIN pg_class c ON c.oid = tgrelid
-            WHERE relnamespace = 'public'::regnamespace AND tgenabled <> 'O')""",
+            WHERE relnamespace = 'public'::regnamespace AND tgisinternal AND tgenabled <> 'O')""",
     "a column has its own grant": """
         SELECT EXISTS (SELECT FROM pg_attribute JOIN pg_class c ON c.oid = attrelid
             WHERE relnamespace = 'public'::regnamespace AND attacl IS NOT NULL)""",
@@ -120,6 +129,8 @@ def configuration_problems(session: Session) -> list[str]:
         return problems  # the next query may not be permitted
     if rows(session, REVISION) != {(REQUIRED_REVISION,)}:
         problems.append("the schema revision is not the expected one")
+    if triggers_changed(session):
+        problems.append("a trigger is missing, switched off or different")
     return problems
 
 

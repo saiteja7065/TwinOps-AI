@@ -1,0 +1,354 @@
+{
+ "get_context": {
+  "parameters": {},
+  "response": {
+   "data": {
+    "identity": {
+     "principal": "local-developer",
+     "kind": "local_development"
+    },
+    "organization": {
+     "id": "16e5528b-7468-5d22-a75c-7973924f38b9",
+     "name": "TwinOps Demo (synthetic)",
+     "slug": "twinops-demo",
+     "status": "active"
+    },
+    "capabilities": [
+     "buildings:read",
+     "campuses:read",
+     "context:read",
+     "digital_twin:read",
+     "meters:read"
+    ]
+   },
+   "meta": {
+    "request_id": "example-request-id",
+    "schema_version": "1.0",
+    "source": [
+     "synthetic"
+    ],
+    "snapshot_at": "2026-12-16T18:30:00Z"
+   }
+  }
+ },
+ "list_campuses": {
+  "parameters": {
+   "limit": 2,
+   "offset": 0
+  },
+  "response": {
+   "data": [
+    {
+     "id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+     "code": "main",
+     "name": "Main Campus",
+     "timezone": "Asia/Kolkata",
+     "status": "active"
+    },
+    {
+     "id": "0794c30c-5b5b-5d23-955d-b25d4167400f",
+     "code": "north",
+     "name": "North Campus",
+     "timezone": "Asia/Kolkata",
+     "status": "active"
+    }
+   ],
+   "meta": {
+    "request_id": "example-request-id",
+    "schema_version": "1.0",
+    "source": [
+     "synthetic"
+    ],
+    "pagination": {
+     "limit": 2,
+     "offset": 0,
+     "returned": 2,
+     "total": 2
+    }
+   }
+  }
+ },
+ "get_campus": {
+  "parameters": {
+   "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98"
+  },
+  "response": {
+   "data": {
+    "id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+    "code": "main",
+    "name": "Main Campus",
+    "timezone": "Asia/Kolkata",
+    "status": "active"
+   },
+   "meta": {
+    "request_id": "example-request-id",
+    "schema_version": "1.0",
+    "source": [
+     "synthetic"
+    ]
+   }
+  }
+ },
+ "list_buildings": {
+  "parameters": {
+   "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+   "limit": 2,
+   "offset": 0
+  },
+  "response": {
+   "data": [
+    {
+     "id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+     "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+     "code": "a",
+     "name": "Engineering Block",
+     "building_type": "engineering",
+     "area_m2": null,
+     "floor_count": null,
+     "status": "active"
+    },
+    {
+     "id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+     "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+     "code": "b",
+     "name": "Central Library",
+     "building_type": "library",
+     "area_m2": null,
+     "floor_count": null,
+     "status": "active"
+    }
+   ],
+   "meta": {
+    "request_id": "example-request-id",
+    "schema_version": "1.0",
+    "source": [
+     "synthetic"
+    ],
+    "pagination": {
+     "limit": 2,
+     "offset": 0,
+     "returned": 2,
+     "total": 4
+    }
+   }
+  }
+ },
+ "get_building": {
+  "parameters": {
+   "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609"
+  },
+  "response": {
+   "data": {
+    "id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+    "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+    "code": "a",
+    "name": "Engineering Block",
+    "building_type": "engineering",
+    "area_m2": null,
+    "floor_count": null,
+    "status": "active"
+   },
+   "meta": {
+    "request_id": "example-request-id",
+    "schema_version": "1.0",
+    "source": [
+     "synthetic"
+    ]
+   }
+  }
+ },
+ "list_meters": {
+  "parameters": {
+   "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+   "limit": 2,
+   "offset": 0
+  },
+  "response": {
+   "data": [
+    {
+     "id": "20fb3b67-8e05-59d7-8a54-a5bdc06df398",
+     "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+     "external_key": "a-demand",
+     "name": "Engineering Block: total demand",
+     "resource": "electricity",
+     "measurement_kind": "average_demand",
+     "unit": "kW",
+     "interval_seconds": 3600,
+     "aggregation_role": "total",
+     "status": "active"
+    },
+    {
+     "id": "6cd4e055-1b2e-53ff-ba36-dde450e3cd81",
+     "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+     "external_key": "a-energy",
+     "name": "Engineering Block: total energy",
+     "resource": "electricity",
+     "measurement_kind": "interval_energy",
+     "unit": "kWh",
+     "interval_seconds": 3600,
+     "aggregation_role": "total",
+     "status": "active"
+    }
+   ],
+   "meta": {
+    "request_id": "example-request-id",
+    "schema_version": "1.0",
+    "source": [
+     "synthetic"
+    ],
+    "pagination": {
+     "limit": 2,
+     "offset": 0,
+     "returned": 2,
+     "total": 2
+    }
+   }
+  }
+ },
+ "get_digital_twin": {
+  "parameters": {
+   "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98"
+  },
+  "response": {
+   "data": {
+    "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+    "geometry_version": "synthetic-1",
+    "provenance": "synthetic",
+    "illustrative": true,
+    "coordinates": "x runs east and y runs south from the north-west corner of the site; heights count storeys",
+    "unit": "metre",
+    "height_unit": "storey",
+    "site": {
+     "width": 216.0,
+     "depth": 160.0,
+     "paths": [
+      {
+       "x": 0.0,
+       "y": 84.0,
+       "width": 216.0,
+       "depth": 9.0
+      },
+      {
+       "x": 112.0,
+       "y": 0.0,
+       "width": 9.0,
+       "depth": 160.0
+      }
+     ]
+    },
+    "components": [
+     {
+      "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+      "volumes": [
+       {
+        "x": 18.0,
+        "y": 16.0,
+        "width": 78.0,
+        "depth": 25.0,
+        "base_storeys": 0.0,
+        "storeys": 5.0
+       },
+       {
+        "x": 18.0,
+        "y": 41.0,
+        "width": 25.0,
+        "depth": 31.0,
+        "base_storeys": 0.0,
+        "storeys": 3.0
+       },
+       {
+        "x": 58.0,
+        "y": 23.0,
+        "width": 20.0,
+        "depth": 11.0,
+        "base_storeys": 5.0,
+        "storeys": 0.6
+       }
+      ]
+     },
+     {
+      "building_id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+      "volumes": [
+       {
+        "x": 136.0,
+        "y": 14.0,
+        "width": 62.0,
+        "depth": 54.0,
+        "base_storeys": 0.0,
+        "storeys": 2.0
+       },
+       {
+        "x": 146.0,
+        "y": 22.0,
+        "width": 42.0,
+        "depth": 37.0,
+        "base_storeys": 2.0,
+        "storeys": 2.0
+       }
+      ]
+     },
+     {
+      "building_id": "be2fd04b-d2e0-5ae2-8b72-a78801df63fd",
+      "volumes": [
+       {
+        "x": 14.0,
+        "y": 106.0,
+        "width": 86.0,
+        "depth": 22.0,
+        "base_storeys": 0.0,
+        "storeys": 3.0
+       },
+       {
+        "x": 46.0,
+        "y": 128.0,
+        "width": 24.0,
+        "depth": 20.0,
+        "base_storeys": 0.0,
+        "storeys": 2.0
+       },
+       {
+        "x": 76.0,
+        "y": 111.0,
+        "width": 14.0,
+        "depth": 11.0,
+        "base_storeys": 3.0,
+        "storeys": 0.6
+       }
+      ]
+     },
+     {
+      "building_id": "e32b0e55-8a2d-5788-b0a5-4cb5af1724cb",
+      "volumes": [
+       {
+        "x": 138.0,
+        "y": 106.0,
+        "width": 34.0,
+        "depth": 32.0,
+        "base_storeys": 0.0,
+        "storeys": 4.0
+       },
+       {
+        "x": 172.0,
+        "y": 114.0,
+        "width": 26.0,
+        "depth": 24.0,
+        "base_storeys": 0.0,
+        "storeys": 2.0
+       }
+      ]
+     }
+    ],
+    "building_count": 4,
+    "buildings_without_geometry_count": 0,
+    "buildings_without_geometry": []
+   },
+   "meta": {
+    "request_id": "example-request-id",
+    "schema_version": "1.0",
+    "source": [
+     "synthetic"
+    ]
+   }
+  }
+ }
+}

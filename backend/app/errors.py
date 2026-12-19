@@ -2,7 +2,6 @@
 
 import logging
 from http import HTTPStatus
-from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -13,9 +12,11 @@ from starlette.exceptions import HTTPException
 from starlette.types import Scope
 
 from app.logs import request_id_var
+from app.schemas import FieldError, Problem
 
 logger = logging.getLogger("app.errors")
 
+MAX_FIELD_ERRORS = 20
 HTTP_CODES = {404: "RESOURCE_NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}
 
 
@@ -32,6 +33,11 @@ def unsafe_database() -> ApiError:
     return ApiError(503, "DATABASE_BASELINE_INVALID", detail)
 
 
+def not_found() -> ApiError:
+    """Also used for another organization's resource, so the two cannot be told apart."""
+    return ApiError(404, "RESOURCE_NOT_FOUND", "Resource not found")
+
+
 def route_template(scope: Scope) -> str | None:
     """The declared route, such as /buildings/{id}, never the raw path a client sent."""
     return getattr(scope.get("route"), "path", None)
@@ -43,21 +49,18 @@ def problem(
     code: str,
     detail: str,
     *,
-    errors: list[dict[str, str]] | None = None,
+    errors: list[FieldError] | None = None,
     headers: dict[str, str] | None = None,
 ) -> JSONResponse:
-    body: dict[str, Any] = {
-        "type": "about:blank",
-        "title": HTTPStatus(status).phrase,
-        "status": status,
-        "detail": detail,
-        "code": code,
-        "request_id": request_id_var.get(),
-    }
-    if instance := route_template(scope):
-        body["instance"] = instance
-    if errors:
-        body["errors"] = errors
+    body = Problem(
+        title=HTTPStatus(status).phrase,
+        status=status,
+        detail=detail,
+        code=code,
+        request_id=request_id_var.get(),
+        instance=route_template(scope),
+        errors=errors,
+    ).model_dump(exclude_none=True)
     return JSONResponse(body, status, headers, media_type="application/problem+json")
 
 
@@ -76,10 +79,10 @@ async def _http_error(request: Request, exc: HTTPException) -> JSONResponse:
 
 async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
     errors = []
-    for error in exc.errors():
+    for error in exc.errors()[:MAX_FIELD_ERRORS]:
         # For unknown fields the last part of the location is text chosen by the client.
         location = error["loc"][:-1] if error["type"] == "extra_forbidden" else error["loc"]
-        errors.append({"field": ".".join(map(str, location)), "code": error["type"]})
+        errors.append(FieldError(field=".".join(map(str, location)), code=error["type"]))
     return problem(
         request.scope, 422, "VALIDATION_ERROR", "The request is not valid", errors=errors
     )

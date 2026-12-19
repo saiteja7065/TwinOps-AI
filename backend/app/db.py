@@ -84,13 +84,19 @@ class Database:
         self._sessions = sessionmaker(self.engine, expire_on_commit=False)
 
     @contextmanager
-    def transaction(self, organization_id: UUID | None = None) -> Iterator[Session]:
+    def transaction(
+        self, organization_id: UUID | None = None, *, snapshot: bool = False
+    ) -> Iterator[Session]:
         """Commit on success, roll back on any exception, always return the connection.
 
         A connection that already names an organization is unsafe: a stored default or an
         earlier session-wide setting chose it, not this server. It is discarded, never used.
+
+        With snapshot, every query sees the database as it was at the first one.
         """
         with self._sessions.begin() as session:
+            if snapshot:
+                session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
             context = {"organization_id": str(organization_id or "")}
             if session.scalar(ENTER_CONTEXT, context):
                 session.connection().invalidate()
@@ -103,8 +109,9 @@ class Database:
 
         The final True makes the setting local to this transaction. PostgreSQL forgets it on
         commit and on rollback, so the next user of this pooled connection starts with none.
+        One snapshot keeps the parts of a response, such as a page and its total, consistent.
         """
-        with self.transaction(organization_id) as session:
+        with self.transaction(organization_id, snapshot=True) as session:
             yield session
 
     def dispose(self) -> None:

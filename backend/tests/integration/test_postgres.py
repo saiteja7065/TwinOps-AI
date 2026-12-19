@@ -156,6 +156,7 @@ def test_frozen_database_is_bounded_and_recovers(online, test_database):
     assert online.get("/health/ready").status_code == 200
 
 
+@pytest.mark.erases_databases
 def test_outage_and_recovery(online, test_database):
     assert online.get("/health/ready").status_code == 200
     test_database.compose("stop")

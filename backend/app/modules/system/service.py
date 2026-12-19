@@ -2,6 +2,7 @@
 
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
+from sqlalchemy.orm import Session
 
 from app.db import Database
 from app.errors import ApiError, unsafe_database
@@ -18,6 +19,9 @@ ROLE_HAS_DRIFTED = text("""
         OR rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication
         OR has_database_privilege(current_database(), 'CREATE, TEMPORARY')
         OR has_schema_privilege('public', 'CREATE')
+        -- An open connection outlives these two, so it would hide that no new one can work.
+        OR NOT has_database_privilege(current_database(), 'CONNECT')
+        OR NOT has_schema_privilege('public', 'USAGE')
         OR EXISTS (SELECT FROM pg_auth_members WHERE member = r.oid)
         OR EXISTS (
             SELECT FROM pg_db_role_setting  -- 0 means every role, or every database
@@ -55,7 +59,28 @@ ROLE_HAS_DRIFTED = text("""
     FROM pg_roles r
     WHERE rolname = current_user
 """)
+# Rules that no constraint can express. The hash covers when the trigger fires and everything about
+# its function, so a trigger that still exists but does less is noticed as well.
+TRIGGERS_FOUND = text("""
+    SELECT relname, tgname, tgenabled::text,
+        md5(pg_get_triggerdef(t.oid) || pg_get_functiondef(tgfoid))
+    FROM pg_trigger t JOIN pg_class c ON c.oid = tgrelid
+    WHERE relnamespace = 'public'::regnamespace AND NOT tgisinternal
+""")
+TRIGGERS = {
+    ("buildings", "fixed_columns", "O", "29fa4175497aa183cecc992ecd996f06"),
+    ("campuses", "check_timezone", "O", "7a0ee8a1cfd02c9003a486045c7f2031"),
+    ("campuses", "fixed_columns", "O", "33eb0c0cd7dffa06bbe24a2b2961b206"),
+    ("data_sources", "fixed_columns", "O", "dd114f3556b2a1037c85c1643931cd9e"),
+    ("energy_readings", "check_interval", "O", "7483a0a68285f440f5afeb3c1b8d0e72"),
+    ("ingestion_batches", "check_origin", "O", "781173dfb7c75351088a317359a6f779"),
+    ("meters", "fixed_columns", "O", "92ba29abd8ad17efdc81a4e6dcfd2f0b"),
+}
 REVISION = text("SELECT version_num FROM public.alembic_version")
+
+
+def triggers_changed(session: Session) -> bool:
+    return {tuple(row) for row in session.execute(TRIGGERS_FOUND)} != TRIGGERS
 
 
 def check_readiness(database: Database) -> None:
@@ -76,3 +101,5 @@ def check_readiness(database: Database) -> None:
             raise ApiError(
                 503, "DATABASE_SCHEMA_MISMATCH", "The database schema is not the expected version"
             )
+        if triggers_changed(session):
+            raise unsafe_database()
