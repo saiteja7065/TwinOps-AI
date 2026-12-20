@@ -2,20 +2,27 @@
 
 **Gate A passed independently.** Codex reviewed `7e53046`, `10a2021`, `6685466` and finally `c091b3d`, where it confirmed the corrections to B4-01 to B4-06 with its own tests. The owner accepted that result and closed Gate A for the reviewed scope on 19 December 2026.
 
-**R0.1B.5 is not accepted yet.** The same review found one P1 in the API. Its correction, [R0.1B.5-F1](R0.1B.5-F1.md), waits for an independent check.
+**R0.1B.5 is accepted and closed.** Codex reviewed the correction [R0.1B.5-F1](R0.1B.5-F1.md) at `1e51baf`, passed it and closed B5-01 to B5-04. The owner accepted this on 20 December 2026. B5-05 stays open.
 
 Severity: P0 and P1 block acceptance, P2 needs a recorded decision, P3 is optional.
 
-## Review of R0.1B.5
+## Review of R0.1B.5-F1
 
-"Corrected" means corrected and tested by Claude Code, and not yet checked by Codex.
+Codex found no P0 or P1. Both remarks below were taken up in [R0.1B.6](R0.1B.6.md), and "corrected" means not yet checked by Codex.
+
+| ID | Severity | Finding | Effect on R0.1B.6 | Disposition |
+| --- | --- | --- | --- | --- |
+| F1-P2 | P2 | The sample dataset was recognized by its hashes only. A row count of zero, or the two hashes exchanged between batches, went unnoticed | The time, totals and coverage were never affected. The overview names the batches behind its readings, and that label could have been wrong | **Corrected.** The ID, hash and row count of each batch must match. Coverage counts stored readings and does not use this number |
+| F1-P3 | P3 | A test looked for an organization ID with quotes around it, so it could not have found a leak | None. Codex checked the responses separately | **Corrected.** It looks for the ID alone |
+
+## Review of R0.1B.5
 
 | ID | Severity | Finding | Disposition | Follow-up |
 | --- | --- | --- | --- | --- |
-| B5-01 | P1 | The reporting snapshot moved when the last readings were missing or a later one arrived | **Corrected in R0.1B.5-F1.** It comes from the registered dataset, never from a reading | Independent check, before R0.1B.6 |
-| B5-02 | P2 | The outage test erased databases that other tests still used | **Corrected in R0.1B.5-F1.** That test has a server of its own, and order no longer matters | Independent check |
-| B5-03 | P2 | Readiness stayed positive on an open connection after the API's role lost the right to log in | **Corrected in R0.1B.5-F1** | Independent check |
-| B5-04 | P3 | One pagination assertion could never see the rows it was about | **Corrected in R0.1B.5-F1**, with stronger tests for all three lists | Independent check |
+| B5-01 | P1 | The reporting snapshot moved when the last readings were missing or a later one arrived | **Corrected in R0.1B.5-F1.** It comes from the registered dataset, never from a reading | Closed by Codex at `1e51baf` |
+| B5-02 | P2 | The outage test erased databases that other tests still used | **Corrected in R0.1B.5-F1.** That test has a server of its own, and order no longer matters | Closed by Codex |
+| B5-03 | P2 | Readiness stayed positive on an open connection after the API's role lost the right to log in | **Corrected in R0.1B.5-F1** | Closed by Codex |
+| B5-04 | P3 | One pagination assertion could never see the rows it was about | **Corrected in R0.1B.5-F1**, with stronger tests for all three lists | Closed by Codex |
 | B5-05 | P2 | A correctly restored database is refused | **Deferred to R0.1B.7 by the owner.** See the [backlog](backlog.md#b5-05--a-restored-database-is-refused) | Blocks acceptance of backup and recovery |
 
 ## Review of R0.1B.4

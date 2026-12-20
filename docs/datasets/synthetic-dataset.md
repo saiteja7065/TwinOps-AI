@@ -70,7 +70,7 @@ Change `GENERATOR_VERSION` and the hash whenever a generated value changes. The 
 | Subject | Frontend demo | Database | Why |
 | --- | --- | --- | --- |
 | Alerts in the previous window | Main Campus 5 and North Campus 3, for every period | 24 hours: 1 and 1. 7 and 30 days: 0 | **The frontend's numbers have no alerts behind them.** Inventing alerts to match would be false data. The change shown on the dashboard will differ once it uses the API |
-| Alerts in the current window | Counts open alerts only | Stores open and resolved | The architecture counts every alert in the window. Main Campus then has 4 in 24 hours, not 3. R0.1B.6 will return [both](../decisions/ADR-003-alert-counts.md) |
+| Alerts in the current window | Counts open alerts only | Stores open and resolved | The architecture counts every alert in the window. Main Campus then has 4 in 24 hours, not 3. The [API](../api/energy-and-alerts-api.md#alerts-in-the-overview) returns [both](../decisions/ADR-003-alert-counts.md) |
 | End of the data | "16 Dec 2026 · 23:59 IST" | 17 December, 00:00 IST, not included | The whole last hour is included. Alert times still count back from 23:59, so each one stays in the hour where the frontend draws it |
 | Resolved alerts | No resolution time | Resolved at the moment they occurred | These three alerts announce a return to normal. The demo gives no other time |
 | Alert text | Names circuits such as "the lab circuit" | The same text, without a meter | Those circuits have no stream. Only "Load returned to normal" is about a whole building, so it links to that building's demand stream |

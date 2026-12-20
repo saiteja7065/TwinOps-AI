@@ -1,6 +1,6 @@
 # ADR-003 — Alert counts in the energy overview
 
-**Accepted by the owner · 19 December 2026, with the authorization of R0.1B.5. To be implemented in R0.1B.6**
+**Accepted by the owner · 19 December 2026, with the authorization of R0.1B.5. Implemented in [R0.1B.6](../development-log/R0.1B.6.md)**
 
 ## Context
 
