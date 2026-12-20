@@ -11,7 +11,9 @@ from app.config import Settings
 from app.db import Database
 from app.errors import register_error_handlers
 from app.middleware import GuardMiddleware, RequestContextMiddleware
+from app.modules.alerts.routes import router as alerts_router
 from app.modules.assets.routes import router as assets_router
+from app.modules.energy.routes import router as energy_router
 from app.modules.organizations.routes import router as organizations_router
 from app.modules.system.routes import LIVE_PATH
 from app.modules.system.routes import router as system_router
@@ -62,6 +64,6 @@ def create_app(settings: Settings) -> FastAPI:
 
     register_error_handlers(app)
     app.include_router(system_router)
-    for router in (organizations_router, assets_router, twin_router):
+    for router in (organizations_router, assets_router, twin_router, energy_router, alerts_router):
         app.include_router(router)
     return app

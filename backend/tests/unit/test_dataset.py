@@ -91,13 +91,21 @@ def test_the_api_recognizes_exactly_the_generated_batches(built):
     """The API never imports the generator, so this is what keeps the two in agreement."""
     assert {
         organization.id: {
-            (row["generator_version"], row["seed"], row["content_sha256"])
+            (
+                row["id"],
+                row["generator_version"],
+                row["seed"],
+                row["content_sha256"],
+                row["row_count"],
+            )
             for row in organization.rows[IngestionBatch]
         }
         for organization in built
     } == {
-        organization_id: {(SYNTHETIC_1.generator_version, seed, sha256) for sha256 in hashes}
-        for organization_id, (seed, hashes) in SYNTHETIC_1.batches.items()
+        organization_id: {
+            (id, SYNTHETIC_1.generator_version, seed, sha256, rows) for id, sha256, rows in batches
+        }
+        for organization_id, (seed, batches) in SYNTHETIC_1.batches.items()
     }
     assert len({dataset.generator_version for dataset in DATASETS}) == len(DATASETS)
 

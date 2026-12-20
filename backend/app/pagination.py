@@ -7,6 +7,7 @@ from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import InstrumentedAttribute, Session
+from sqlalchemy.sql.elements import ColumnElement
 
 from app.schemas import Pagination
 
@@ -32,7 +33,7 @@ def no_query(_: Annotated[NoQuery, Query()]) -> None:
 def fetch_page(
     session: Session,
     query: Select[tuple[T]],
-    order: Sequence[InstrumentedAttribute[Any]],
+    order: Sequence[InstrumentedAttribute[Any] | ColumnElement[Any]],
     page: Page,
 ) -> tuple[Sequence[T], Pagination]:
     """The order has to end with a unique column, or rows could move between pages."""

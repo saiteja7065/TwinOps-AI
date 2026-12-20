@@ -83,7 +83,7 @@ def test_startup_reports_an_unreadable_setting_without_its_value(monkeypatch, ca
 
 
 def test_capabilities_can_be_reduced_but_not_invented(make_settings, monkeypatch):
-    assert len(make_settings().local_capabilities) == 5
+    assert len(make_settings().local_capabilities) == 7
     monkeypatch.setenv("TWINOPS_LOCAL_CAPABILITIES", '["campuses:read"]')
     assert make_settings().local_capabilities == {"campuses:read"}
     monkeypatch.setenv("TWINOPS_LOCAL_CAPABILITIES", "[]")

@@ -199,10 +199,12 @@
                       "status": "active"
                     },
                     "capabilities": [
+                      "alerts:read",
                       "buildings:read",
                       "campuses:read",
                       "context:read",
                       "digital_twin:read",
+                      "energy:read",
                       "meters:read"
                     ]
                   },
@@ -1850,10 +1852,2018 @@
           }
         }
       }
+    },
+    "/api/v1/campuses/{campus_id}/energy/overview": {
+      "get": {
+        "tags": [
+          "energy"
+        ],
+        "summary": "Get Energy Overview",
+        "description": "Energy, demand, cost and alerts of a campus or one building, against the period before.",
+        "operationId": "get_energy_overview",
+        "parameters": [
+          {
+            "name": "campus_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Campus Id"
+            },
+            "example": "f61370cf-74ab-5f49-bf49-1c4110a62f98"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "24h",
+                "7d",
+                "30d"
+              ],
+              "type": "string",
+              "description": "Last 24 completed hours, or last 7 or 30 completed local days",
+              "default": "24h",
+              "title": "Period"
+            },
+            "description": "Last 24 completed hours, or last 7 or 30 completed local days",
+            "example": "7d"
+          },
+          {
+            "name": "building_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One building of this campus instead of all of them",
+              "title": "Building Id"
+            },
+            "description": "One building of this campus instead of all of them"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyOverviewResponse"
+                },
+                "example": {
+                  "data": {
+                    "scope": {
+                      "organization_id": "16e5528b-7468-5d22-a75c-7973924f38b9",
+                      "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+                      "campus_name": "Main Campus",
+                      "timezone": "Asia/Kolkata",
+                      "building_id": null
+                    },
+                    "period": "7d",
+                    "current_window": {
+                      "start": "2026-12-09T18:30:00Z",
+                      "end": "2026-12-16T18:30:00Z",
+                      "local_start": "2026-12-10T00:00:00+05:30",
+                      "local_end": "2026-12-17T00:00:00+05:30",
+                      "duration_hours": 168,
+                      "granularity": "day",
+                      "intervals": 7
+                    },
+                    "previous_window": {
+                      "start": "2026-12-02T18:30:00Z",
+                      "end": "2026-12-09T18:30:00Z",
+                      "local_start": "2026-12-03T00:00:00+05:30",
+                      "local_end": "2026-12-10T00:00:00+05:30",
+                      "duration_hours": 168,
+                      "granularity": "day",
+                      "intervals": 7
+                    },
+                    "energy": {
+                      "unit": "kWh",
+                      "current": {
+                        "complete": true,
+                        "reasons": [],
+                        "quality": {
+                          "expected": 672,
+                          "observed": 672,
+                          "valid": 672,
+                          "absent": 0,
+                          "missing": 0,
+                          "suspect": 0,
+                          "invalid": 0,
+                          "coverage": 1.0
+                        },
+                        "value": 31020.240107
+                      },
+                      "previous": {
+                        "complete": true,
+                        "reasons": [],
+                        "quality": {
+                          "expected": 672,
+                          "observed": 672,
+                          "valid": 672,
+                          "absent": 0,
+                          "missing": 0,
+                          "suspect": 0,
+                          "invalid": 0,
+                          "coverage": 1.0
+                        },
+                        "value": 31046.944073
+                      },
+                      "change": {
+                        "comparable": true,
+                        "absolute": -26.703966,
+                        "percent": -0.0860115763316723,
+                        "reasons": []
+                      }
+                    },
+                    "current_demand": {
+                      "unit": "kW",
+                      "current": {
+                        "complete": true,
+                        "reasons": [],
+                        "quality": {
+                          "expected": 4,
+                          "observed": 4,
+                          "valid": 4,
+                          "absent": 0,
+                          "missing": 0,
+                          "suspect": 0,
+                          "invalid": 0,
+                          "coverage": 1.0
+                        },
+                        "value": 141.603701,
+                        "interval": {
+                          "start": "2026-12-16T17:30:00Z",
+                          "end": "2026-12-16T18:30:00Z",
+                          "local_start": "2026-12-16T23:00:00+05:30",
+                          "local_end": "2026-12-17T00:00:00+05:30",
+                          "duration_hours": 1
+                        }
+                      },
+                      "previous": {
+                        "complete": true,
+                        "reasons": [],
+                        "quality": {
+                          "expected": 4,
+                          "observed": 4,
+                          "valid": 4,
+                          "absent": 0,
+                          "missing": 0,
+                          "suspect": 0,
+                          "invalid": 0,
+                          "coverage": 1.0
+                        },
+                        "value": 124.606045,
+                        "interval": {
+                          "start": "2026-12-09T17:30:00Z",
+                          "end": "2026-12-09T18:30:00Z",
+                          "local_start": "2026-12-09T23:00:00+05:30",
+                          "local_end": "2026-12-10T00:00:00+05:30",
+                          "duration_hours": 1
+                        }
+                      },
+                      "change": {
+                        "comparable": true,
+                        "absolute": 16.997656,
+                        "percent": 13.641116689001725,
+                        "reasons": []
+                      }
+                    },
+                    "peak_demand": {
+                      "unit": "kW",
+                      "current": {
+                        "complete": true,
+                        "reasons": [],
+                        "quality": {
+                          "expected": 672,
+                          "observed": 672,
+                          "valid": 672,
+                          "absent": 0,
+                          "missing": 0,
+                          "suspect": 0,
+                          "invalid": 0,
+                          "coverage": 1.0
+                        },
+                        "value": 344.351124,
+                        "interval_start": "2026-12-11T10:30:00Z",
+                        "lower_bound": 344.351124,
+                        "complete_hours": 168,
+                        "expected_hours": 168
+                      },
+                      "previous": {
+                        "complete": true,
+                        "reasons": [],
+                        "quality": {
+                          "expected": 672,
+                          "observed": 672,
+                          "valid": 672,
+                          "absent": 0,
+                          "missing": 0,
+                          "suspect": 0,
+                          "invalid": 0,
+                          "coverage": 1.0
+                        },
+                        "value": 358.461957,
+                        "interval_start": "2026-12-03T10:30:00Z",
+                        "lower_bound": 358.461957,
+                        "complete_hours": 168,
+                        "expected_hours": 168
+                      },
+                      "change": {
+                        "comparable": true,
+                        "absolute": -14.110833,
+                        "percent": -3.9364938801581113,
+                        "reasons": []
+                      }
+                    },
+                    "cost": {
+                      "current": {
+                        "complete": true,
+                        "reasons": [],
+                        "quality": {
+                          "expected": 672,
+                          "observed": 672,
+                          "valid": 672,
+                          "absent": 0,
+                          "missing": 0,
+                          "suspect": 0,
+                          "invalid": 0,
+                          "coverage": 1.0
+                        },
+                        "value": "263672.0409095",
+                        "currency": "INR",
+                        "priced": 672,
+                        "tariff_coverage": 1.0
+                      },
+                      "previous": {
+                        "complete": true,
+                        "reasons": [],
+                        "quality": {
+                          "expected": 672,
+                          "observed": 672,
+                          "valid": 672,
+                          "absent": 0,
+                          "missing": 0,
+                          "suspect": 0,
+                          "invalid": 0,
+                          "coverage": 1.0
+                        },
+                        "value": "263899.0246205",
+                        "currency": "INR",
+                        "priced": 672,
+                        "tariff_coverage": 1.0
+                      },
+                      "change": {
+                        "comparable": true,
+                        "absolute": "-226.983711",
+                        "percent": -0.0860115763316723,
+                        "reasons": []
+                      }
+                    },
+                    "series": {
+                      "current": [
+                        {
+                          "interval_id": "day-20261209T183000Z",
+                          "start": "2026-12-09T18:30:00Z",
+                          "end": "2026-12-10T18:30:00Z",
+                          "local_start": "2026-12-10T00:00:00+05:30",
+                          "energy_kwh": 4363.829533,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261210T183000Z",
+                          "start": "2026-12-10T18:30:00Z",
+                          "end": "2026-12-11T18:30:00Z",
+                          "local_start": "2026-12-11T00:00:00+05:30",
+                          "energy_kwh": 5064.08519,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261211T183000Z",
+                          "start": "2026-12-11T18:30:00Z",
+                          "end": "2026-12-12T18:30:00Z",
+                          "local_start": "2026-12-12T00:00:00+05:30",
+                          "energy_kwh": 3904.060668,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261212T183000Z",
+                          "start": "2026-12-12T18:30:00Z",
+                          "end": "2026-12-13T18:30:00Z",
+                          "local_start": "2026-12-13T00:00:00+05:30",
+                          "energy_kwh": 4032.182344,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261213T183000Z",
+                          "start": "2026-12-13T18:30:00Z",
+                          "end": "2026-12-14T18:30:00Z",
+                          "local_start": "2026-12-14T00:00:00+05:30",
+                          "energy_kwh": 4576.245792,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261214T183000Z",
+                          "start": "2026-12-14T18:30:00Z",
+                          "end": "2026-12-15T18:30:00Z",
+                          "local_start": "2026-12-15T00:00:00+05:30",
+                          "energy_kwh": 4211.835133,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261215T183000Z",
+                          "start": "2026-12-15T18:30:00Z",
+                          "end": "2026-12-16T18:30:00Z",
+                          "local_start": "2026-12-16T00:00:00+05:30",
+                          "energy_kwh": 4868.001447,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        }
+                      ],
+                      "previous": [
+                        {
+                          "interval_id": "day-20261202T183000Z",
+                          "start": "2026-12-02T18:30:00Z",
+                          "end": "2026-12-03T18:30:00Z",
+                          "local_start": "2026-12-03T00:00:00+05:30",
+                          "energy_kwh": 5143.270333,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261203T183000Z",
+                          "start": "2026-12-03T18:30:00Z",
+                          "end": "2026-12-04T18:30:00Z",
+                          "local_start": "2026-12-04T00:00:00+05:30",
+                          "energy_kwh": 3981.481779,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261204T183000Z",
+                          "start": "2026-12-04T18:30:00Z",
+                          "end": "2026-12-05T18:30:00Z",
+                          "local_start": "2026-12-05T00:00:00+05:30",
+                          "energy_kwh": 4718.653526,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261205T183000Z",
+                          "start": "2026-12-05T18:30:00Z",
+                          "end": "2026-12-06T18:30:00Z",
+                          "local_start": "2026-12-06T00:00:00+05:30",
+                          "energy_kwh": 3918.368474,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261206T183000Z",
+                          "start": "2026-12-06T18:30:00Z",
+                          "end": "2026-12-07T18:30:00Z",
+                          "local_start": "2026-12-07T00:00:00+05:30",
+                          "energy_kwh": 3937.658194,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261207T183000Z",
+                          "start": "2026-12-07T18:30:00Z",
+                          "end": "2026-12-08T18:30:00Z",
+                          "local_start": "2026-12-08T00:00:00+05:30",
+                          "energy_kwh": 5114.706042,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        },
+                        {
+                          "interval_id": "day-20261208T183000Z",
+                          "start": "2026-12-08T18:30:00Z",
+                          "end": "2026-12-09T18:30:00Z",
+                          "local_start": "2026-12-09T00:00:00+05:30",
+                          "energy_kwh": 4232.805725,
+                          "complete": true,
+                          "quality": {
+                            "expected": 96,
+                            "observed": 96,
+                            "valid": 96,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          }
+                        }
+                      ]
+                    },
+                    "buildings": [
+                      {
+                        "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+                        "code": "a",
+                        "name": "Engineering Block",
+                        "asset_status": "active",
+                        "energy": {
+                          "complete": true,
+                          "reasons": [],
+                          "quality": {
+                            "expected": 168,
+                            "observed": 168,
+                            "valid": 168,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          },
+                          "value": 12100.694564
+                        },
+                        "demand": {
+                          "complete": true,
+                          "reasons": [],
+                          "quality": {
+                            "expected": 1,
+                            "observed": 1,
+                            "valid": 1,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          },
+                          "value": 52.644706
+                        },
+                        "share_percent": 39.009029337814084,
+                        "share_reason": null,
+                        "open_alerts": 2,
+                        "status": "attention"
+                      },
+                      {
+                        "building_id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+                        "code": "b",
+                        "name": "Central Library",
+                        "asset_status": "active",
+                        "energy": {
+                          "complete": true,
+                          "reasons": [],
+                          "quality": {
+                            "expected": 168,
+                            "observed": 168,
+                            "valid": 168,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          },
+                          "value": 8682.466402
+                        },
+                        "demand": {
+                          "complete": true,
+                          "reasons": [],
+                          "quality": {
+                            "expected": 1,
+                            "observed": 1,
+                            "valid": 1,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          },
+                          "value": 42.583948
+                        },
+                        "share_percent": 27.98968148554312,
+                        "share_reason": null,
+                        "open_alerts": 1,
+                        "status": "attention"
+                      },
+                      {
+                        "building_id": "be2fd04b-d2e0-5ae2-8b72-a78801df63fd",
+                        "code": "c",
+                        "name": "Science Centre",
+                        "asset_status": "active",
+                        "energy": {
+                          "complete": true,
+                          "reasons": [],
+                          "quality": {
+                            "expected": 168,
+                            "observed": 168,
+                            "valid": 168,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          },
+                          "value": 6516.255866
+                        },
+                        "demand": {
+                          "complete": true,
+                          "reasons": [],
+                          "quality": {
+                            "expected": 1,
+                            "observed": 1,
+                            "valid": 1,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          },
+                          "value": 27.935117
+                        },
+                        "share_percent": 21.006464951667308,
+                        "share_reason": null,
+                        "open_alerts": 0,
+                        "status": "normal"
+                      },
+                      {
+                        "building_id": "e32b0e55-8a2d-5788-b0a5-4cb5af1724cb",
+                        "code": "d",
+                        "name": "Administration",
+                        "asset_status": "active",
+                        "energy": {
+                          "complete": true,
+                          "reasons": [],
+                          "quality": {
+                            "expected": 168,
+                            "observed": 168,
+                            "valid": 168,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          },
+                          "value": 3720.823275
+                        },
+                        "demand": {
+                          "complete": true,
+                          "reasons": [],
+                          "quality": {
+                            "expected": 1,
+                            "observed": 1,
+                            "valid": 1,
+                            "absent": 0,
+                            "missing": 0,
+                            "suspect": 0,
+                            "invalid": 0,
+                            "coverage": 1.0
+                          },
+                          "value": 18.43993
+                        },
+                        "share_percent": 11.994824224975494,
+                        "share_reason": null,
+                        "open_alerts": 0,
+                        "status": "normal"
+                      }
+                    ],
+                    "alerts": {
+                      "current_total": 5,
+                      "current_open": 3,
+                      "previous_total": 0,
+                      "previous_open": null,
+                      "change": {
+                        "absolute": 5,
+                        "percent": null,
+                        "reasons": [
+                          "zero_baseline"
+                        ]
+                      },
+                      "reasons": [
+                        "status_history_not_stored"
+                      ],
+                      "markers": [
+                        {
+                          "interval_id": "day-20261214T183000Z",
+                          "total": 1,
+                          "open": 0,
+                          "alerts": [
+                            {
+                              "id": "86accb28-ea59-51a4-adc3-429c0d753331",
+                              "building_id": "e32b0e55-8a2d-5788-b0a5-4cb5af1724cb",
+                              "severity": "low",
+                              "status": "resolved",
+                              "title": "Load returned to normal",
+                              "occurred_at": "2026-12-15T09:29:00Z"
+                            }
+                          ]
+                        },
+                        {
+                          "interval_id": "day-20261215T183000Z",
+                          "total": 4,
+                          "open": 3,
+                          "alerts": [
+                            {
+                              "id": "3f14a70c-1cb2-5ee9-996e-d1869c9c526f",
+                              "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+                              "severity": "high",
+                              "status": "open",
+                              "title": "Unusual power spike",
+                              "occurred_at": "2026-12-16T18:17:00Z"
+                            },
+                            {
+                              "id": "78042cca-8afd-5a98-b585-fce022bcf16b",
+                              "building_id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+                              "severity": "medium",
+                              "status": "open",
+                              "title": "HVAC running after hours",
+                              "occurred_at": "2026-12-16T17:47:00Z"
+                            },
+                            {
+                              "id": "2d998ed7-a214-5234-9428-c9c6887bd1f9",
+                              "building_id": "be2fd04b-d2e0-5ae2-8b72-a78801df63fd",
+                              "severity": "low",
+                              "status": "resolved",
+                              "title": "Meter connection restored",
+                              "occurred_at": "2026-12-16T16:29:00Z"
+                            },
+                            {
+                              "id": "a35b4f9d-f778-5dc3-981c-4a22e870b11d",
+                              "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+                              "severity": "medium",
+                              "status": "open",
+                              "title": "High standby load",
+                              "occurred_at": "2026-12-16T13:29:00Z"
+                            }
+                          ]
+                        }
+                      ],
+                      "markers_truncated": false
+                    },
+                    "tariffs": {
+                      "periods": [
+                        {
+                          "effective_from": "2026-10-17T18:30:00Z",
+                          "effective_to": null,
+                          "currency": "INR",
+                          "rate_per_kwh": "8.50"
+                        }
+                      ],
+                      "truncated": false
+                    },
+                    "provenance": [
+                      {
+                        "source_type": "synthetic",
+                        "generator_version": "synthetic-1",
+                        "seed": 20261216,
+                        "readings": 2688
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "request_id": "example-request-id",
+                    "schema_version": "1.0",
+                    "source": [
+                      "synthetic"
+                    ],
+                    "snapshot_at": "2026-12-16T18:30:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/energy/overview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "No identity is configured",
+                  "code": "IDENTITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/energy/overview"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "This identity may not read this resource",
+                  "code": "CAPABILITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/energy/overview"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Resource not found",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/energy/overview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "The request is not valid",
+                  "code": "VALIDATION_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/energy/overview",
+                  "errors": [
+                    {
+                      "field": "query",
+                      "code": "extra_forbidden"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/energy/overview"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/energy/overview"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/campuses/{campus_id}/energy/overview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "List Alerts",
+        "description": "Alerts of the whole organization, newest first.",
+        "operationId": "list_alerts",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            },
+            "example": 2
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "campus_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Campus Id"
+            }
+          },
+          {
+            "name": "building_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Building Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "acknowledged",
+                    "resolved"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            },
+            "example": "open"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Included. 30 days before end if left out",
+              "title": "Start"
+            },
+            "description": "Included. 30 days before end if left out"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Excluded. The reporting snapshot if left out. At most 90 days after start",
+              "title": "End"
+            },
+            "description": "Excluded. The reporting snapshot if left out. At most 90 days after start"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertListResponse"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "3f14a70c-1cb2-5ee9-996e-d1869c9c526f",
+                      "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+                      "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+                      "meter_id": null,
+                      "type": "power_spike",
+                      "severity": "high",
+                      "status": "open",
+                      "title": "Unusual power spike",
+                      "description": "The lab circuit exceeded its synthetic demand threshold of 85 kW. Check the equipment schedule before investigating further.",
+                      "occurred_at": "2026-12-16T18:17:00Z",
+                      "resolved_at": null,
+                      "source_type": "synthetic"
+                    },
+                    {
+                      "id": "78042cca-8afd-5a98-b585-fce022bcf16b",
+                      "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+                      "building_id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+                      "meter_id": null,
+                      "type": "after_hours_operation",
+                      "severity": "medium",
+                      "status": "open",
+                      "title": "HVAC running after hours",
+                      "description": "Cooling continued past the scheduled closing time in the east reading room.",
+                      "occurred_at": "2026-12-16T17:47:00Z",
+                      "resolved_at": null,
+                      "source_type": "synthetic"
+                    }
+                  ],
+                  "meta": {
+                    "request_id": "example-request-id",
+                    "schema_version": "1.0",
+                    "source": [
+                      "synthetic"
+                    ],
+                    "pagination": {
+                      "limit": 2,
+                      "offset": 0,
+                      "returned": 2,
+                      "total": 4
+                    },
+                    "start": "2026-11-16T18:30:00Z",
+                    "end": "2026-12-16T18:30:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "No identity is configured",
+                  "code": "IDENTITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "This identity may not read this resource",
+                  "code": "CAPABILITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Resource not found",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "The request is not valid",
+                  "code": "VALIDATION_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts",
+                  "errors": [
+                    {
+                      "field": "query",
+                      "code": "extra_forbidden"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{alert_id}": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Get Alert",
+        "description": "One alert.",
+        "operationId": "get_alert",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            },
+            "example": "3f14a70c-1cb2-5ee9-996e-d1869c9c526f"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertResponse"
+                },
+                "example": {
+                  "data": {
+                    "id": "3f14a70c-1cb2-5ee9-996e-d1869c9c526f",
+                    "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+                    "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+                    "meter_id": null,
+                    "type": "power_spike",
+                    "severity": "high",
+                    "status": "open",
+                    "title": "Unusual power spike",
+                    "description": "The lab circuit exceeded its synthetic demand threshold of 85 kW. Check the equipment schedule before investigating further.",
+                    "occurred_at": "2026-12-16T18:17:00Z",
+                    "resolved_at": null,
+                    "source_type": "synthetic"
+                  },
+                  "meta": {
+                    "request_id": "example-request-id",
+                    "schema_version": "1.0",
+                    "source": [
+                      "synthetic"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "This API accepts no body",
+                  "code": "BODY_NOT_SUPPORTED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts/{alert_id}"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unauthorized",
+                  "status": 401,
+                  "detail": "No identity is configured",
+                  "code": "IDENTITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts/{alert_id}"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "This identity may not read this resource",
+                  "code": "CAPABILITY_REQUIRED",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts/{alert_id}"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Resource not found",
+                  "code": "RESOURCE_NOT_FOUND",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts/{alert_id}"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Unprocessable Entity",
+                  "status": 422,
+                  "detail": "The request is not valid",
+                  "code": "VALIDATION_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts/{alert_id}",
+                  "errors": [
+                    {
+                      "field": "query",
+                      "code": "extra_forbidden"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Try again shortly",
+                  "code": "TOO_MANY_REQUESTS",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts/{alert_id}"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "An unexpected error occurred",
+                  "code": "INTERNAL_ERROR",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts/{alert_id}"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Service Unavailable",
+                  "status": 503,
+                  "detail": "The database is temporarily unavailable",
+                  "code": "DATABASE_UNAVAILABLE",
+                  "request_id": "example-request-id",
+                  "instance": "/api/v1/alerts/{alert_id}"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Alert": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "campus_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Campus Id"
+          },
+          "building_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Building Id"
+          },
+          "meter_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meter Id",
+            "description": "Null if it is not about one measurement stream"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Severity"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "acknowledged",
+              "resolved"
+            ],
+            "title": "Status",
+            "description": "As stored now. Earlier statuses are not kept"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Text of the alert. A number in it is not a measurement of this system"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "source_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "historical_observed",
+                  "replayed",
+                  "synthetic",
+                  "simulated",
+                  "imputed",
+                  "predicted",
+                  "physical_live"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Type",
+            "description": "Where it came from. Null if not recorded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "campus_id",
+          "building_id",
+          "meter_id",
+          "type",
+          "severity",
+          "status",
+          "title",
+          "description",
+          "occurred_at",
+          "resolved_at",
+          "source_type"
+        ],
+        "title": "Alert"
+      },
+      "AlertChange": {
+        "properties": {
+          "absolute": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absolute"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "current_unavailable",
+                "previous_unavailable",
+                "current_partial",
+                "previous_partial",
+                "unequal_duration",
+                "different_currency",
+                "zero_baseline"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "absolute",
+          "percent",
+          "reasons"
+        ],
+        "title": "AlertChange"
+      },
+      "AlertListMeta": {
+        "properties": {
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "default": "1.0"
+          },
+          "source": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "historical_observed",
+                "replayed",
+                "synthetic",
+                "simulated",
+                "imputed",
+                "predicted",
+                "physical_live"
+              ]
+            },
+            "type": "array",
+            "title": "Source",
+            "description": "Every kind of data source recorded for the organization, in alphabetical order"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start",
+            "description": "Start of the range that was searched, included"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End",
+            "description": "End of the range that was searched, excluded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "schema_version",
+          "source",
+          "pagination",
+          "start",
+          "end"
+        ],
+        "title": "AlertListMeta"
+      },
+      "AlertListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/AlertListMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "AlertListResponse"
+      },
+      "AlertMarker": {
+        "properties": {
+          "interval_id": {
+            "type": "string",
+            "title": "Interval Id"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "open": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open"
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/MarkedAlert"
+            },
+            "type": "array",
+            "title": "Alerts",
+            "description": "Newest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "interval_id",
+          "total",
+          "open",
+          "alerts"
+        ],
+        "title": "AlertMarker"
+      },
+      "AlertOverview": {
+        "properties": {
+          "current_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Total"
+          },
+          "current_open": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Open",
+            "description": "Of current_total, those open at the snapshot"
+          },
+          "previous_total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Total"
+          },
+          "previous_open": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Open",
+            "description": "Always null: past statuses are not stored"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlertChange"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of the totals"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "capability_required",
+                "resolved_after_snapshot",
+                "status_history_not_stored"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "markers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AlertMarker"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Markers",
+            "description": "Intervals with alerts, oldest first"
+          },
+          "markers_truncated": {
+            "type": "boolean",
+            "title": "Markers Truncated",
+            "description": "True if only the newest 100 alerts are listed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_total",
+          "current_open",
+          "previous_total",
+          "previous_open",
+          "change",
+          "reasons",
+          "markers",
+          "markers_truncated"
+        ],
+        "title": "AlertOverview",
+        "description": "Alerts that occurred in the period. Null with a reason if they may not or cannot be told."
+      },
+      "AlertResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Alert"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DomainMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "AlertResponse"
+      },
+      "Amount": {
+        "properties": {
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "False if any of it is missing. Then reasons says why"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_active_stream",
+                "unmetered_building",
+                "no_valid_readings",
+                "incomplete_readings",
+                "no_complete_hour",
+                "no_tariff",
+                "tariff_changes_inside_interval",
+                "mixed_currencies"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Sum of valid readings. Null if there are none"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complete",
+          "reasons",
+          "quality",
+          "value"
+        ],
+        "title": "Amount"
+      },
       "Area": {
         "properties": {
           "x": {
@@ -1998,6 +4008,102 @@
         ],
         "title": "BuildingResponse"
       },
+      "BuildingUsage": {
+        "properties": {
+          "building_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Building Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "asset_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Asset Status"
+          },
+          "energy": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "demand": {
+            "$ref": "#/components/schemas/Amount",
+            "description": "Last completed hour before the snapshot"
+          },
+          "share_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Percent",
+            "description": "Of the energy in scope. Not rounded"
+          },
+          "share_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_valid_readings",
+                  "building_without_data",
+                  "total_not_positive"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Reason",
+            "description": "Why there is no share"
+          },
+          "open_alerts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Alerts"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "attention",
+              "unknown"
+            ],
+            "title": "Status",
+            "description": "Attention: has open alerts. Unknown: no valid energy, or alerts not known"
+          }
+        },
+        "type": "object",
+        "required": [
+          "building_id",
+          "code",
+          "name",
+          "asset_status",
+          "energy",
+          "demand",
+          "share_percent",
+          "share_reason",
+          "open_alerts",
+          "status"
+        ],
+        "title": "BuildingUsage"
+      },
       "Campus": {
         "properties": {
           "id": {
@@ -2073,6 +4179,62 @@
         ],
         "title": "CampusResponse"
       },
+      "Change": {
+        "properties": {
+          "comparable": {
+            "type": "boolean",
+            "title": "Comparable"
+          },
+          "absolute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absolute"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent",
+            "description": "Null if not comparable or if previous is zero"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "current_unavailable",
+                "previous_unavailable",
+                "current_partial",
+                "previous_partial",
+                "unequal_duration",
+                "different_currency",
+                "zero_baseline"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comparable",
+          "absolute",
+          "percent",
+          "reasons"
+        ],
+        "title": "Change",
+        "description": "Current minus previous. Given only when both are complete and equally long."
+      },
       "Component": {
         "properties": {
           "building_id": {
@@ -2113,7 +4275,9 @@
                 "campuses:read",
                 "buildings:read",
                 "meters:read",
-                "digital_twin:read"
+                "digital_twin:read",
+                "energy:read",
+                "alerts:read"
               ]
             },
             "type": "array",
@@ -2143,6 +4307,243 @@
           "meta"
         ],
         "title": "ContextResponse"
+      },
+      "CostAmount": {
+        "properties": {
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "False if any of it is missing. Then reasons says why"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_active_stream",
+                "unmetered_building",
+                "no_valid_readings",
+                "incomplete_readings",
+                "no_complete_hour",
+                "no_tariff",
+                "tariff_changes_inside_interval",
+                "mixed_currencies"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Exact decimal. Covers the priced readings only"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "priced": {
+            "type": "integer",
+            "title": "Priced",
+            "description": "Valid readings with a tariff"
+          },
+          "tariff_coverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tariff Coverage",
+            "description": "priced / valid readings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complete",
+          "reasons",
+          "quality",
+          "value",
+          "currency",
+          "priced",
+          "tariff_coverage"
+        ],
+        "title": "CostAmount"
+      },
+      "CostChange": {
+        "properties": {
+          "comparable": {
+            "type": "boolean",
+            "title": "Comparable"
+          },
+          "absolute": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Absolute",
+            "description": "Exact decimal, in the currency of both costs"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "current_unavailable",
+                "previous_unavailable",
+                "current_partial",
+                "previous_partial",
+                "unequal_duration",
+                "different_currency",
+                "zero_baseline"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comparable",
+          "absolute",
+          "percent",
+          "reasons"
+        ],
+        "title": "CostChange"
+      },
+      "CostMetric": {
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/CostAmount"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/CostAmount"
+          },
+          "change": {
+            "$ref": "#/components/schemas/CostChange"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current",
+          "previous",
+          "change"
+        ],
+        "title": "CostMetric"
+      },
+      "DemandAmount": {
+        "properties": {
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "False if any of it is missing. Then reasons says why"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_active_stream",
+                "unmetered_building",
+                "no_valid_readings",
+                "incomplete_readings",
+                "no_complete_hour",
+                "no_tariff",
+                "tariff_changes_inside_interval",
+                "mixed_currencies"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Sum of valid readings. Null if there are none"
+          },
+          "interval": {
+            "$ref": "#/components/schemas/Interval"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complete",
+          "reasons",
+          "quality",
+          "value",
+          "interval"
+        ],
+        "title": "DemandAmount"
+      },
+      "DemandMetric": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "const": "kW",
+            "title": "Unit",
+            "default": "kW"
+          },
+          "current": {
+            "$ref": "#/components/schemas/DemandAmount"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/DemandAmount",
+            "description": "The same hour one period earlier"
+          },
+          "change": {
+            "$ref": "#/components/schemas/Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit",
+          "current",
+          "previous",
+          "change"
+        ],
+        "title": "DemandMetric",
+        "description": "Average demand in the last completed hour before the snapshot, whatever the period."
       },
       "DigitalTwin": {
         "properties": {
@@ -2301,6 +4702,123 @@
         ],
         "title": "DomainMeta"
       },
+      "EnergyMetric": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "const": "kWh",
+            "title": "Unit",
+            "default": "kWh"
+          },
+          "current": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "change": {
+            "$ref": "#/components/schemas/Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit",
+          "current",
+          "previous",
+          "change"
+        ],
+        "title": "EnergyMetric"
+      },
+      "EnergyOverview": {
+        "properties": {
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "title": "Period"
+          },
+          "current_window": {
+            "$ref": "#/components/schemas/ReportingWindow"
+          },
+          "previous_window": {
+            "$ref": "#/components/schemas/ReportingWindow"
+          },
+          "energy": {
+            "$ref": "#/components/schemas/EnergyMetric"
+          },
+          "current_demand": {
+            "$ref": "#/components/schemas/DemandMetric"
+          },
+          "peak_demand": {
+            "$ref": "#/components/schemas/PeakMetric"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/CostMetric"
+          },
+          "series": {
+            "$ref": "#/components/schemas/Series"
+          },
+          "buildings": {
+            "items": {
+              "$ref": "#/components/schemas/BuildingUsage"
+            },
+            "type": "array",
+            "title": "Buildings"
+          },
+          "alerts": {
+            "$ref": "#/components/schemas/AlertOverview"
+          },
+          "tariffs": {
+            "$ref": "#/components/schemas/Tariffs"
+          },
+          "provenance": {
+            "items": {
+              "$ref": "#/components/schemas/Provenance"
+            },
+            "type": "array",
+            "title": "Provenance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scope",
+          "period",
+          "current_window",
+          "previous_window",
+          "energy",
+          "current_demand",
+          "peak_demand",
+          "cost",
+          "series",
+          "buildings",
+          "alerts",
+          "tariffs",
+          "provenance"
+        ],
+        "title": "EnergyOverview"
+      },
+      "EnergyOverviewResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EnergyOverview"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/SnapshotMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "EnergyOverviewResponse"
+      },
       "Envelope_Liveness_": {
         "properties": {
           "data": {
@@ -2332,6 +4850,45 @@
           "meta"
         ],
         "title": "Envelope[Readiness]"
+      },
+      "Interval": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "local_start": {
+            "type": "string",
+            "title": "Local Start",
+            "description": "The same instant as start, on the campus clock"
+          },
+          "local_end": {
+            "type": "string",
+            "title": "Local End",
+            "description": "The same instant as end, on the campus clock"
+          },
+          "duration_hours": {
+            "type": "integer",
+            "title": "Duration Hours",
+            "description": "Elapsed hours. A local day can have 23 or 25"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "local_start",
+          "local_end",
+          "duration_hours"
+        ],
+        "title": "Interval",
+        "description": "From start up to, but not including, end."
       },
       "Liveness": {
         "properties": {
@@ -2367,6 +4924,57 @@
           "kind"
         ],
         "title": "LocalIdentity"
+      },
+      "MarkedAlert": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "building_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Building Id"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Severity"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "acknowledged",
+              "resolved"
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "building_id",
+          "severity",
+          "status",
+          "title",
+          "occurred_at"
+        ],
+        "title": "MarkedAlert"
       },
       "Meta": {
         "properties": {
@@ -2605,6 +5213,233 @@
         ],
         "title": "Pagination"
       },
+      "PeakAmount": {
+        "properties": {
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "False if any of it is missing. Then reasons says why"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_active_stream",
+                "unmetered_building",
+                "no_valid_readings",
+                "incomplete_readings",
+                "no_complete_hour",
+                "no_tariff",
+                "tariff_changes_inside_interval",
+                "mixed_currencies"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Highest hour in which every stream was valid"
+          },
+          "interval_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Start",
+            "description": "When that hour began"
+          },
+          "lower_bound": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower Bound",
+            "description": "Most demand seen in any hour, also incomplete ones. The peak is not below it"
+          },
+          "complete_hours": {
+            "type": "integer",
+            "title": "Complete Hours"
+          },
+          "expected_hours": {
+            "type": "integer",
+            "title": "Expected Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "complete",
+          "reasons",
+          "quality",
+          "value",
+          "interval_start",
+          "lower_bound",
+          "complete_hours",
+          "expected_hours"
+        ],
+        "title": "PeakAmount"
+      },
+      "PeakMetric": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "const": "kW",
+            "title": "Unit",
+            "default": "kW"
+          },
+          "current": {
+            "$ref": "#/components/schemas/PeakAmount"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/PeakAmount"
+          },
+          "change": {
+            "$ref": "#/components/schemas/Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit",
+          "current",
+          "previous",
+          "change"
+        ],
+        "title": "PeakMetric",
+        "description": "Highest hourly average of all buildings added together, not the sum of their peaks."
+      },
+      "Provenance": {
+        "properties": {
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "historical_observed",
+              "replayed",
+              "synthetic",
+              "simulated",
+              "imputed",
+              "predicted",
+              "physical_live"
+            ],
+            "title": "Source Type"
+          },
+          "generator_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generator Version"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "readings": {
+            "type": "integer",
+            "title": "Readings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_type",
+          "generator_version",
+          "seed",
+          "readings"
+        ],
+        "title": "Provenance",
+        "description": "Where the readings of both windows came from."
+      },
+      "Quality": {
+        "properties": {
+          "expected": {
+            "type": "integer",
+            "title": "Expected"
+          },
+          "observed": {
+            "type": "integer",
+            "title": "Observed",
+            "description": "Rows that exist, whatever their quality"
+          },
+          "valid": {
+            "type": "integer",
+            "title": "Valid",
+            "description": "The only readings used in a calculation"
+          },
+          "absent": {
+            "type": "integer",
+            "title": "Absent",
+            "description": "Expected, but there is no row"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing",
+            "description": "A row says that the value is missing"
+          },
+          "suspect": {
+            "type": "integer",
+            "title": "Suspect"
+          },
+          "invalid": {
+            "type": "integer",
+            "title": "Invalid"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage",
+            "description": "valid / expected. Null if nothing is expected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected",
+          "observed",
+          "valid",
+          "absent",
+          "missing",
+          "suspect",
+          "invalid",
+          "coverage"
+        ],
+        "title": "Quality",
+        "description": "Expected counts calendar hours times streams, so it does not depend on stored rows."
+      },
       "Readiness": {
         "properties": {
           "status": {
@@ -2633,6 +5468,180 @@
           "migrations"
         ],
         "title": "Readiness"
+      },
+      "ReportingWindow": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "local_start": {
+            "type": "string",
+            "title": "Local Start",
+            "description": "The same instant as start, on the campus clock"
+          },
+          "local_end": {
+            "type": "string",
+            "title": "Local End",
+            "description": "The same instant as end, on the campus clock"
+          },
+          "duration_hours": {
+            "type": "integer",
+            "title": "Duration Hours",
+            "description": "Elapsed hours. A local day can have 23 or 25"
+          },
+          "granularity": {
+            "type": "string",
+            "enum": [
+              "hour",
+              "day"
+            ],
+            "title": "Granularity"
+          },
+          "intervals": {
+            "type": "integer",
+            "title": "Intervals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "local_start",
+          "local_end",
+          "duration_hours",
+          "granularity",
+          "intervals"
+        ],
+        "title": "ReportingWindow"
+      },
+      "Scope": {
+        "properties": {
+          "organization_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Organization Id"
+          },
+          "campus_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Campus Id"
+          },
+          "campus_name": {
+            "type": "string",
+            "title": "Campus Name"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "building_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Building Id",
+            "description": "Null for the whole campus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "organization_id",
+          "campus_id",
+          "campus_name",
+          "timezone",
+          "building_id"
+        ],
+        "title": "Scope"
+      },
+      "Series": {
+        "properties": {
+          "current": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesPoint"
+            },
+            "type": "array",
+            "title": "Current"
+          },
+          "previous": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesPoint"
+            },
+            "type": "array",
+            "title": "Previous"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current",
+          "previous"
+        ],
+        "title": "Series",
+        "description": "Every expected interval, also those without readings. Both lists are equally long."
+      },
+      "SeriesPoint": {
+        "properties": {
+          "interval_id": {
+            "type": "string",
+            "title": "Interval Id",
+            "description": "Stable. Alert markers refer to it"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "local_start": {
+            "type": "string",
+            "title": "Local Start"
+          },
+          "energy_kwh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Kwh",
+            "description": "Null if no reading was valid. Never zero then"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/Quality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "interval_id",
+          "start",
+          "end",
+          "local_start",
+          "energy_kwh",
+          "complete",
+          "quality"
+        ],
+        "title": "SeriesPoint"
       },
       "Site": {
         "properties": {
@@ -2718,6 +5727,68 @@
           "snapshot_at"
         ],
         "title": "SnapshotMeta"
+      },
+      "TariffPeriod": {
+        "properties": {
+          "effective_from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Effective From"
+          },
+          "effective_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective To",
+            "description": "Null if it has no planned end"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "rate_per_kwh": {
+            "type": "string",
+            "title": "Rate Per Kwh",
+            "description": "Exact decimal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "effective_from",
+          "effective_to",
+          "currency",
+          "rate_per_kwh"
+        ],
+        "title": "TariffPeriod"
+      },
+      "Tariffs": {
+        "properties": {
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/TariffPeriod"
+            },
+            "type": "array",
+            "title": "Periods",
+            "description": "Valid in either window, newest first"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "True if there are more than the 100 listed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "periods",
+          "truncated"
+        ],
+        "title": "Tariffs"
       },
       "Volume": {
         "properties": {

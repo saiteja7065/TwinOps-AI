@@ -1,6 +1,6 @@
 # TwinOps AI backend
 
-A local FastAPI service backed by PostgreSQL 17 in Docker. It has two health endpoints, [seven read-only endpoints](../docs/api/core-domain-api.md) for campuses, buildings, meters and site plans, a tenant-isolated database and a command that loads [synthetic sample data](../docs/datasets/synthetic-dataset.md). Energy and alert endpoints come next. The [schema](../docs/architecture/database-schema.md) and [security](../docs/architecture/database-security.md) guides explain the database.
+A local FastAPI service backed by PostgreSQL 17 in Docker. It has two health endpoints, [seven read-only endpoints](../docs/api/core-domain-api.md) for campuses, buildings, meters and site plans, [three more](../docs/api/energy-and-alerts-api.md) for energy and alerts, a tenant-isolated database and a command that loads [synthetic sample data](../docs/datasets/synthetic-dataset.md). The [schema](../docs/architecture/database-schema.md) and [security](../docs/architecture/database-security.md) guides explain the database.
 
 Run every command in PowerShell from the repository root unless a step says otherwise. You need Docker Desktop running, about 2 GB of free disk and ports 5432 and 8000 free. On a 16 GB laptop, close other large programs before starting Docker.
 

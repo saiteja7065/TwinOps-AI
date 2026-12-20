@@ -24,14 +24,14 @@ class ReferenceDataset:
 
     generator_version: str
     snapshot_at: datetime  # exclusive: the last interval ends exactly here
-    # What each organization must have registered: the seed, and the hash of every batch.
-    batches: Mapping[UUID, tuple[int, frozenset[str]]]
+    # What each organization must have registered: the seed, and the ID, hash and size of each batch
+    batches: Mapping[UUID, tuple[int, frozenset[tuple[UUID, str, int]]]]
 
     def registration(self, organization_id: UUID) -> Counter[BatchRecord]:
-        seed, hashes = self.batches[organization_id]
+        seed, batches = self.batches[organization_id]
         return Counter(
-            BatchRecord(self.generator_version, seed, sha256, "completed", "synthetic")
-            for sha256 in hashes
+            BatchRecord(id, self.generator_version, seed, sha256, rows, "completed", "synthetic")
+            for id, sha256, rows in batches
         )
 
 
@@ -44,8 +44,16 @@ SYNTHETIC_1 = ReferenceDataset(
             20261216,
             frozenset(
                 {
-                    "1270c1908b37e0aa571ea97d022d3fbc23e662ac168f48eac0a7cabe3d0afa8b",  # readings
-                    "d77a8cb50fbf2324e07ecea08d31822e08dd68ab150930712433fce3775f74ad",  # alerts
+                    (  # readings
+                        UUID("34fd9662-7369-583c-a83e-2b3fe6c57c68"),
+                        "1270c1908b37e0aa571ea97d022d3fbc23e662ac168f48eac0a7cabe3d0afa8b",
+                        23040,
+                    ),
+                    (  # alerts
+                        UUID("474caec2-b29f-5353-b080-c94b478bdd1c"),
+                        "d77a8cb50fbf2324e07ecea08d31822e08dd68ab150930712433fce3775f74ad",
+                        7,
+                    ),
                 }
             ),
         ),
@@ -53,8 +61,16 @@ SYNTHETIC_1 = ReferenceDataset(
             4242,
             frozenset(
                 {
-                    "1ea0c5b631db568a67d069dbc86ae850973170d0324e4b1ce61212def1b5afe7",  # readings
-                    "322c5fbebbcefd07ece7979e50e64b0d5ff078fdb9aae4ab75bdd284bb5e404d",  # alerts
+                    (  # readings
+                        UUID("0bf7c533-d3c3-5b1b-ae42-68b1bb4e1aec"),
+                        "1ea0c5b631db568a67d069dbc86ae850973170d0324e4b1ce61212def1b5afe7",
+                        48,
+                    ),
+                    (  # alerts
+                        UUID("b71f8894-a447-5003-a2b6-788390915ea8"),
+                        "322c5fbebbcefd07ece7979e50e64b0d5ff078fdb9aae4ab75bdd284bb5e404d",
+                        1,
+                    ),
                 }
             ),
         ),
@@ -80,4 +96,13 @@ def reporting_snapshot(session: Session, organization_id: UUID) -> datetime | No
             return dataset.snapshot_at
     raise ApiError(
         503, "DATASET_REFERENCE_INVALID", "The reference dataset is not registered as expected"
+    )
+
+
+def require_snapshot(session: Session, organization_id: UUID) -> datetime:
+    """For reports, which cannot exist without an agreed end. The clock is not a substitute."""
+    if snapshot := reporting_snapshot(session, organization_id):
+        return snapshot
+    raise ApiError(
+        503, "REPORTING_SNAPSHOT_UNAVAILABLE", "The organization has no reporting snapshot"
     )

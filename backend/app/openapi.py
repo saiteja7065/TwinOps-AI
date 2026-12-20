@@ -41,7 +41,8 @@ def possible_errors(path: str) -> list[int]:
         return [400, 500]
     if path == "/health/ready":
         return [400, 429, 500, 503]
-    return [status for status in ERRORS if status != 404 or "{" in path]
+    by_id = "{" in path or path.endswith("/alerts")  # its filters name a campus or building
+    return [status for status in ERRORS if status != 404 or by_id]
 
 
 def error_response(status: int, path: str) -> dict[str, Any]:

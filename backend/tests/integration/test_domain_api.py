@@ -1,6 +1,7 @@
-"""The seven domain endpoints, against real PostgreSQL through the API's own role."""
+"""Every domain endpoint, against real PostgreSQL through the API's own role."""
 
 import logging
+import re
 import uuid
 
 import pytest
@@ -9,50 +10,39 @@ from pydantic import TypeAdapter
 from sqlalchemy import event, insert, select, text
 
 from app.config import Capability
-from app.main import create_app
-from app.models import Base, Building, Campus, Meter, Organization
+from app.models import Alert, Base, Building, Campus, Meter, Organization
 from app.modules.twin import service as twin_service
 from app.modules.twin.geometry import SitePlans, load_site_plans
 from app.openapi import EXAMPLES
 from app.pagination import Page, fetch_page
 from seeding import dataset
-from tests.conftest import local_client
-from tests.integration.conftest import writing
+from tests.integration.conftest import V1, assert_problem, get, writing
 
 pytestmark = pytest.mark.integration
 
 DEMO, ISOLATION = dataset.build()
-V1 = "/api/v1"
 MAIN = DEMO.rows[Campus][0]["id"]
 FIRST_BUILDING = DEMO.rows[Building][0]["id"]
 FOREIGN_CAMPUS = ISOLATION.rows[Campus][0]["id"]
 FOREIGN_BUILDING = ISOLATION.rows[Building][0]["id"]
-CAMPUS_PATHS = ["campuses/{}", "campuses/{}/buildings", "campuses/{}/digital-twin"]
+CAMPUS_PATHS = [
+    "campuses/{}",
+    "campuses/{}/buildings",
+    "campuses/{}/digital-twin",
+    "campuses/{}/energy/overview",
+]
 BUILDING_PATHS = ["buildings/{}", "buildings/{}/meters"]
+ALERT_PATHS = ["alerts/{}"]
+FIRST_ALERT, FOREIGN_ALERT = DEMO.rows[Alert][0]["id"], ISOLATION.rows[Alert][0]["id"]
+IDS = {  # each path with an ID: its parameter, an ID of the demo and one of the other tenant
+    **dict.fromkeys(CAMPUS_PATHS, ("campus_id", MAIN, FOREIGN_CAMPUS)),
+    **dict.fromkeys(BUILDING_PATHS, ("building_id", FIRST_BUILDING, FOREIGN_BUILDING)),
+    **dict.fromkeys(ALERT_PATHS, ("alert_id", FIRST_ALERT, FOREIGN_ALERT)),
+}
 
 
-def all_paths(campus, building):
-    paths = [path.format(campus) for path in CAMPUS_PATHS]
-    paths += [path.format(building) for path in BUILDING_PATHS]
-    return ["context", "campuses", *paths]
-
-
-@pytest.fixture
-def client_for(live_settings):
-    """A client whose server acts for the given organization."""
-    opened = []
-
-    def connect(organization_id, database="twinops_reference", **overrides):
-        identity = {"local_principal": "tester", "local_organization_id": organization_id}
-        settings = live_settings.model_copy(update={"db_name": database} | identity | overrides)
-        client = local_client(create_app(settings))
-        client.__enter__()
-        opened.append(client)
-        return client
-
-    yield connect
-    for client in opened:
-        client.__exit__(None, None, None)
+def all_paths():
+    return ["context", "campuses", "alerts", *(path.format(IDS[path][1]) for path in IDS)]
 
 
 @pytest.fixture
@@ -63,21 +53,6 @@ def demo(client_for, reference):
 @pytest.fixture
 def isolation(client_for, reference):
     return client_for(ISOLATION.id)
-
-
-def get(client, path, status=200, **kwargs):
-    response = client.get(f"{V1}/{path}", **kwargs)
-    assert response.status_code == status, response.text
-    return response.json()
-
-
-def assert_problem(client, path, status, code, **kwargs):
-    response = client.get(f"{V1}/{path}", **kwargs)
-    body = response.json()
-    assert (response.status_code, body["code"]) == (status, code), response.text
-    assert response.headers["content-type"] == "application/problem+json"
-    assert body["request_id"] == response.headers["x-request-id"]
-    return body
 
 
 # Values. The expected rows come from the generator, not from another query.
@@ -151,7 +126,8 @@ def test_documented_examples_are_real(client_for, reference, operation):
         if isinstance(route, APIRoute)
     }
     example = EXAMPLES[operation]
-    parameters = {k: v for k, v in example["parameters"].items() if k in ("limit", "offset")}
+    in_path = paths[operation]
+    parameters = {k: v for k, v in example["parameters"].items() if f"{{{k}}}" not in in_path}
     response = client.get(
         paths[operation].format(**example["parameters"]),
         params=parameters,
@@ -163,11 +139,9 @@ def test_documented_examples_are_real(client_for, reference, operation):
 # Isolation
 
 
-@pytest.mark.parametrize("path", CAMPUS_PATHS + BUILDING_PATHS)
+@pytest.mark.parametrize("path", IDS)
 def test_foreign_and_unknown_ids_look_the_same(demo, isolation, path):
-    foreign, own = (
-        (FOREIGN_CAMPUS, MAIN) if path in CAMPUS_PATHS else (FOREIGN_BUILDING, FIRST_BUILDING)
-    )
+    _, own, foreign = IDS[path]
     get(isolation, path.format(foreign))  # it exists, for its owner
     get(demo, path.format(own))
     headers = {"X-Request-ID": "same-request"}
@@ -180,16 +154,15 @@ def test_foreign_and_unknown_ids_look_the_same(demo, isolation, path):
 
 
 def test_an_id_of_the_wrong_kind_is_not_found(demo):
-    for path in CAMPUS_PATHS:
-        assert_problem(demo, path.format(FIRST_BUILDING), 404, "RESOURCE_NOT_FOUND")
-    for path in BUILDING_PATHS:
-        assert_problem(demo, path.format(MAIN), 404, "RESOURCE_NOT_FOUND")
+    for path, (_, own, _) in IDS.items():
+        other = FIRST_BUILDING if own != FIRST_BUILDING else MAIN
+        assert_problem(demo, path.format(other), 404, "RESOURCE_NOT_FOUND")
 
 
 def test_nothing_in_a_request_can_select_an_organization(demo):
     other = str(ISOLATION.id)
     headers = {"X-Organization-ID": other, "X-Tenant-ID": other, "Authorization": f"Bearer {other}"}
-    for path in all_paths(MAIN, FIRST_BUILDING):
+    for path in all_paths():
         plain, spoofed = get(demo, path), get(demo, path, headers=headers)
         assert plain["data"] == spoofed["data"]
         body = assert_problem(
@@ -215,12 +188,16 @@ def statements_of(client, path):
 
 def test_every_query_names_the_organization(demo):
     """Row-level security would hide a forgotten filter, so look at the SQL itself."""
-    for path in all_paths(MAIN, FIRST_BUILDING):
+    for path in all_paths():
         statements = statements_of(demo, path)
-        assert 1 < len(statements) <= 6, path
+        # Fixed numbers, however many rows there are. The overview is one request instead of many.
+        assert 1 < len(statements) <= (14 if path.endswith("overview") else 6), path
         for statement in statements:
             tenants = "FROM organizations" in statement
             assert ("organizations.id = " if tenants else "organization_id = ") in statement
+            # Every table that is joined needs a filter of its own.
+            tables = re.findall(rf"(?:FROM|JOIN) (?:{'|'.join(Base.metadata.tables)})\b", statement)
+            assert statement.count("organization_id = ") >= len(tables) - tenants, statement
 
 
 def test_isolation_does_not_rely_on_row_level_security(client_for, seeded, test_database):
@@ -230,10 +207,15 @@ def test_isolation_does_not_rely_on_row_level_security(client_for, seeded, test_
     client = client_for(DEMO.id, database=seeded)
     assert get(client, "campuses")["meta"]["pagination"]["total"] == 2
     assert get(client, "context")["data"]["organization"]["slug"] == "twinops-demo"
-    for path in CAMPUS_PATHS:
-        assert_problem(client, path.format(FOREIGN_CAMPUS), 404, "RESOURCE_NOT_FOUND")
-    for path in BUILDING_PATHS:
-        assert_problem(client, path.format(FOREIGN_BUILDING), 404, "RESOURCE_NOT_FOUND")
+    for path, (_, own, foreign) in IDS.items():
+        assert_problem(client, path.format(foreign), 404, "RESOURCE_NOT_FOUND")
+        assert get(client, path.format(own))["meta"]["source"] == ["synthetic"]
+    for name, foreign in (("campus_id", FOREIGN_CAMPUS), ("building_id", FOREIGN_BUILDING)):
+        assert_problem(client, f"alerts?{name}={foreign}", 404, "RESOURCE_NOT_FOUND")
+    assert get(client, "alerts")["meta"]["pagination"]["total"] == 7
+    energy = get(client, f"campuses/{MAIN}/energy/overview")["data"]
+    assert energy["energy"]["current"]["quality"]["observed"] == 96
+    assert [source["readings"] for source in energy["provenance"]] == [384]
 
 
 def test_one_connection_serves_two_organizations_in_turn(client_for, reference):
@@ -270,14 +252,14 @@ def test_one_connection_serves_two_organizations_in_turn(client_for, reference):
 
 def test_without_an_identity_nothing_is_read(client_for, reference):
     client = client_for(None, local_principal=None)
-    for path in all_paths(MAIN, FIRST_BUILDING):
+    for path in all_paths():
         assert_problem(client, path, 401, "IDENTITY_REQUIRED")
     assert client.app.state.database.engine.pool.checkedin() == 0  # it never connected
 
 
 def test_an_identity_for_an_unknown_organization_is_refused(client_for, reference):
     client = client_for(uuid.uuid4())
-    for path in all_paths(MAIN, FIRST_BUILDING):
+    for path in all_paths():
         assert_problem(client, path, 401, "IDENTITY_INVALID")
 
 
@@ -289,6 +271,9 @@ CAPABILITY_OF = {
     f"buildings/{FIRST_BUILDING}": "buildings:read",
     f"buildings/{FIRST_BUILDING}/meters": "meters:read",
     f"campuses/{MAIN}/digital-twin": "digital_twin:read",
+    f"campuses/{MAIN}/energy/overview": "energy:read",
+    "alerts": "alerts:read",
+    f"alerts/{FIRST_ALERT}": "alerts:read",
 }
 
 
@@ -316,9 +301,8 @@ def test_a_refusal_comes_before_validation_and_the_database(client_for, referenc
     "value", ["not-an-id", "1", "' OR 1=1 --", "%00", "%F0%9F%92%A5", "x" * 5000, f"{MAIN}x"]
 )
 def test_malformed_ids_are_refused_without_an_echo(demo, value):
-    for path in CAMPUS_PATHS + BUILDING_PATHS:
+    for path, (field, _, _) in IDS.items():
         body = assert_problem(demo, path.format(value), 422, "VALIDATION_ERROR")
-        field = "campus_id" if path in CAMPUS_PATHS else "building_id"
         assert body["errors"] == [{"field": f"path.{field}", "code": "uuid_parsing"}]
         assert body["instance"] == f"{V1}/{path.format('{' + field + '}')}"
         assert "OR 1=1" not in str(body) and "xxx" not in str(body)
@@ -594,7 +578,7 @@ def test_a_locked_table_is_a_safe_503_and_recovers(client_for, connect_as, seede
 
 def test_an_outage_is_a_503_everywhere_without_a_fallback(client_for, live_settings, reference):
     client = client_for(DEMO.id, db_port=55439)
-    for path in all_paths(MAIN, FIRST_BUILDING):
+    for path in all_paths():
         body = assert_problem(client, path, 503, "DATABASE_UNAVAILABLE")
         assert set(body) == {
             "type", "title", "status", "detail", "code", "request_id", "instance",
@@ -638,9 +622,10 @@ def test_responses_match_the_published_schema(demo):
         for included in demo.app.routes
         for route in included.original_router.routes
     }
-    for path in all_paths(MAIN, FIRST_BUILDING):
-        template = f"{V1}/{path}".replace(str(MAIN), "{campus_id}")
-        template = template.replace(str(FIRST_BUILDING), "{building_id}")
+    for path in all_paths():
+        template = f"{V1}/{path}"
+        for field, own, _ in IDS.values():
+            template = template.replace(str(own), f"{{{field}}}")
         adapter = TypeAdapter(models[template])
         body = get(demo, path)
         assert adapter.dump_python(adapter.validate_python(body), mode="json") == body

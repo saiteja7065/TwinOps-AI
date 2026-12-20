@@ -13,9 +13,15 @@ ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 LOCAL_ORIGIN = re.compile(r"http://(127\.0\.0\.1|localhost):(\d{1,5})")
 
 Principal = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
-# One for each kind of data the API can return. R0.1B.6 adds energy and alerts.
+# One for each kind of data the API can return.
 Capability = Literal[
-    "context:read", "campuses:read", "buildings:read", "meters:read", "digital_twin:read"
+    "context:read",
+    "campuses:read",
+    "buildings:read",
+    "meters:read",
+    "digital_twin:read",
+    "energy:read",
+    "alerts:read",
 ]
 
 

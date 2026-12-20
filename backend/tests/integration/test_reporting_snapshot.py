@@ -6,6 +6,7 @@ The expected times are written out here on purpose, not taken from the code unde
 import pytest
 
 from app.main import create_app
+from app.models import IngestionBatch
 from seeding import dataset
 from tests.conftest import local_client
 from tests.integration.conftest import create_tenant
@@ -43,7 +44,8 @@ def context(live_settings):
             assert response.status_code == status, response.text
             body = response.json()
             if status != 200:
-                assert "snapshot_at" not in response.text and organization not in response.text
+                assert "snapshot_at" not in response.text
+                assert organization.strip("'") not in response.text
                 return body["code"]
             for path in ("campuses", "campuses?limit=1"):  # only /context states the snapshot
                 assert "snapshot_at" not in client.get(f"/api/v1/{path}").json()["meta"]
@@ -136,6 +138,14 @@ def change_batches(values):
     return f"{UNLOCK} UPDATE ingestion_batches SET {values} WHERE organization_id = {DEMO}"
 
 
+# Exchanges the two hashes. They must never be equal, so one steps aside first.
+READINGS, ALERTS = (batch["content_sha256"] for batch in dataset.build()[0].rows[IngestionBatch])
+SWAP = "; ".join(
+    change_batches(f"content_sha256 = '{new}'") + f" AND content_sha256 = '{old}'"
+    for old, new in ((READINGS, "0" * 64), (ALERTS, READINGS), ("0" * 64, ALERTS))
+)
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -162,6 +172,8 @@ def change_batches(values):
             id="other-source-type",
         ),
         pytest.param(COPY.format(version="'synthetic-1'"), id="one-registration-too-many"),
+        pytest.param(change_batches("row_count = 0"), id="other-size"),
+        pytest.param(SWAP, id="swapped-content"),
     ],
 )
 def test_a_damaged_registration_is_an_error_not_a_guess(test_database, seeded, context, change):

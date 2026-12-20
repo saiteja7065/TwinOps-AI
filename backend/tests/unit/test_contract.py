@@ -25,6 +25,9 @@ CAPABILITIES = {
     "/api/v1/buildings/{building_id}": "buildings:read",
     "/api/v1/buildings/{building_id}/meters": "meters:read",
     "/api/v1/campuses/{campus_id}/digital-twin": "digital_twin:read",
+    "/api/v1/campuses/{campus_id}/energy/overview": "energy:read",
+    "/api/v1/alerts": "alerts:read",
+    "/api/v1/alerts/{alert_id}": "alerts:read",
 }
 
 
@@ -95,7 +98,9 @@ def test_errors_are_documented_as_problems(contract):
         if path != "/health/live":
             expected |= {"429", "503"}
         if path.startswith("/api/"):
-            expected |= {"401", "403", "422"} | ({"404"} if "{" in path else set())
+            expected |= {"401", "403", "422"}
+        if "{" in path or path == "/api/v1/alerts":  # the filters of /alerts name a campus
+            expected.add("404")
         assert set(responses) == expected, path
         for status in expected - {"200"}:
             ((media, body),) = responses[status]["content"].items()

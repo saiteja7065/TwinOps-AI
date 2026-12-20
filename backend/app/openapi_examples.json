@@ -14,10 +14,12 @@
      "status": "active"
     },
     "capabilities": [
+     "alerts:read",
      "buildings:read",
      "campuses:read",
      "context:read",
      "digital_twin:read",
+     "energy:read",
      "meters:read"
     ]
    },
@@ -341,6 +343,826 @@
     "building_count": 4,
     "buildings_without_geometry_count": 0,
     "buildings_without_geometry": []
+   },
+   "meta": {
+    "request_id": "example-request-id",
+    "schema_version": "1.0",
+    "source": [
+     "synthetic"
+    ]
+   }
+  }
+ },
+ "get_energy_overview": {
+  "parameters": {
+   "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+   "period": "7d"
+  },
+  "response": {
+   "data": {
+    "scope": {
+     "organization_id": "16e5528b-7468-5d22-a75c-7973924f38b9",
+     "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+     "campus_name": "Main Campus",
+     "timezone": "Asia/Kolkata",
+     "building_id": null
+    },
+    "period": "7d",
+    "current_window": {
+     "start": "2026-12-09T18:30:00Z",
+     "end": "2026-12-16T18:30:00Z",
+     "local_start": "2026-12-10T00:00:00+05:30",
+     "local_end": "2026-12-17T00:00:00+05:30",
+     "duration_hours": 168,
+     "granularity": "day",
+     "intervals": 7
+    },
+    "previous_window": {
+     "start": "2026-12-02T18:30:00Z",
+     "end": "2026-12-09T18:30:00Z",
+     "local_start": "2026-12-03T00:00:00+05:30",
+     "local_end": "2026-12-10T00:00:00+05:30",
+     "duration_hours": 168,
+     "granularity": "day",
+     "intervals": 7
+    },
+    "energy": {
+     "unit": "kWh",
+     "current": {
+      "complete": true,
+      "reasons": [],
+      "quality": {
+       "expected": 672,
+       "observed": 672,
+       "valid": 672,
+       "absent": 0,
+       "missing": 0,
+       "suspect": 0,
+       "invalid": 0,
+       "coverage": 1.0
+      },
+      "value": 31020.240107
+     },
+     "previous": {
+      "complete": true,
+      "reasons": [],
+      "quality": {
+       "expected": 672,
+       "observed": 672,
+       "valid": 672,
+       "absent": 0,
+       "missing": 0,
+       "suspect": 0,
+       "invalid": 0,
+       "coverage": 1.0
+      },
+      "value": 31046.944073
+     },
+     "change": {
+      "comparable": true,
+      "absolute": -26.703966,
+      "percent": -0.0860115763316723,
+      "reasons": []
+     }
+    },
+    "current_demand": {
+     "unit": "kW",
+     "current": {
+      "complete": true,
+      "reasons": [],
+      "quality": {
+       "expected": 4,
+       "observed": 4,
+       "valid": 4,
+       "absent": 0,
+       "missing": 0,
+       "suspect": 0,
+       "invalid": 0,
+       "coverage": 1.0
+      },
+      "value": 141.603701,
+      "interval": {
+       "start": "2026-12-16T17:30:00Z",
+       "end": "2026-12-16T18:30:00Z",
+       "local_start": "2026-12-16T23:00:00+05:30",
+       "local_end": "2026-12-17T00:00:00+05:30",
+       "duration_hours": 1
+      }
+     },
+     "previous": {
+      "complete": true,
+      "reasons": [],
+      "quality": {
+       "expected": 4,
+       "observed": 4,
+       "valid": 4,
+       "absent": 0,
+       "missing": 0,
+       "suspect": 0,
+       "invalid": 0,
+       "coverage": 1.0
+      },
+      "value": 124.606045,
+      "interval": {
+       "start": "2026-12-09T17:30:00Z",
+       "end": "2026-12-09T18:30:00Z",
+       "local_start": "2026-12-09T23:00:00+05:30",
+       "local_end": "2026-12-10T00:00:00+05:30",
+       "duration_hours": 1
+      }
+     },
+     "change": {
+      "comparable": true,
+      "absolute": 16.997656,
+      "percent": 13.641116689001725,
+      "reasons": []
+     }
+    },
+    "peak_demand": {
+     "unit": "kW",
+     "current": {
+      "complete": true,
+      "reasons": [],
+      "quality": {
+       "expected": 672,
+       "observed": 672,
+       "valid": 672,
+       "absent": 0,
+       "missing": 0,
+       "suspect": 0,
+       "invalid": 0,
+       "coverage": 1.0
+      },
+      "value": 344.351124,
+      "interval_start": "2026-12-11T10:30:00Z",
+      "lower_bound": 344.351124,
+      "complete_hours": 168,
+      "expected_hours": 168
+     },
+     "previous": {
+      "complete": true,
+      "reasons": [],
+      "quality": {
+       "expected": 672,
+       "observed": 672,
+       "valid": 672,
+       "absent": 0,
+       "missing": 0,
+       "suspect": 0,
+       "invalid": 0,
+       "coverage": 1.0
+      },
+      "value": 358.461957,
+      "interval_start": "2026-12-03T10:30:00Z",
+      "lower_bound": 358.461957,
+      "complete_hours": 168,
+      "expected_hours": 168
+     },
+     "change": {
+      "comparable": true,
+      "absolute": -14.110833,
+      "percent": -3.9364938801581113,
+      "reasons": []
+     }
+    },
+    "cost": {
+     "current": {
+      "complete": true,
+      "reasons": [],
+      "quality": {
+       "expected": 672,
+       "observed": 672,
+       "valid": 672,
+       "absent": 0,
+       "missing": 0,
+       "suspect": 0,
+       "invalid": 0,
+       "coverage": 1.0
+      },
+      "value": "263672.0409095",
+      "currency": "INR",
+      "priced": 672,
+      "tariff_coverage": 1.0
+     },
+     "previous": {
+      "complete": true,
+      "reasons": [],
+      "quality": {
+       "expected": 672,
+       "observed": 672,
+       "valid": 672,
+       "absent": 0,
+       "missing": 0,
+       "suspect": 0,
+       "invalid": 0,
+       "coverage": 1.0
+      },
+      "value": "263899.0246205",
+      "currency": "INR",
+      "priced": 672,
+      "tariff_coverage": 1.0
+     },
+     "change": {
+      "comparable": true,
+      "absolute": "-226.983711",
+      "percent": -0.0860115763316723,
+      "reasons": []
+     }
+    },
+    "series": {
+     "current": [
+      {
+       "interval_id": "day-20261209T183000Z",
+       "start": "2026-12-09T18:30:00Z",
+       "end": "2026-12-10T18:30:00Z",
+       "local_start": "2026-12-10T00:00:00+05:30",
+       "energy_kwh": 4363.829533,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261210T183000Z",
+       "start": "2026-12-10T18:30:00Z",
+       "end": "2026-12-11T18:30:00Z",
+       "local_start": "2026-12-11T00:00:00+05:30",
+       "energy_kwh": 5064.08519,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261211T183000Z",
+       "start": "2026-12-11T18:30:00Z",
+       "end": "2026-12-12T18:30:00Z",
+       "local_start": "2026-12-12T00:00:00+05:30",
+       "energy_kwh": 3904.060668,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261212T183000Z",
+       "start": "2026-12-12T18:30:00Z",
+       "end": "2026-12-13T18:30:00Z",
+       "local_start": "2026-12-13T00:00:00+05:30",
+       "energy_kwh": 4032.182344,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261213T183000Z",
+       "start": "2026-12-13T18:30:00Z",
+       "end": "2026-12-14T18:30:00Z",
+       "local_start": "2026-12-14T00:00:00+05:30",
+       "energy_kwh": 4576.245792,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261214T183000Z",
+       "start": "2026-12-14T18:30:00Z",
+       "end": "2026-12-15T18:30:00Z",
+       "local_start": "2026-12-15T00:00:00+05:30",
+       "energy_kwh": 4211.835133,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261215T183000Z",
+       "start": "2026-12-15T18:30:00Z",
+       "end": "2026-12-16T18:30:00Z",
+       "local_start": "2026-12-16T00:00:00+05:30",
+       "energy_kwh": 4868.001447,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      }
+     ],
+     "previous": [
+      {
+       "interval_id": "day-20261202T183000Z",
+       "start": "2026-12-02T18:30:00Z",
+       "end": "2026-12-03T18:30:00Z",
+       "local_start": "2026-12-03T00:00:00+05:30",
+       "energy_kwh": 5143.270333,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261203T183000Z",
+       "start": "2026-12-03T18:30:00Z",
+       "end": "2026-12-04T18:30:00Z",
+       "local_start": "2026-12-04T00:00:00+05:30",
+       "energy_kwh": 3981.481779,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261204T183000Z",
+       "start": "2026-12-04T18:30:00Z",
+       "end": "2026-12-05T18:30:00Z",
+       "local_start": "2026-12-05T00:00:00+05:30",
+       "energy_kwh": 4718.653526,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261205T183000Z",
+       "start": "2026-12-05T18:30:00Z",
+       "end": "2026-12-06T18:30:00Z",
+       "local_start": "2026-12-06T00:00:00+05:30",
+       "energy_kwh": 3918.368474,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261206T183000Z",
+       "start": "2026-12-06T18:30:00Z",
+       "end": "2026-12-07T18:30:00Z",
+       "local_start": "2026-12-07T00:00:00+05:30",
+       "energy_kwh": 3937.658194,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261207T183000Z",
+       "start": "2026-12-07T18:30:00Z",
+       "end": "2026-12-08T18:30:00Z",
+       "local_start": "2026-12-08T00:00:00+05:30",
+       "energy_kwh": 5114.706042,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      },
+      {
+       "interval_id": "day-20261208T183000Z",
+       "start": "2026-12-08T18:30:00Z",
+       "end": "2026-12-09T18:30:00Z",
+       "local_start": "2026-12-09T00:00:00+05:30",
+       "energy_kwh": 4232.805725,
+       "complete": true,
+       "quality": {
+        "expected": 96,
+        "observed": 96,
+        "valid": 96,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       }
+      }
+     ]
+    },
+    "buildings": [
+     {
+      "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+      "code": "a",
+      "name": "Engineering Block",
+      "asset_status": "active",
+      "energy": {
+       "complete": true,
+       "reasons": [],
+       "quality": {
+        "expected": 168,
+        "observed": 168,
+        "valid": 168,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       },
+       "value": 12100.694564
+      },
+      "demand": {
+       "complete": true,
+       "reasons": [],
+       "quality": {
+        "expected": 1,
+        "observed": 1,
+        "valid": 1,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       },
+       "value": 52.644706
+      },
+      "share_percent": 39.009029337814084,
+      "share_reason": null,
+      "open_alerts": 2,
+      "status": "attention"
+     },
+     {
+      "building_id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+      "code": "b",
+      "name": "Central Library",
+      "asset_status": "active",
+      "energy": {
+       "complete": true,
+       "reasons": [],
+       "quality": {
+        "expected": 168,
+        "observed": 168,
+        "valid": 168,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       },
+       "value": 8682.466402
+      },
+      "demand": {
+       "complete": true,
+       "reasons": [],
+       "quality": {
+        "expected": 1,
+        "observed": 1,
+        "valid": 1,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       },
+       "value": 42.583948
+      },
+      "share_percent": 27.98968148554312,
+      "share_reason": null,
+      "open_alerts": 1,
+      "status": "attention"
+     },
+     {
+      "building_id": "be2fd04b-d2e0-5ae2-8b72-a78801df63fd",
+      "code": "c",
+      "name": "Science Centre",
+      "asset_status": "active",
+      "energy": {
+       "complete": true,
+       "reasons": [],
+       "quality": {
+        "expected": 168,
+        "observed": 168,
+        "valid": 168,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       },
+       "value": 6516.255866
+      },
+      "demand": {
+       "complete": true,
+       "reasons": [],
+       "quality": {
+        "expected": 1,
+        "observed": 1,
+        "valid": 1,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       },
+       "value": 27.935117
+      },
+      "share_percent": 21.006464951667308,
+      "share_reason": null,
+      "open_alerts": 0,
+      "status": "normal"
+     },
+     {
+      "building_id": "e32b0e55-8a2d-5788-b0a5-4cb5af1724cb",
+      "code": "d",
+      "name": "Administration",
+      "asset_status": "active",
+      "energy": {
+       "complete": true,
+       "reasons": [],
+       "quality": {
+        "expected": 168,
+        "observed": 168,
+        "valid": 168,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       },
+       "value": 3720.823275
+      },
+      "demand": {
+       "complete": true,
+       "reasons": [],
+       "quality": {
+        "expected": 1,
+        "observed": 1,
+        "valid": 1,
+        "absent": 0,
+        "missing": 0,
+        "suspect": 0,
+        "invalid": 0,
+        "coverage": 1.0
+       },
+       "value": 18.43993
+      },
+      "share_percent": 11.994824224975494,
+      "share_reason": null,
+      "open_alerts": 0,
+      "status": "normal"
+     }
+    ],
+    "alerts": {
+     "current_total": 5,
+     "current_open": 3,
+     "previous_total": 0,
+     "previous_open": null,
+     "change": {
+      "absolute": 5,
+      "percent": null,
+      "reasons": [
+       "zero_baseline"
+      ]
+     },
+     "reasons": [
+      "status_history_not_stored"
+     ],
+     "markers": [
+      {
+       "interval_id": "day-20261214T183000Z",
+       "total": 1,
+       "open": 0,
+       "alerts": [
+        {
+         "id": "86accb28-ea59-51a4-adc3-429c0d753331",
+         "building_id": "e32b0e55-8a2d-5788-b0a5-4cb5af1724cb",
+         "severity": "low",
+         "status": "resolved",
+         "title": "Load returned to normal",
+         "occurred_at": "2026-12-15T09:29:00Z"
+        }
+       ]
+      },
+      {
+       "interval_id": "day-20261215T183000Z",
+       "total": 4,
+       "open": 3,
+       "alerts": [
+        {
+         "id": "3f14a70c-1cb2-5ee9-996e-d1869c9c526f",
+         "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+         "severity": "high",
+         "status": "open",
+         "title": "Unusual power spike",
+         "occurred_at": "2026-12-16T18:17:00Z"
+        },
+        {
+         "id": "78042cca-8afd-5a98-b585-fce022bcf16b",
+         "building_id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+         "severity": "medium",
+         "status": "open",
+         "title": "HVAC running after hours",
+         "occurred_at": "2026-12-16T17:47:00Z"
+        },
+        {
+         "id": "2d998ed7-a214-5234-9428-c9c6887bd1f9",
+         "building_id": "be2fd04b-d2e0-5ae2-8b72-a78801df63fd",
+         "severity": "low",
+         "status": "resolved",
+         "title": "Meter connection restored",
+         "occurred_at": "2026-12-16T16:29:00Z"
+        },
+        {
+         "id": "a35b4f9d-f778-5dc3-981c-4a22e870b11d",
+         "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+         "severity": "medium",
+         "status": "open",
+         "title": "High standby load",
+         "occurred_at": "2026-12-16T13:29:00Z"
+        }
+       ]
+      }
+     ],
+     "markers_truncated": false
+    },
+    "tariffs": {
+     "periods": [
+      {
+       "effective_from": "2026-10-17T18:30:00Z",
+       "effective_to": null,
+       "currency": "INR",
+       "rate_per_kwh": "8.50"
+      }
+     ],
+     "truncated": false
+    },
+    "provenance": [
+     {
+      "source_type": "synthetic",
+      "generator_version": "synthetic-1",
+      "seed": 20261216,
+      "readings": 2688
+     }
+    ]
+   },
+   "meta": {
+    "request_id": "example-request-id",
+    "schema_version": "1.0",
+    "source": [
+     "synthetic"
+    ],
+    "snapshot_at": "2026-12-16T18:30:00Z"
+   }
+  }
+ },
+ "list_alerts": {
+  "parameters": {
+   "status": "open",
+   "limit": 2
+  },
+  "response": {
+   "data": [
+    {
+     "id": "3f14a70c-1cb2-5ee9-996e-d1869c9c526f",
+     "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+     "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+     "meter_id": null,
+     "type": "power_spike",
+     "severity": "high",
+     "status": "open",
+     "title": "Unusual power spike",
+     "description": "The lab circuit exceeded its synthetic demand threshold of 85 kW. Check the equipment schedule before investigating further.",
+     "occurred_at": "2026-12-16T18:17:00Z",
+     "resolved_at": null,
+     "source_type": "synthetic"
+    },
+    {
+     "id": "78042cca-8afd-5a98-b585-fce022bcf16b",
+     "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+     "building_id": "b9404b3f-4329-5f94-988b-edac51c7dec3",
+     "meter_id": null,
+     "type": "after_hours_operation",
+     "severity": "medium",
+     "status": "open",
+     "title": "HVAC running after hours",
+     "description": "Cooling continued past the scheduled closing time in the east reading room.",
+     "occurred_at": "2026-12-16T17:47:00Z",
+     "resolved_at": null,
+     "source_type": "synthetic"
+    }
+   ],
+   "meta": {
+    "request_id": "example-request-id",
+    "schema_version": "1.0",
+    "source": [
+     "synthetic"
+    ],
+    "pagination": {
+     "limit": 2,
+     "offset": 0,
+     "returned": 2,
+     "total": 4
+    },
+    "start": "2026-11-16T18:30:00Z",
+    "end": "2026-12-16T18:30:00Z"
+   }
+  }
+ },
+ "get_alert": {
+  "parameters": {
+   "alert_id": "3f14a70c-1cb2-5ee9-996e-d1869c9c526f"
+  },
+  "response": {
+   "data": {
+    "id": "3f14a70c-1cb2-5ee9-996e-d1869c9c526f",
+    "campus_id": "f61370cf-74ab-5f49-bf49-1c4110a62f98",
+    "building_id": "52d86923-45ca-52cc-9221-e1b7ec77f609",
+    "meter_id": null,
+    "type": "power_spike",
+    "severity": "high",
+    "status": "open",
+    "title": "Unusual power spike",
+    "description": "The lab circuit exceeded its synthetic demand threshold of 85 kW. Check the equipment schedule before investigating further.",
+    "occurred_at": "2026-12-16T18:17:00Z",
+    "resolved_at": null,
+    "source_type": "synthetic"
    },
    "meta": {
     "request_id": "example-request-id",

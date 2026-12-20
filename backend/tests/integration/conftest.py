@@ -15,10 +15,13 @@ from sqlalchemy.orm import Session
 from app import models
 from app.config import Settings
 from app.db import Database
-from tests.conftest import TestDatabase
+from app.main import create_app
+from tests.conftest import TestDatabase, local_client
 
 HOUR = timedelta(hours=1)
 START = datetime(2026, 12, 14, 18, 30, tzinfo=UTC)  # midnight in India
+
+V1 = "/api/v1"
 
 ConnectAs = Callable[..., Database]
 
@@ -90,6 +93,39 @@ def seeded(test_database: TestDatabase, reference: str) -> Iterator[str]:
     test_database.copy(reference, name)
     yield name
     test_database.drop(name)
+
+
+@pytest.fixture
+def client_for(live_settings):
+    """A client whose server acts for the given organization."""
+    opened = []
+
+    def connect(organization_id, database="twinops_reference", **overrides):
+        identity = {"local_principal": "tester", "local_organization_id": organization_id}
+        settings = live_settings.model_copy(update={"db_name": database} | identity | overrides)
+        client = local_client(create_app(settings))
+        client.__enter__()
+        opened.append(client)
+        return client
+
+    yield connect
+    for client in opened:
+        client.__exit__(None, None, None)
+
+
+def get(client, path, status=200, **kwargs):
+    response = client.get(f"{V1}/{path}", **kwargs)
+    assert response.status_code == status, response.text
+    return response.json()
+
+
+def assert_problem(client, path, status, code, **kwargs):
+    response = client.get(f"{V1}/{path}", **kwargs)
+    body = response.json()
+    assert (response.status_code, body["code"]) == (status, code), response.text
+    assert response.headers["content-type"] == "application/problem+json"
+    assert body["request_id"] == response.headers["x-request-id"]
+    return body
 
 
 @contextmanager
