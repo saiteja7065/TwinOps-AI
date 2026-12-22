@@ -77,11 +77,20 @@ TRIGGERS = {
     ("ingestion_batches", "check_origin", "O", "781173dfb7c75351088a317359a6f779"),
     ("meters", "fixed_columns", "O", "92ba29abd8ad17efdc81a4e6dcfd2f0b"),
 }
+# pg_restore reads a trigger back from its printed text. PostgreSQL 17 then stores the seven
+# comparisons of this one trigger as a flat OR list instead of a nested one. The meaning is the
+# same and the hash is not, so exactly this second form is accepted, for this trigger only.
+RESTORED_FORMS = {
+    ("meters", "fixed_columns", "O", "45b5695ba6b986ef758225feb8a6ba2c"): (
+        ("meters", "fixed_columns", "O", "92ba29abd8ad17efdc81a4e6dcfd2f0b")
+    ),
+}
 REVISION = text("SELECT version_num FROM public.alembic_version")
 
 
 def triggers_changed(session: Session) -> bool:
-    return {tuple(row) for row in session.execute(TRIGGERS_FOUND)} != TRIGGERS
+    found = {tuple(row) for row in session.execute(TRIGGERS_FOUND)}
+    return {RESTORED_FORMS.get(trigger, trigger) for trigger in found} != TRIGGERS
 
 
 def check_readiness(database: Database) -> None:

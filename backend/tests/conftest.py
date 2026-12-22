@@ -17,8 +17,10 @@ from app.main import create_app
 
 BACKEND = Path(__file__).resolve().parents[1]
 COMPOSE = BACKEND.parent / "infrastructure" / "compose.backend-test.yml"
-TEST_PORT = 55432
-OUTAGE_PORT = 55433
+# Two runs can work side by side if one uses another port, and with it another Compose project.
+TEST_PORT = int(os.environ.get("TWINOPS_TEST_PORT", "55432"))
+OUTAGE_PORT = TEST_PORT + 1
+SUFFIX = "" if TEST_PORT == 55432 else f"-{TEST_PORT}"
 UNUSED_PORT = 55439
 ROLES = ("bootstrap", "migrator", "seed", "runtime")
 
@@ -69,7 +71,7 @@ class TestDatabase:
     """Controls one disposable PostgreSQL project. It can never reach the development one."""
 
     __test__ = False
-    project: str = "twinops-backend-test"
+    project: str = f"twinops-backend-test{SUFFIX}"
     port: int = TEST_PORT
     passwords: dict[str, str] = field(
         default_factory=lambda: {role: secrets.token_urlsafe(24) for role in ROLES}, repr=False
@@ -112,6 +114,18 @@ class TestDatabase:
     def copy(self, source: str, database: str) -> None:
         """A quick copy with data. Connection limits are not copied, so bootstrap adds them."""
         self.psql(f'CREATE DATABASE "{database}" TEMPLATE "{source}"')
+        self.bootstrap(database)
+
+    def restore(self, source: str, database: str) -> None:
+        """A logical backup of one database, restored into a new one, as the setup guide says."""
+        self.psql(f'CREATE DATABASE "{database}"')
+        dump, login = f"{database}.dump", "-U twinops_bootstrap -d"
+        command = (
+            f"pg_dump -Fc {login} {source} -f {dump}"
+            f" && pg_restore --exit-on-error --single-transaction {login} {database} {dump}"
+            f" && rm {dump}"
+        )
+        self.compose("exec", "-T", "-w", "/tmp", "postgres", "sh", "-c", command)  # noqa: S108
         self.bootstrap(database)
 
     def drop(self, database: str) -> None:
@@ -174,7 +188,9 @@ def test_database() -> Iterator[TestDatabase]:
 @pytest.fixture
 def outage_database() -> Iterator[TestDatabase]:
     """A server for one test, which may stop or destroy it."""
-    with TestDatabase(project="twinops-backend-outage", port=OUTAGE_PORT).running() as database:
+    with TestDatabase(
+        project=f"twinops-backend-outage{SUFFIX}", port=OUTAGE_PORT
+    ).running() as database:
         yield database
 
 

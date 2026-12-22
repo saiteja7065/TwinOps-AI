@@ -1,0 +1,65 @@
+# Checks the backend exactly as backend/README.md describes, on a disposable machine.
+#
+# Started by hand only. The repository is private, so runs use the owner's monthly free minutes, and
+# nobody has confirmed yet how many are left or that paid use is switched off. GitHub shows the
+# "Run workflow" button only once this file is on the main branch. To run it on every change
+# later, add a "pull_request" trigger with "paths" for backend, infrastructure, scripts and docs/api.
+name: Backend
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11.18"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.20.0"
+
+      - name: Install the locked packages
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r requirements-dev.lock
+          python -m pip check
+
+      - name: Install the TypeScript compiler that checks the published types
+        working-directory: frontend
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Lint and format
+        run: |
+          python -m ruff check . ../scripts
+          python -m ruff format --check . ../scripts
+
+      - name: The published API contract matches the code
+        run: |
+          python ../scripts/export_api_contract.py
+          git diff --exit-code -- ../docs/api
+
+      # Starts its own PostgreSQL with random passwords, runs bootstrap.sql and every migration.
+      - name: Tests with coverage
+        run: python -m coverage run -m pytest -q -ra
+
+      - name: Coverage limits
+        run: |
+          python -m coverage report --fail-under=80
+          python -m coverage report --fail-under=90 --include="app/modules/energy/calculations.py,app/modules/energy/windows.py"
