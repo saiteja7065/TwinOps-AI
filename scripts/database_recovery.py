@@ -12,12 +12,13 @@ import argparse
 import hashlib
 import json
 import os
-import re
 import subprocess
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
+from functools import reduce
 from pathlib import Path
 from typing import Any
 
@@ -39,54 +40,154 @@ ADMIN = ["-U", "twinops_bootstrap", "-d", DATABASE]
 
 Psql = Callable[[str], str]
 
-# What a restore has to bring back besides the rows. Each query returns one text per object.
+# Raised when the manifest changes. Older ones held shortened definitions and prove nothing.
+MANIFEST_FORMAT = 2
+
+# What a restore has to bring back besides the rows. Each query returns one JSON array per object,
+# so no value can be mistaken for its neighbour. Definitions are compared character by character.
 CATALOG = {
+    "PostgreSQL version": """
+        SELECT json_build_array(current_setting('server_version_num')::int / 10000)""",
     "columns": """
-        SELECT concat_ws(' ', attrelid::regclass, attname, format_type(atttypid, atttypmod),
-            attnotnull, NULLIF(attidentity, ''), pg_get_expr(adbin, adrelid))
+        SELECT json_build_array(attrelid::regclass::text, attname, format_type(atttypid, atttypmod),
+            attnotnull, attidentity::text, attgenerated::text, pg_get_expr(adbin, adrelid))
         FROM pg_attribute JOIN pg_class c ON c.oid = attrelid
         LEFT JOIN pg_attrdef ON adrelid = attrelid AND adnum = attnum
         WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'
             AND attnum > 0 AND NOT attisdropped""",
+    # The last value is the state of the triggers with which PostgreSQL enforces a foreign key.
     "constraints": """
-        SELECT concat_ws(' ', conrelid::regclass, conname, convalidated, pg_get_constraintdef(oid))
-        FROM pg_constraint WHERE connamespace = 'public'::regnamespace""",
-    "indexes": "SELECT indexdef FROM pg_indexes WHERE schemaname = 'public'",
+        SELECT json_build_array(nspname, conrelid::regclass::text, conname, convalidated,
+            pg_get_constraintdef(c.oid), (SELECT string_agg(DISTINCT tgenabled::text, '')
+                FROM pg_trigger WHERE tgconstraint = c.oid))
+        FROM pg_constraint c JOIN pg_namespace n ON n.oid = connamespace
+        WHERE nspname NOT IN ('pg_catalog', 'information_schema')""",
+    "indexes": """
+        SELECT json_build_array(indexrelid::regclass::text, indisvalid, pg_get_indexdef(indexrelid))
+        FROM pg_index JOIN pg_class c ON c.oid = indexrelid
+        WHERE relnamespace = 'public'::regnamespace""",
     "triggers": """
-        SELECT concat_ws(' ', tgenabled, pg_get_triggerdef(t.oid), md5(pg_get_functiondef(tgfoid)))
+        SELECT json_build_array(tgrelid::regclass::text, tgname, tgenabled::text,
+            pg_get_triggerdef(t.oid), pg_get_functiondef(tgfoid))
         FROM pg_trigger t JOIN pg_class c ON c.oid = tgrelid
         WHERE relnamespace = 'public'::regnamespace AND NOT tgisinternal""",
     "row-level security": """
-        SELECT concat_ws(' ', relname, relowner::regrole, relrowsecurity, relforcerowsecurity)
+        SELECT json_build_array(relname, relowner::regrole::text, relrowsecurity,
+            relforcerowsecurity)
         FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'""",
-    "policies": "SELECT p::text FROM pg_policies p WHERE schemaname = 'public'",
+    "policies": "SELECT row_to_json(p) FROM pg_policies p WHERE schemaname = 'public'",
     "table grants": """
-        SELECT concat_ws(' ', relname, grantee::regrole, privilege_type, is_grantable)
+        SELECT json_build_array(relname, grantee::regrole::text, privilege_type, is_grantable)
         FROM pg_class, aclexplode(relacl)
         WHERE relnamespace = 'public'::regnamespace AND grantee <> relowner""",
     "database rights": """
-        SELECT concat_ws(' ', rolname, right_name,
+        SELECT json_build_array(rolname, right_name,
             has_database_privilege(r.oid, current_database(), right_name))
         FROM pg_roles r, unnest(ARRAY['CONNECT', 'CREATE', 'TEMPORARY']) right_name
         WHERE rolname LIKE 'twinops_%'""",
     "callable large object functions": """
-        SELECT concat_ws(' ', rolname, count(*) FILTER (
+        SELECT json_build_array(rolname, count(*) FILTER (
             WHERE has_function_privilege(r.oid, p.oid, 'EXECUTE')))
         FROM pg_roles r, pg_proc p
         WHERE rolname LIKE 'twinops_%' AND pronamespace = 'pg_catalog'::regnamespace
             AND proname ~ '^(lo_|loread|lowrite|pg_logical_emit_message)' GROUP BY rolname""",
-    "revision": "SELECT version_num FROM alembic_version",
-    "next reading ID": "SELECT last_value || ' ' || is_called FROM energy_readings_id_seq",
+    "revision": "SELECT json_build_array(version_num) FROM alembic_version",
+    "next reading ID": """
+        SELECT json_build_array(last_value, is_called) FROM energy_readings_id_seq""",
 }
 
+# PostgreSQL 17 stores eleven rules a little differently after pg_restore has read their text back.
+# These are those rules, and nothing else may differ. Never add a general rewriting of SQL here:
+# removing casts or parentheses once made a weakened rule look correct (C-01).
+VALUE_LISTS = {
+    ("alerts", "severity"): ("low", "medium", "high"),
+    ("alerts", "status"): ("open", "acknowledged", "resolved"),
+    ("buildings", "status"): ("active", "archived"),
+    ("campuses", "status"): ("active", "archived"),
+    ("data_sources", "source_type"): (
+        "historical_observed", "replayed", "synthetic", "simulated", "imputed", "predicted",
+        "physical_live",
+    ),
+    ("energy_readings", "quality"): ("valid", "missing", "suspect", "invalid"),
+    ("ingestion_batches", "status"): ("running", "completed", "failed"),
+    ("meters", "aggregation_role"): ("total", "submeter"),
+    ("meters", "status"): ("active", "archived"),
+    ("organizations", "status"): ("active", "archived"),
+}  # fmt: skip
+FIXED_METER_COLUMNS = (
+    "(old.organization_id IS DISTINCT FROM new.organization_id)",
+    "(old.building_id IS DISTINCT FROM new.building_id)",
+    "((old.resource)::text IS DISTINCT FROM (new.resource)::text)",
+    "((old.measurement_kind)::text IS DISTINCT FROM (new.measurement_kind)::text)",
+    "((old.unit)::text IS DISTINCT FROM (new.unit)::text)",
+    "(old.interval_seconds IS DISTINCT FROM new.interval_seconds)",
+    "((old.aggregation_role)::text IS DISTINCT FROM (new.aggregation_role)::text)",
+)
 
-def plain(definition: str) -> str:
-    """The same rule can be printed with other parentheses and text casts after a restore."""
-    return re.sub(r"::(character varying|text)|\[\]|[()]", "", definition)
+
+def reviewed_forms() -> dict[tuple[str, str, str], str]:
+    """For a table, a rule and its exact restored text: the exact text the migration gives it."""
+    forms = {}
+    for (table, column), values in VALUE_LISTS.items():
+        # The cast to text is applied to the whole list, or to each value. The values are the same.
+        whole = ", ".join(f"'{value}'::character varying" for value in values)
+        each = ", ".join(f"('{value}'::character varying)::text" for value in values)
+        start = f"CHECK ((({column})::text = ANY ("
+        forms[table, f"ck_{table}_{column}", f"{start}ARRAY[{each}])))"] = (
+            f"{start}(ARRAY[{whole}])::text[])))"
+        )
+    # Seven comparisons joined only by OR, as one list or nested in pairs (B5-05).
+    nested = reduce(lambda left, right: f"({left} OR {right})", FIXED_METER_COLUMNS)
+    trigger = (
+        "CREATE TRIGGER fixed_columns BEFORE UPDATE ON public.meters FOR EACH ROW"
+        " WHEN ({}) EXECUTE FUNCTION reject_fixed_column_change()"
+    )
+    flat = f"({' OR '.join(FIXED_METER_COLUMNS)})"
+    forms["meters", "fixed_columns", trigger.format(flat)] = trigger.format(nested)
+    return forms
 
 
-def fingerprint(psql: Psql) -> dict[str, Any]:
-    """Rows per table and organization with a hash of their content, and the whole schema."""
+REVIEWED = reviewed_forms()
+
+
+def as_migrated(kind: str, item: Any) -> Any:
+    """The same object, with the migration's text if its own is one of the reviewed forms."""
+    if kind == "constraints":
+        schema, table, name, validated, definition, enforced = item
+        if schema == "public":
+            definition = REVIEWED.get((table, name, definition), definition)
+        return [schema, table, name, validated, definition, enforced]
+    if kind == "triggers":
+        table, name, enabled, definition, function = item
+        return [table, name, enabled, REVIEWED.get((table, name, definition), definition), function]
+    return item
+
+
+def catalog(psql: Psql) -> dict[str, list[Any]]:
+    """Every object of the schema, with its definition exactly as PostgreSQL prints it."""
+    parts = [
+        f"SELECT json_build_array('{kind}', x) FROM ({sql}) q(x)"  # noqa: S608
+        for kind, sql in CATALOG.items()
+    ]
+    found: dict[str, list[Any]] = {kind: [] for kind in CATALOG}
+    for line in psql(" UNION ALL ".join(parts)).splitlines():
+        kind, item = json.loads(line)
+        found[kind].append(item)
+    return {kind: sorted(items, key=json.dumps) for kind, items in found.items()}
+
+
+def differences(kind: str, expected: list[Any], found: list[Any]) -> list[str]:
+    """Objects that are missing, unexpected or changed. Empty only if both are proven equal."""
+    before, after = (
+        Counter(json.dumps(as_migrated(kind, item), sort_keys=True) for item in items)
+        for items in (expected, found)
+    )
+    missing, unexpected = (before - after).elements(), (after - before).elements()
+    return [f"expected {item}" for item in missing] + [f"found {item}" for item in unexpected]
+
+
+def row_hashes(psql: Psql) -> dict[str, list[Any]]:
+    """The number of rows per table and organization, with a hash of their content."""
     rows = {}
     for table in sorted(Base.metadata.tables):
         owner = "id" if table == "organizations" else "organization_id"
@@ -96,8 +197,7 @@ def fingerprint(psql: Psql) -> dict[str, Any]:
         )
         for organization, count, digest in (line.split("|") for line in found.splitlines()):
             rows[f"{table} of {organization}"] = [int(count), digest]
-    catalog = {name: sorted(map(plain, psql(sql).splitlines())) for name, sql in CATALOG.items()}
-    return {"rows": rows, "catalog": catalog}
+    return rows
 
 
 def answers(settings: Settings) -> dict[str, Any]:
@@ -154,13 +254,15 @@ def backup(folder: Path) -> Path:
         subprocess.run([*DEVELOPMENT, *dump], check=True, stdout=file, timeout=300)  # noqa: S603
     seconds = round(time.perf_counter() - started, 2)
     manifest = {
+        "format": MANIFEST_FORMAT,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "sha256": sha256(target),
         "bytes": target.stat().st_size,
         "seconds": seconds,
         "server": development_psql("SHOW server_version"),
         "database_bytes": size(development_psql),
-        **fingerprint(development_psql),
+        "rows": row_hashes(development_psql),
+        "catalog": catalog(development_psql),
         "answers": answers(Settings()),
     }
     target.with_suffix(".json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
@@ -173,6 +275,12 @@ def backup(folder: Path) -> Path:
 
 def verify(dump: Path) -> bool:
     manifest = json.loads(dump.with_suffix(".json").read_text(encoding="utf-8"))
+    if manifest.get("format") != MANIFEST_FORMAT or set(manifest["catalog"]) != set(CATALOG):
+        print(
+            "This backup was described by another version of this script, so it cannot be proven."
+        )
+        print("Make a new backup.")
+        return False
     results: list[bool] = []
 
     def report(name: str, passed: bool, note: str = "") -> None:
@@ -199,11 +307,12 @@ def verify(dump: Path) -> bool:
         psql("ANALYZE")  # neither are planner statistics
         restored = time.perf_counter()
 
-        found = fingerprint(psql)
-        rows, expected = found["rows"], manifest["rows"]
-        report("rows and content hashes", rows == expected, f"{sum(n for n, _ in rows.values())}")
-        for name, objects in manifest["catalog"].items():
-            report(name, found["catalog"][name] == objects, f"{len(objects)} compared")
+        rows, schema = row_hashes(psql), catalog(psql)
+        total = sum(count for count, _ in rows.values())
+        report("rows and content hashes", rows == manifest["rows"], f"{total}")
+        for kind, objects in manifest["catalog"].items():
+            changed = differences(kind, objects, schema[kind])
+            report(kind, not changed, "; ".join(changed) or f"{len(objects)} compared")
 
         settings = Settings(
             _env_file=None,  # type: ignore[call-arg]

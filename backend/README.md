@@ -116,7 +116,9 @@ backend\.venv\Scripts\python.exe scripts\database_recovery.py backup
 backend\.venv\Scripts\python.exe scripts\database_recovery.py verify <path of the .dump file>
 ```
 
-The first command only reads. The second proves that the file works: it restores into a separate temporary server on port 55434, compares every row, rule and privilege and the API's answers, then removes that server. **Only a verified backup counts.** The `.json` file next to the dump holds the values to compare with, so keep both.
+The first command only reads. The second proves that the file works: it restores into a separate temporary server on port 55434, compares the rows, tables, constraints, indexes, triggers, policies, privileges and 34 answers of the API, then removes that server. **Only a verified backup counts.** The `.json` file next to the dump holds the values to compare with, so keep both.
+
+**Every difference is a failure.** Definitions are compared character by character. Only [eleven reviewed rules](../docs/development-log/R0.1B.7-F1.md#correction), which PostgreSQL 17 prints differently after a restore, have a second accepted text. A failed line names the object. If it follows a new migration, check by hand that both texts mean the same before adding one. Backups from before 22 December 2026, 17:30 IST need a new `backup` run, because their description is incomplete. Their data can still be restored.
 
 ### Recover after the database is lost
 

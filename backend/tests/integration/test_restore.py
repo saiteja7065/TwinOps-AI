@@ -113,18 +113,22 @@ def test_a_column_that_may_change_still_can(test_database, damaged):
 
 
 def test_rows_schema_and_rights_are_the_same(test_database, reference, restored, recovery):
-    before, after = (
-        recovery.fingerprint(lambda sql, name=name: test_database.psql(sql, database=name))
-        for name in (reference, restored)
-    )
-    assert before["rows"] == after["rows"]
-    for kind, objects in before["catalog"].items():
-        assert set(objects) ^ set(after["catalog"][kind]) == set(), kind
-    assert before == after
-    assert after["rows"][f"energy_readings of {DEMO.id}"][0] == 23_040
-    assert after["rows"][f"energy_readings of {ISOLATION.id}"][0] == 48
-    assert len(after["catalog"]["row-level security"]) == 10
-    assert len(after["catalog"]["triggers"]) == len(TRIGGERS)
+    def of(name):
+        def psql(sql):
+            return test_database.psql(sql, database=name)
+
+        return recovery.row_hashes(psql), recovery.catalog(psql)
+
+    (rows, expected), (restored_rows, found) = of(reference), of(restored)
+    assert rows == restored_rows
+    for kind, objects in expected.items():
+        assert objects, kind
+        assert recovery.differences(kind, objects, found[kind]) == []
+    assert rows[f"energy_readings of {DEMO.id}"][0] == 23_040
+    assert rows[f"energy_readings of {ISOLATION.id}"][0] == 48
+    assert sum(count for count, _ in rows.values()) == 23_137
+    assert len(found["row-level security"]) == 10
+    assert len(found["triggers"]) == len(TRIGGERS)
 
 
 def test_every_program_accepts_a_restored_database(test_database, restored, client_for):
@@ -173,7 +177,7 @@ def test_a_restore_over_existing_tables_changes_nothing(test_database, damaged, 
         return test_database.psql(sql, database=damaged)
 
     psql("UPDATE campuses SET name = 'Newer than the backup'")
-    before = recovery.fingerprint(psql)
+    before = recovery.row_hashes(psql), recovery.catalog(psql)
     login = "-U twinops_bootstrap -d"
     command = (
         f"pg_dump -Fc {login} twinops_reference"
@@ -182,7 +186,7 @@ def test_a_restore_over_existing_tables_changes_nothing(test_database, damaged, 
     with pytest.raises(subprocess.CalledProcessError) as error:
         test_database.compose("exec", "-T", "postgres", "sh", "-c", command)
     assert "already exists" in error.value.stderr
-    assert recovery.fingerprint(psql) == before
+    assert (recovery.row_hashes(psql), recovery.catalog(psql)) == before
 
 
 def test_without_bootstrap_a_restore_is_not_ready(test_database, restored, client_for):
