@@ -6,7 +6,7 @@
 
 **Gate B passed independently.** Codex reviewed `cf87295` on 22 December 2026 and found no P0 or P1. It repeated all 960 tests and compared all 30 dashboard selections with its own calculation from the raw rows. The owner accepted the result and closed Gate B and R0.1B.6 on the same day.
 
-**Gate C is open.** Codex reviewed `97ece7c` on 22 December 2026 and did not pass it, because of C-01. B5-05 passed independently. The correction of C-01 waits for a focused review.
+**Gate C is open.** Codex reviewed `97ece7c` and then `18380a5` on 22 December 2026. B5-05 and C-01 are closed independently. The second review found C-F1-01: the complete test suite fails when it runs in one session. Its correction, [R0.1B.7-F2](R0.1B.7-F2.md), waits for a limited check.
 
 Severity: P0 and P1 block acceptance, P2 needs a recorded decision, P3 is optional.
 
@@ -14,8 +14,9 @@ Severity: P0 and P1 block acceptance, P2 needs a recorded decision, P3 is option
 
 | ID | Severity | Finding | Disposition |
 | --- | --- | --- | --- |
-| C-01 | P1 | The recovery check could call a weakened rule equal to the original | **Corrected in [R0.1B.7-F1](R0.1B.7-F1.md).** Not yet checked by Codex. Blocks Gate C |
-| C-02 | P2 | The benchmark script can report success although requests are missing or answers are empty | **Open, waiting for the owner.** Codex checked both itself and met all targets, so the published result stands. Deferral is proposed in the [backlog](backlog.md#c-02--the-benchmark-script-trusts-its-own-input) |
+| C-01 | P1 | The recovery check could call a weakened rule equal to the original | **Corrected in [R0.1B.7-F1](R0.1B.7-F1.md).** Closed by Codex at `18380a5` |
+| C-F1-01 | P1 | Two test modules each set up the same restored database, so 39 tests stop with an error in a complete run | **Corrected in [R0.1B.7-F2](R0.1B.7-F2.md).** Not yet checked by Codex. Blocks Gate C |
+| C-02 | P2 | The benchmark script can report success although requests are missing or answers are empty | **Deferred by the owner** until the next formal benchmark. Codex checked both itself and met all targets, so the published result stands. See the [backlog](backlog.md#c-02--the-benchmark-script-trusts-its-own-input) |
 | Wording | P3 | "Every" rule was compared, in the backend guide and the interview notes | **Corrected in R0.1B.7-F1** |
 | CI | None | The workflow has not run | Deferred by the owner. Not a reason for the result |
 

@@ -12,14 +12,13 @@ from seeding import loader
 from seeding.loader import SeedRefused
 from tests.conftest import local_client
 from tests.integration.conftest import denied, writing
-from tests.integration.test_drift_recovery import READY, repaired, state  # noqa: F401
-from tests.integration.test_seeding import (  # noqa: F401
+from tests.integration.test_drift_recovery import READY, state
+from tests.integration.test_seeding import (
     BUILT,
     DEMO,
     ISOLATION,
     NOTHING,
     counts,
-    open_as_seed,
 )
 
 pytestmark = pytest.mark.integration
@@ -30,7 +29,7 @@ LIMITED = ["runtime", "seed", "migrator"]
 # B4-01: the script must stay inside the database it was pointed at.
 
 
-def test_b4_01_other_databases_keep_their_sessions(connect_as, test_database, empty, repaired):  # noqa: F811
+def test_b4_01_other_databases_keep_their_sessions(connect_as, test_database, empty, repaired):
     here = {role: connect_as(role) for role in LIMITED}
     peer = {role: connect_as(role, db_name=empty) for role in LIMITED}
     before = {role: state(database)[0] for role, database in here.items()}
@@ -53,7 +52,7 @@ def test_b4_01_settings_of_other_programs_are_reported_not_removed(
     online,
     test_database,
     empty,
-    repaired,  # noqa: F811
+    repaired,
 ):
     everyone = (
         "SELECT array_to_string(setconfig, ',') FROM pg_db_role_setting WHERE setrole = 0 AND"
@@ -101,7 +100,7 @@ CHANGED_TRIGGERS = [
 def test_b4_02_a_changed_trigger_stops_loading_and_readiness(
     test_database,
     empty,
-    open_as_seed,  # noqa: F811
+    open_as_seed,
     live_settings,
     change,
 ):
@@ -144,7 +143,7 @@ def test_b4_02_expected_triggers_cover_every_rule_in_the_schema():
 def test_b4_03_missing_access_stops_the_load(
     test_database,
     empty,
-    open_as_seed,  # noqa: F811
+    open_as_seed,
     change,
     problem,
 ):
@@ -156,7 +155,7 @@ def test_b4_03_missing_access_stops_the_load(
     loader.check(open_as_seed(empty))
 
 
-def test_b4_03_readiness_does_not_trust_an_old_connection(online, test_database, repaired):  # noqa: F811
+def test_b4_03_readiness_does_not_trust_an_old_connection(online, test_database, repaired):
     """The pooled connection still works, but no new one could be opened."""
     assert online.get(READY).status_code == 200
     test_database.psql("REVOKE CONNECT ON DATABASE twinops_test FROM twinops_runtime")
@@ -170,7 +169,7 @@ def test_b5_03_readiness_notices_a_role_that_may_not_log_in(
     live_settings,
     online,
     test_database,
-    repaired,  # noqa: F811
+    repaired,
     connection,
 ):
     """An open connection keeps working after NOLOGIN, so only the role itself can tell."""
@@ -203,7 +202,7 @@ def test_b4_04_revision_table_is_repaired_despite_a_policy(
     test_database,
     empty,
     connect_as,
-    open_as_seed,  # noqa: F811
+    open_as_seed,
     grant,
     name,
 ):
@@ -225,7 +224,7 @@ def test_b4_04_revision_table_is_repaired_despite_a_policy(
 # B4-06: every query names its organization, and a leak still shows.
 
 
-def test_b4_06_loader_reads_name_their_organization(empty, open_as_seed):  # noqa: F811
+def test_b4_06_loader_reads_name_their_organization(empty, open_as_seed):
     database, reads = open_as_seed(empty), []
 
     @event.listens_for(database.engine, "before_cursor_execute")
@@ -244,7 +243,7 @@ def test_b4_06_loader_reads_name_their_organization(empty, open_as_seed):  # noq
 def test_b4_06_a_leak_between_organizations_is_still_found(
     test_database,
     seeded,
-    open_as_seed,  # noqa: F811
+    open_as_seed,
     monkeypatch,
 ):
     """Without the checks before loading, the comparison alone must notice."""

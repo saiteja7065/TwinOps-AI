@@ -12,7 +12,6 @@ import pytest
 
 from seeding.dataset import build
 from tests.integration.conftest import V1
-from tests.integration.test_restore import damaged, recovery, restored  # noqa: F401
 
 pytestmark = pytest.mark.integration
 
@@ -118,16 +117,16 @@ CASES = {
 
 
 @pytest.fixture(scope="session")
-def expected(test_database, reference, recovery):  # noqa: F811
+def expected(test_database, reference, recovery):
     return recovery.catalog(lambda sql: test_database.psql(sql, database=reference))
 
 
 @pytest.fixture
-def psql(test_database, damaged):  # noqa: F811
+def psql(test_database, damaged):
     return lambda sql: test_database.psql(sql, database=damaged)
 
 
-def changes(recovery, expected, psql):  # noqa: F811
+def changes(recovery, expected, psql):
     found = recovery.catalog(psql)
     assert set(found) == set(expected)
     result = {kind: recovery.differences(kind, expected[kind], found[kind]) for kind in expected}
@@ -145,7 +144,7 @@ def accepts(psql, record):
 
 
 @pytest.mark.parametrize("case", CASES.values(), ids=CASES)
-def test_a_changed_rule_is_reported(recovery, expected, psql, case):  # noqa: F811
+def test_a_changed_rule_is_reported(recovery, expected, psql, case):
     assert not accepts(psql, case.record)
     psql(case.change)
     assert accepts(psql, case.record)
@@ -154,7 +153,7 @@ def test_a_changed_rule_is_reported(recovery, expected, psql, case):  # noqa: F8
     assert len(found[case.kind]) == case.objects
 
 
-def test_regrouping_and_with_or_is_reported(recovery, psql):  # noqa: F811
+def test_regrouping_and_with_or_is_reported(recovery, psql):
     """(a OR b) AND c is not a OR (b AND c), although the words are the same."""
     a, b, c = "status = 'active'", "floor_count > 1000", "code <> 'probe'"
     record = f"UPDATE buildings SET code = 'probe' {ONE_BUILDING}"
@@ -167,7 +166,7 @@ def test_regrouping_and_with_or_is_reported(recovery, psql):  # noqa: F811
 
 
 @pytest.mark.parametrize("schema", ["public", "elsewhere"])
-def test_an_unexpected_rule_is_reported(recovery, expected, psql, schema):  # noqa: F811
+def test_an_unexpected_rule_is_reported(recovery, expected, psql, schema):
     if schema == "elsewhere":
         psql("CREATE SCHEMA elsewhere; CREATE TABLE elsewhere.t (floor_count int)")
         table = "elsewhere.t"
@@ -183,7 +182,7 @@ def test_an_unexpected_rule_is_reported(recovery, expected, psql, schema):  # no
     assert len(lines) == 1 and lines[0].startswith("found ") and '"extra"' in lines[0]
 
 
-def test_a_rule_that_never_checked_the_old_rows_is_reported(recovery, expected, psql):  # noqa: F811
+def test_a_rule_that_never_checked_the_old_rows_is_reported(recovery, expected, psql):
     """It refuses new bad rows, but one is already there."""
     psql(f"ALTER TABLE buildings DROP CONSTRAINT {FLOORS}; {NO_FLOOR}")
     psql(f"ALTER TABLE buildings ADD CONSTRAINT {FLOORS} CHECK (floor_count > 0) NOT VALID")
@@ -192,7 +191,7 @@ def test_a_rule_that_never_checked_the_old_rows_is_reported(recovery, expected, 
 
 
 def test_a_clean_restore_differs_only_in_the_reviewed_forms(
-    recovery,  # noqa: F811
+    recovery,
     expected,
     psql,
 ):
@@ -218,7 +217,7 @@ def test_a_clean_restore_differs_only_in_the_reviewed_forms(
     assert changes(recovery, expected, psql) == {}
 
 
-def test_a_reviewed_form_counts_for_its_own_rule_only(recovery):  # noqa: F811
+def test_a_reviewed_form_counts_for_its_own_rule_only(recovery):
     """The text approved for the status of campuses proves nothing about another rule."""
     (table, name, after), before = next(
         (key, text) for key, text in recovery.REVIEWED.items() if key[0] == "campuses"
@@ -255,11 +254,11 @@ def test_restored_rules_accept_good_records_and_refuse_bad_ones(psql):
 
 
 def test_the_whole_check_refuses_a_backup_with_one_weaker_rule(
-    recovery,  # noqa: F811
+    recovery,
     expected,
     psql,
     test_database,
-    damaged,  # noqa: F811
+    damaged,
     live_settings,
     reference,
     tmp_path,

@@ -14,13 +14,6 @@ SESSION = text("SELECT pg_backend_pid(), current_setting('app.organization_id', 
 READY = "/health/ready"
 
 
-@pytest.fixture
-def repaired(test_database):
-    """Whatever a test breaks, the administrator's script has to be enough to repair it."""
-    yield
-    test_database.bootstrap("twinops_test")
-
-
 def state(database):
     """The session as PostgreSQL handed it over, before this project sets anything."""
     with database.engine.connect() as connection:

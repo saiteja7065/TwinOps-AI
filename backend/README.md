@@ -168,7 +168,7 @@ From `backend`:
 
 The suite starts its own temporary PostgreSQL on port 55432 and removes it afterwards. The test that stops a server uses a second one on port 55433. It never touches the development database. Add `-m "not integration"` to pytest to skip the tests that need Docker.
 
-To save time, two terminals can each run some of the test files. Set `$env:TWINOPS_TEST_PORT = "55442"` in the second, so that it uses servers of its own.
+To save time, two terminals can each run some of the test files. Set `$env:TWINOPS_TEST_PORT = "55442"` in the second, so that it uses servers of its own. **Before a commit, run the complete suite in one session.** Separate sessions can hide a conflict between two files. Fixtures that several files use belong in a `conftest.py`, never in an import.
 
 The [Backend workflow](../.github/workflows/backend.yml) runs the same checks on GitHub. **It is started by hand only and has not run yet.** [Why](../docs/development-log/R0.1B.7.md#continuous-integration).
 

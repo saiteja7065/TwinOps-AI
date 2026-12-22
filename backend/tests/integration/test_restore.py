@@ -1,6 +1,5 @@
 """B5-05: a database rebuilt from a logical backup works, and a damaged one is still refused."""
 
-import importlib.util
 import subprocess
 import uuid
 
@@ -11,10 +10,9 @@ from app.modules.system.service import RESTORED_FORMS, TRIGGERS, TRIGGERS_FOUND
 from seeding import loader
 from seeding.dataset import build
 from seeding.loader import SeedRefused
-from tests.conftest import BACKEND, local_client
+from tests.conftest import local_client
 from tests.integration.conftest import assert_problem, get
 from tests.integration.test_gate_a_b4 import CHANGED_TRIGGERS
-from tests.integration.test_seeding import open_as_seed  # noqa: F401
 
 pytestmark = pytest.mark.integration
 
@@ -35,30 +33,6 @@ FIXED = {
     "interval_seconds": "interval_seconds + 1",
     "aggregation_role": "'other'",
 }
-
-
-@pytest.fixture(scope="session")
-def restored(test_database, reference):
-    test_database.restore(reference, "twinops_restored")
-    return "twinops_restored"
-
-
-@pytest.fixture
-def damaged(test_database, restored):
-    """A private copy of the restored database. A copy keeps the restored form of every rule."""
-    name = f"twinops_{uuid.uuid4().hex[:12]}"
-    test_database.copy(restored, name)
-    yield name
-    test_database.drop(name)
-
-
-@pytest.fixture(scope="session")
-def recovery():
-    path = BACKEND.parent / "scripts" / "database_recovery.py"
-    spec = importlib.util.spec_from_file_location("database_recovery", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def triggers(test_database, name):
@@ -237,7 +211,7 @@ NEAR_MISSES = {
 def test_a_restored_database_with_a_changed_rule_is_refused(
     test_database,
     damaged,
-    open_as_seed,  # noqa: F811
+    open_as_seed,
     live_settings,
     change,
 ):

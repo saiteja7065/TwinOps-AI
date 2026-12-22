@@ -1,5 +1,6 @@
 """Two small organizations, written by the real seed role. This is not the prototype dataset."""
 
+import importlib.util
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -16,7 +17,8 @@ from app import models
 from app.config import Settings
 from app.db import Database
 from app.main import create_app
-from tests.conftest import TestDatabase, local_client
+from seeding.settings import SeedSettings
+from tests.conftest import BACKEND, TEST_PORT, TestDatabase, local_client
 
 HOUR = timedelta(hours=1)
 START = datetime(2026, 12, 14, 18, 30, tzinfo=UTC)  # midnight in India
@@ -93,6 +95,58 @@ def seeded(test_database: TestDatabase, reference: str) -> Iterator[str]:
     test_database.copy(reference, name)
     yield name
     test_database.drop(name)
+
+
+@pytest.fixture(scope="session")
+def restored(test_database: TestDatabase, reference: str) -> str:
+    """The dataset after a backup and restore, made once for the whole run. Tests only read it."""
+    test_database.restore(reference, "twinops_restored")
+    return "twinops_restored"
+
+
+@pytest.fixture
+def damaged(test_database, restored):
+    """A private copy of the restored database. A copy keeps the restored form of every rule."""
+    name = f"twinops_{uuid.uuid4().hex[:12]}"
+    test_database.copy(restored, name)
+    yield name
+    test_database.drop(name)
+
+
+@pytest.fixture(scope="session")
+def recovery():
+    path = BACKEND.parent / "scripts" / "database_recovery.py"
+    spec = importlib.util.spec_from_file_location("database_recovery", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
+def open_as_seed(test_database):
+    opened = []
+
+    def connect(name):
+        settings = SeedSettings(
+            _env_file=None,
+            db_port=TEST_PORT,
+            db_name=name,
+            db_password=test_database.secret("seed"),
+        )
+        database = Database(settings, program="twinops-seed", read_only=False)
+        opened.append(database)
+        return database
+
+    yield connect
+    for database in opened:
+        database.dispose()
+
+
+@pytest.fixture
+def repaired(test_database):
+    """Whatever a test breaks, the administrator's script has to be enough to repair it."""
+    yield
+    test_database.bootstrap("twinops_test")
 
 
 @pytest.fixture

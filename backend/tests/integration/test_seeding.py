@@ -8,14 +8,12 @@ import pytest
 from sqlalchemy import event, text
 from sqlalchemy.exc import DBAPIError, OperationalError
 
-from app.db import Database
 from app.errors import ApiError
 from app.main import create_app
 from app.models import Base, EnergyReading
 from seeding import __main__ as command
 from seeding import dataset, loader
 from seeding.loader import SeedRefused
-from seeding.settings import SeedSettings
 from tests.conftest import TEST_PORT, local_client
 
 pytestmark = pytest.mark.integration
@@ -27,26 +25,6 @@ EXPECTED = {
     model.__tablename__: len(rows) + len(ISOLATION.rows[model]) for model, rows in DEMO.rows.items()
 }
 NOTHING = dict.fromkeys(TABLES, 0)
-
-
-@pytest.fixture
-def open_as_seed(test_database):
-    opened = []
-
-    def connect(name):
-        settings = SeedSettings(
-            _env_file=None,
-            db_port=TEST_PORT,
-            db_name=name,
-            db_password=test_database.secret("seed"),
-        )
-        database = Database(settings, program="twinops-seed", read_only=False)
-        opened.append(database)
-        return database
-
-    yield connect
-    for database in opened:
-        database.dispose()
 
 
 def counts(test_database, name):

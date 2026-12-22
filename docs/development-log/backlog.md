@@ -7,9 +7,11 @@ Defects and limits that the owner has deferred, each with what has to happen bef
 | [B6-01](#b6-01--a-total-meter-cannot-be-replaced) | A total meter cannot be replaced | Any dataset in which a meter changes |
 | [B6-02](#b6-02--comparing-an-hour-that-a-clock-change-removed-or-repeated) | Comparing an hour that a clock change removed or repeated | Any campus in a zone with clock changes |
 | [B6-03](#b6-03--the-building-list-of-the-overview-has-no-limit) | The building list of the overview has no limit | Any campus with many buildings |
-| [C-02](#c-02--the-benchmark-script-trusts-its-own-input) | The benchmark script trusts its own input | Anyone relies on its verdict alone. **Not yet approved by the owner** |
+| [C-02](#c-02--the-benchmark-script-trusts-its-own-input) | The benchmark script trusts its own input | The script is used for the next formal benchmark |
 
 Codex reported B6-01 to B6-03 at Gate B on `cf87295`, each as P2. **The owner approved these three deferrals on 22 December 2026.** The synthetic dataset has none of the three situations: no meter is replaced, both campuses use Indian time, and each has four buildings. Moving to R0.2 or loading a real dataset does not lift a deferral by itself. Check this list first.
+
+Codex reported C-02 at Gate C on `97ece7c`, also as P2. **The owner approved its deferral on 22 December 2026.**
 
 [B5-05](R0.1B.7.md#b5-05-a-restored-database-was-refused), a restored database that was refused, is corrected in R0.1B.7 and closed by Codex.
 
@@ -59,7 +61,7 @@ Codex reported B6-01 to B6-03 at Gate B on `cf87295`, each as P2. **The owner ap
 
 ## C-02 · The benchmark script trusts its own input
 
-**Limit.** `scripts/benchmark_api.py` reports success if a request type is missing from the results, or if a 200 has an empty body. If one client cannot connect at the start, the others wait forever. Its own memory and power guard starts only after the warm-up. Codex reported this at Gate C on `97ece7c`, as P2.
+**Limit.** `scripts/benchmark_api.py` reports success if a request type is missing from the results, or if a 200 has an empty body. If one client cannot connect at the start, the others wait forever. Its own memory and power guard starts only after the warm-up. To reproduce the first part, pass no samples, one route only, or ten routes with empty 200 responses through `summary` and `report`: each is reported as passed.
 
 **Risk.** A broken run could look like a good one. This did not happen in the published result: every type has about 490 requests and a full response size, and Codex measured again with its own checks and met all targets.
 
