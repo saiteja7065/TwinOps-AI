@@ -73,3 +73,10 @@ Codex reported C-02 at Gate C on `97ece7c`, also as P2. **The owner approved its
 - [ ] Each answer is compared with a checked one, apart from its request ID
 - [ ] A client that cannot start ends the run with an error in limited time
 - [ ] The guard covers the time from start to shutdown
+
+## Optional improvements
+
+Severity P3. None is planned, and none blocks anything.
+
+- The test client of Starlette prints one deprecation warning. A future upgrade may need a different client.
+- The query for alert markers in the overview reads columns that it does not use (Gate B).
