@@ -107,6 +107,52 @@ Press Ctrl+C to stop the API. From the repository root, `docker compose -f infra
 | `/health/live` | The process can answer requests | Not used |
 | `/health/ready` | PostgreSQL 17 answered through an unprivileged role, with the expected schema | The database is down, frozen, the wrong version or not migrated, or the role's privileges or the integrity triggers are not exactly as designed |
 
+## Back up and restore
+
+A backup is one file with all tables, rules, privileges and rows. It is written to `%LOCALAPPDATA%\TwinOps\backups`, outside the repository. **Never commit or share one.** Run these from the repository root with the database started:
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\database_recovery.py backup
+backend\.venv\Scripts\python.exe scripts\database_recovery.py verify <path of the .dump file>
+```
+
+The first command only reads. The second proves that the file works: it restores into a separate temporary server on port 55434, compares every row, rule and privilege and the API's answers, then removes that server. **Only a verified backup counts.** The `.json` file next to the dump holds the values to compare with, so keep both.
+
+### Recover after the database is lost
+
+The database must be new and empty. Starting the container without its volume creates such a database, with all roles. If tables already exist, `pg_restore` stops and changes nothing.
+
+```powershell
+$dump = "<path of the .dump file>"
+$compose = "compose", "-f", "infrastructure/compose.backend.yml"
+$admin = "-U", "twinops_bootstrap", "-d", "twinops"
+docker @compose up -d --wait
+docker @compose cp $dump postgres:/restore.dump
+docker @compose exec postgres pg_restore --exit-on-error --single-transaction @admin /restore.dump
+docker @compose exec postgres psql @admin -f /docker-entrypoint-initdb.d/bootstrap.sql
+docker @compose exec postgres psql @admin -c ANALYZE
+```
+
+`bootstrap.sql` is needed because a dump does not say who may connect. `ANALYZE` is needed because it has no planner statistics. Do not run a migration first: the dump brings its own schema revision.
+
+Then check the result from `backend`:
+
+```powershell
+.venv\Scripts\python.exe -m seeding --check
+.venv\Scripts\python.exe -m alembic check
+```
+
+Start the API and confirm that `/health/ready` returns 200. **A backup holds the state at the moment it was made.** Later changes are lost, and nothing makes backups automatically. The passwords in `infrastructure/.env` are not in the file. New ones work too, because `bootstrap.sql` sets them.
+
+## Measure performance
+
+Stop the API, then run this from the repository root. It takes about 80 seconds. See the [benchmark](../docs/benchmarks/R0.1B.7-performance.md) for the method and results.
+
+```powershell
+docker compose -f infrastructure/compose.backend.yml exec postgres psql -U twinops_bootstrap -d twinops -c ANALYZE
+backend\.venv\Scripts\python.exe scripts\benchmark_api.py --output "$env:TEMP\twinops-benchmark.json"
+```
+
 ## Test
 
 From `backend`:
@@ -119,6 +165,10 @@ From `backend`:
 ```
 
 The suite starts its own temporary PostgreSQL on port 55432 and removes it afterwards. The test that stops a server uses a second one on port 55433. It never touches the development database. Add `-m "not integration"` to pytest to skip the tests that need Docker.
+
+To save time, two terminals can each run some of the test files. Set `$env:TWINOPS_TEST_PORT = "55442"` in the second, so that it uses servers of its own.
+
+The [Backend workflow](../.github/workflows/backend.yml) runs the same checks on GitHub. **It is started by hand only and has not run yet.** [Why](../docs/development-log/R0.1B.7.md#continuous-integration).
 
 ## Settings
 

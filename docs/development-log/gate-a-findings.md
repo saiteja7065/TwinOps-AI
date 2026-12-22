@@ -1,10 +1,25 @@
-# Gate A findings and what happened to them
+# Gate A and Gate B findings and what happened to them
 
 **Gate A passed independently.** Codex reviewed `7e53046`, `10a2021`, `6685466` and finally `c091b3d`, where it confirmed the corrections to B4-01 to B4-06 with its own tests. The owner accepted that result and closed Gate A for the reviewed scope on 19 December 2026.
 
-**R0.1B.5 is accepted and closed.** Codex reviewed the correction [R0.1B.5-F1](R0.1B.5-F1.md) at `1e51baf`, passed it and closed B5-01 to B5-04. The owner accepted this on 20 December 2026. B5-05 stays open.
+**R0.1B.5 is accepted and closed.** Codex reviewed the correction [R0.1B.5-F1](R0.1B.5-F1.md) at `1e51baf`, passed it and closed B5-01 to B5-04. The owner accepted this on 20 December 2026. B5-05 was deferred to R0.1B.7.
+
+**Gate B passed independently.** Codex reviewed `cf87295` on 22 December 2026 and found no P0 or P1. It repeated all 960 tests and compared all 30 dashboard selections with its own calculation from the raw rows. The owner accepted the result and closed Gate B and R0.1B.6 on the same day.
 
 Severity: P0 and P1 block acceptance, P2 needs a recorded decision, P3 is optional.
+
+## Gate B: review of R0.1B.6
+
+The owner approved the deferral of the three P2 findings on 22 December 2026. None affects the present dataset.
+
+| ID | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| B6-01 | P2 | A total meter cannot be replaced, although the log suggested it could | **Deferred by the owner**, [backlog](backlog.md#b6-01--a-total-meter-cannot-be-replaced). The log is corrected |
+| B6-02 | P2 | Around a clock change, the last hour can be compared with the wrong hour | **Deferred by the owner**, [backlog](backlog.md#b6-02--comparing-an-hour-that-a-clock-change-removed-or-repeated) |
+| B6-03 | P2 | The overview's list of buildings has no limit | **Deferred by the owner**, [backlog](backlog.md#b6-03--the-building-list-of-the-overview-has-no-limit) |
+| B6-04 | P3 | The accepted years of `start` and `end` were not documented | **Corrected in R0.1B.7** in the API guide |
+| B6-05 | P3 | Three phrases in the interview notes and API guide were too strong | **Corrected in R0.1B.7.** The story of the first version stays, because B5-01 below records it |
+| B6-06 | P3 | With `building_id`, the overview needs 15 statements and not 14 | **Corrected in R0.1B.7** in the log |
 
 ## Review of R0.1B.5-F1
 
@@ -23,7 +38,7 @@ Codex found no P0 or P1. Both remarks below were taken up in [R0.1B.6](R0.1B.6.m
 | B5-02 | P2 | The outage test erased databases that other tests still used | **Corrected in R0.1B.5-F1.** That test has a server of its own, and order no longer matters | Closed by Codex |
 | B5-03 | P2 | Readiness stayed positive on an open connection after the API's role lost the right to log in | **Corrected in R0.1B.5-F1** | Closed by Codex |
 | B5-04 | P3 | One pagination assertion could never see the rows it was about | **Corrected in R0.1B.5-F1**, with stronger tests for all three lists | Closed by Codex |
-| B5-05 | P2 | A correctly restored database is refused | **Deferred to R0.1B.7 by the owner.** See the [backlog](backlog.md#b5-05--a-restored-database-is-refused) | Blocks acceptance of backup and recovery |
+| B5-05 | P2 | A correctly restored database is refused | **Corrected in R0.1B.7.** The one reviewed restored form is accepted. See the [results](R0.1B.7.md#b5-05-a-restored-database-was-refused) | Not yet checked by Codex |
 
 ## Review of R0.1B.4
 

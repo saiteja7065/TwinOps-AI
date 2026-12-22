@@ -46,13 +46,15 @@ PostgreSQL also has *large objects*, files stored inside a database. Every role 
 | --- | --- |
 | New database | Nothing. The container runs `bootstrap.sql` |
 | Existing database | Run `bootstrap.sql` before migration `0002`, which refuses to start without it |
-| Restored database | Run `bootstrap.sql` after the restore. In a test, `pg_dump` carried the function restrictions over but not the limits on who may connect or create temporary tables. **Readiness and the loader refuse a database restored with `pg_restore`** until [B5-05](../development-log/backlog.md#b5-05--a-restored-database-is-refused) is solved |
+| Restored database | Run `bootstrap.sql` after the restore. In a test, `pg_dump` carried the function restrictions over but not the limits on who may connect or create temporary tables. Until then readiness and the loader refuse the database. The [backend guide](../../backend/README.md#back-up-and-restore) has all steps |
 
 ### What readiness checks
 
 `/health/ready` returns 503 if the API's role is not `twinops_runtime`, or if it has any privilege, membership, stored setting or owned object beyond this design. It also fails if a table has lost its forced row-level security, if the role cannot read it, or if the role may no longer log in or connect. An open connection would otherwise hide those last two. Privileges on sequences and on the functions that `bootstrap.sql` protects count too, and so do settings stored for every role or for the whole database.
 
 Seven triggers enforce rules that no constraint can express. Readiness compares when each one fires, whether it is on and what its function does with a recorded hash. A trigger that still exists but does nothing is noticed too.
+
+**One trigger has two accepted hashes.** The rule `meters.fixed_columns` compares seven columns, joined by `OR`. PostgreSQL 17 stores the comparisons nested when the migration writes them, and as a flat list when `pg_restore` reads them back. Both mean the same, but their text differs. So exactly that second form is accepted, for that trigger only. A comparison fewer, an `AND`, another function or a disabled trigger is still refused.
 
 Readiness does not compare the text of the policies, and it checks the API's role only. The check before loading covers both.
 

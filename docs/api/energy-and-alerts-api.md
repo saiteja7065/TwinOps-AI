@@ -111,7 +111,7 @@ If a building has no valid reading at all, no share is given, because everyone e
 
 An alert resolved *after* the snapshot makes `current_open` null, because its status at the snapshot is not stored. No sample alert is like this.
 
-**Without `alerts:read`,** every alert field is null with the reason `capability_required`, each building's status is `unknown`, and the alerts table is not read.
+**Without `alerts:read`,** the alerts table is not read and its data is withheld. Counts and markers are null with the reason `capability_required`, `truncated` is false and each building's status is `unknown`.
 
 ## Alerts
 
@@ -126,7 +126,7 @@ An alert resolved *after* the snapshot makes `current_open` null, because its st
 | `end` | ISO 8601 with a timezone, excluded | The reporting snapshot |
 | `limit`, `offset` | 1 to 100, 0 to 10,000 | 25, 0 |
 
-- A range may cover at most 90 days. `meta.start` and `meta.end` state the range that was used.
+- `start` and `end` must lie in the years 2000 to 2099. A range may cover at most 90 days. `meta.start` and `meta.end` state the range that was used.
 - In a URL, write `Z` or encode the plus sign: `2026-12-16T18:30:00%2B05:30`. A plain `+` means a space.
 - The order is newest first, then by ID, so alerts with the same time never change places between pages.
 - `source_type` says where an alert came from. There is no "unread" number, because nothing records who has read what.
